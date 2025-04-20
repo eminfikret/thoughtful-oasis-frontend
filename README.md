@@ -1,50 +1,19 @@
-# Welcome to your Expo app 👋
+# Thoughtful Oasis Fact Checking Forum
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This project is the frontend client for the Thoughtful Oasis fact cheking forum.
 
-## Get started
+### Dependencies
 
-1. Install dependencies
+To run the application you would require
+- Node.js
+- Java Development Kit
+- Android Studio if using an Android Emulator
+- XCode if using an iOS emulator  
 
-   ```bash
-   npm install
-   ```
+### How to run for development
 
-2. Start the app
+Install all dependencies by running `npm i` or `yarn i`
 
-   ```bash
-    npx expo start
-   ```
+Expo supports running the application both on an _emulator_ or on a _simulator_. For an emulator, just launch the emulator of your choice before starting the app. As a prerequisite for a simulator, install **Expo GO** on your physical device from **Play Market** or **App Store** before proceeding to the next step.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+You can run the app using the `start` script with `npm run start` or `yarn run start` or run directly suing the Expo CLI with `npx expo run` to start the development server. From there you can choose to use a _simulator_ or an _emulator_. The Expo cli will describe the steps to access the app once the server is started.
