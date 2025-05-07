@@ -6,7 +6,7 @@ export default ({ config }) => ({
     slug: "oasisfe",
     version: "1.0.0",
     orientation: "portrait",
-    icon: "./assets/images/icon.png",
+    icon: "./assets/images/logo_short.png",
     scheme: "myapp",
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
@@ -15,7 +15,7 @@ export default ({ config }) => ({
     },
     android: {
         adaptiveIcon: {
-            foregroundImage: "./assets/images/icon.png",
+            foregroundImage: "./assets/images/logo_short.png",
             backgroundColor: "#ffffff",
         },
         package: "com.saxion.thoughtfuloasis"
@@ -23,14 +23,24 @@ export default ({ config }) => ({
     web: {
         bundler: "metro",
         output: "static",
-        favicon: "./assets/images/icon.png"
+        favicon: "./assets/images/logo_short.png"
     },
     plugins: [
         "expo-router",
         [
+            "expo-font",
+            {
+                "fonts": [
+                    "./assets/fonts/Vegur-Bold.otf",
+                    "./assets/fonts/Vegur-Light.otf",
+                    "./assets/fonts/Vegur-Medium.otf",
+                    "./assets/fonts/Vegur-Regular.otf",
+                ],
+            }
+        ], [
             "expo-splash-screen",
             {
-                image: "./assets/images/icon.png",
+                image: "./assets/images/logo_short.png",
                 imageWidth: 200,
                 resizeMode: "contain",
                 backgroundColor: "#ffffff"

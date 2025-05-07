@@ -10,8 +10,11 @@ export default function Index() {
     const text = useSelector((state: RootState) => state.slice.value);
 
     return (
-        <SafeAreaView className="flex flex-1 bg-cyan-300">
-            <Text className="color-slate-900">{text}</Text>
+        <SafeAreaView className="flex flex-1 bg-secondary-100">
+            <Text className="color-slate-900 font-vegur">{text}</Text>
+            <Text className="color-slate-900 font-vegur-bold">{text}</Text>
+            <Text className="color-slate-900 font-vegur-medium">{text}</Text>
+            <Text className="color-slate-900 font-vegur-light">{text}</Text>
         </SafeAreaView>
     )
 }
