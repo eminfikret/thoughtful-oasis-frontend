@@ -1,21 +1,21 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface State {
     value: string
 }
 
 const initialState: State = {
-    value: "",
+   value: "",
 };
 
 const slice = createSlice({
-    name: 'slice',
-    initialState,
-    reducers: {
-        updateStore: (state, action: PayloadAction<string>) => {
-            state.value = action.payload;
-        },
-    },
+   name: "slice",
+   initialState,
+   reducers: {
+      updateStore: (state, action: PayloadAction<string>) => {
+         state.value = action.payload;
+      },
+   },
 });
 
 export const { updateStore } = slice.actions;

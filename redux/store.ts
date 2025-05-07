@@ -1,10 +1,10 @@
-import { configureStore } from '@reduxjs/toolkit';
-import sliceReducer from "./slices/slice"
+import { configureStore } from "@reduxjs/toolkit";
+import sliceReducer from "./slices/slice";
 
 export const store = configureStore({
-  reducer: {
-    slice: sliceReducer
-  },
+   reducer: {
+      slice: sliceReducer
+   },
 });
 
 export type RootState = ReturnType<typeof store.getState>;
