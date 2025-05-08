@@ -6,8 +6,8 @@ import { RootState } from "./store";
 // something and write it into store immediately  
 
 export const thunk = createAsyncThunk(
-    'name',
-    async (_, { dispatch, getState }) => {
-        const state = getState() as RootState;
-    }
-)
+   "name",
+   async (_, { dispatch, getState }) => {
+      const _state = getState() as RootState;
+   }
+);
