@@ -2,12 +2,12 @@ import { Redirect } from "expo-router";
 import { useFonts } from "expo-font";
 
 export default function Index() {
-  // TODO: potentially something to show while the fonts are loading. . .  Its lightning quick though
-  const [fontsLoaded] = useFonts({
-    'Vegur-Regular': require('@/assets/fonts/Vegur-Regular.otf'),
-    'Vegur-Light': require('@/assets/fonts/Vegur-Light.otf'),
-    'Vegur-Medium': require('@/assets/fonts/Vegur-Medium.otf'),
-    'Vegur-Bold': require('@/assets/fonts/Vegur-Bold.otf')
-  });
-  return <Redirect href="/login" />;
+   // TODO: potentially something to show while the fonts are loading. . .  Its lightning quick though
+   const [_fontsLoaded] = useFonts({
+      "Vegur-Regular": require("@/assets/fonts/Vegur-Regular.otf"),
+      "Vegur-Light": require("@/assets/fonts/Vegur-Light.otf"),
+      "Vegur-Medium": require("@/assets/fonts/Vegur-Medium.otf"),
+      "Vegur-Bold": require("@/assets/fonts/Vegur-Bold.otf")
+   });
+   return <Redirect href="/login" />;
 }
