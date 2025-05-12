@@ -1,6 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-   content: ["./app/**/*.{ts,tsx}"],
+   content: [
+      "./app/**/*.{ts,tsx}",
+      "./components/*.{ts,tsx}",
+      "./assets/icons/*.{ts,tsx}",
+   ],
    presets: [require("nativewind/preset")],
    theme: {
       fontFamily: {

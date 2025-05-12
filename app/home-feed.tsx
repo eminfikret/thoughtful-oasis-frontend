@@ -1,10 +1,14 @@
-import { Text, SafeAreaView } from "react-native";
+import { TopNavbar } from "@/components/TopNavbar";
+import { SafeAreaView } from "react-native";
 
 export default function Index() {
 
    return (
-      <SafeAreaView className="flex flex-1 bg-secondary-100">
-         <Text className="color-slate-900 font-vegur">Home Feed</Text>
+      <SafeAreaView className="flex flex-1 bg-primary-100">
+         <TopNavbar
+            showCreatePostIcon={true}
+            showSearchIcon={true}
+            topLeftItem="cross" />
       </SafeAreaView>
    );
 }
