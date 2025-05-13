@@ -1,6 +1,5 @@
 import { TopNavbar } from "@/components/TopNavbar";
 import { SafeAreaView } from "react-native";
-import {useNavigation} from "expo-router";
 import {useSelector} from "react-redux";
 import {RootState} from "@/redux/store";
 

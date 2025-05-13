@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import {useState, useEffect, useRef, useCallback, FC} from "react";
 import {Text, Animated, Easing, TouchableWithoutFeedback, ViewStyle, TextStyle} from "react-native";
+import {getBackgroundColor} from "@/utility/popUpBackgroundColor";
 
 interface PopupNotificationProps {
   text: string;
@@ -12,7 +13,7 @@ interface PopupNotificationProps {
   textStyle?: TextStyle;
 }
 
-const PopUpNotification: React.FC<PopupNotificationProps> = ({
+const PopUpNotification: FC<PopupNotificationProps> = ({
    text,
    type = "info",
    duration = 3000,
@@ -27,22 +28,10 @@ const PopUpNotification: React.FC<PopupNotificationProps> = ({
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-   const getBackgroundColor = useCallback((): string => {
-      switch (type) {
-      case "success":
-         return "rgba(56, 189, 248, 0.9)";
-      case "error":
-         return "rgba(248, 113, 113, 0.9)";
-      case "info":
-         return "rgba(96, 165, 250, 0.9)";
-      case "warning": // Added warning case
-         return "rgba(252, 211, 77, 0.9)";
-      default:
-         return "rgba(96, 165, 250, 0.9)";
-      }
+   const backgroundColor = useCallback((): string => {
+      return getBackgroundColor(type);
    }, [type]);
 
-   // Animation functions
    const slideIn = useCallback(() => {
       Animated.timing(animation, {
          toValue: position === "top" ? 20 : -20,
@@ -161,7 +150,7 @@ const PopUpNotification: React.FC<PopupNotificationProps> = ({
                   ? [{ translateY: animation }]
                   : [],
                opacity: animationType === "fade" ? fadeAnim : 1,
-               backgroundColor: getBackgroundColor(),
+               backgroundColor: backgroundColor(),
             }
          ]}>
             <Text style={[notificationTextStyle, textStyle]}>{text}</Text>

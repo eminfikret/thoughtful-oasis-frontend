@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import {FC, ReactNode} from "react";
 import { View, ViewStyle } from "react-native";
 
 interface WhiteContainerProps {
@@ -7,7 +7,7 @@ interface WhiteContainerProps {
   className?: string;
 }
 
-const WhiteContainer: React.FC<WhiteContainerProps> = ({ children, style, className }) => {
+const WhiteContainer: FC<WhiteContainerProps> = ({ children, style, className }) => {
    return (
       <View style={[{
          backgroundColor: "white",

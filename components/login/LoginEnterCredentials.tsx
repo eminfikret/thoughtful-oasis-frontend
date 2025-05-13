@@ -5,14 +5,15 @@ import AppTextInput from "./LoginTextInput";
 import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import request from "@/api/request";
-import {navigate} from "expo-router/build/global-state/routing";
 import {saveToken} from "@/redux/slices/tokenSlice";
 import {useDispatch} from "react-redux";
+import {useRouter} from "expo-router";
 
 const LoginCredentials = () => {
 
    const dispatch = useDispatch();
 
+   const router = useRouter();
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
    const [error, setError] = useState<string | null>(null);
@@ -29,7 +30,7 @@ const LoginCredentials = () => {
             },
          });
          dispatch(saveToken(response.token));
-         navigate("/home-feed");
+         router.push("/home-feed");
       } catch (err: any) {
          setError(err.message || "Login failed");
       }
@@ -37,9 +38,9 @@ const LoginCredentials = () => {
 
    return (
       <View className="w-full">
-         <View className="w-full max-w-sm mx-auto flex flex-col items-stretch">
+         <View className="w-full max-w-sm mx-auto flex flex-col items-center">
             <Logo />
-            <View style={{ marginTop: 16 }} className="w-full flex flex-col items-stretch">
+            <View className="mt-6 w-full flex flex-col items-stretch">
                <AppTextInput
                   label="Username"
                   placeholder="Enter your username"
@@ -64,7 +65,8 @@ const LoginCredentials = () => {
                   onPress={() => {
                      handleLogin();
                   }}
-                  className="bg-secondary-300 text-white rounded-full px-8 py-3 mt-6"
+                  className="rounded-full bg-secondary-300 text-white px-8 py-3 text-lg
+                  font-vegur-bold items-center shadow-md"
                />
             </View>
          </View>
