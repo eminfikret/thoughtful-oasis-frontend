@@ -1,9 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
 import sliceReducer from "./slices/slice";
+import tokenReducer from "@/redux/slices/tokenSlice";
 
 export const store = configureStore({
    reducer: {
-      slice: sliceReducer
+      auth: tokenReducer,
    },
 });
 

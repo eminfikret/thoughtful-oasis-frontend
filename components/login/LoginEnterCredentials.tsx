@@ -6,8 +6,12 @@ import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import request from "@/api/request";
 import {navigate} from "expo-router/build/global-state/routing";
+import {saveToken} from "@/redux/slices/tokenSlice";
+import {useDispatch} from "react-redux";
 
 const LoginCredentials = () => {
+
+   const dispatch = useDispatch();
 
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
@@ -16,7 +20,7 @@ const LoginCredentials = () => {
    const handleLogin = async () => {
       setError(null);
       try {
-         await request({
+         const response = await request({
             endpoint: "/api/v1/users/login/",
             method: "POST",
             data: {
@@ -24,6 +28,7 @@ const LoginCredentials = () => {
                password: password,
             },
          });
+         dispatch(saveToken(response.token));
          navigate("/home-feed");
       } catch (err: any) {
          setError(err.message || "Login failed");
