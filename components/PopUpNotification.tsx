@@ -10,7 +10,6 @@ interface PopupNotificationProps {
   position?: "top" | "bottom";
   animationType?: "slide" | "fade";
   customStyles?: ViewStyle;
-  textStyle?: TextStyle;
 }
 
 const PopUpNotification: FC<PopupNotificationProps> = ({
@@ -21,7 +20,6 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
    position = "top",
    animationType = "slide",
    customStyles,
-   textStyle
 }) => {
    const [isVisible, setIsVisible] = useState(true);
    const animation = useRef(new Animated.Value(position === "top" ? -50 : 50)).current;
@@ -134,12 +132,6 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
       bottom: position === "bottom" ? 0 : undefined,
    };
 
-   const notificationTextStyle: TextStyle = {
-      color: "#fff",
-      fontSize: 16,
-      textAlign: "center",
-   };
-
    return (
       <TouchableWithoutFeedback onPress={handleDismiss}>
          <Animated.View style={[
@@ -153,7 +145,7 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
                backgroundColor: backgroundColor(),
             }
          ]}>
-            <Text style={[notificationTextStyle, textStyle]}>{text}</Text>
+            <Text className={"color-primary-100 text-sm items-center"}>{text}</Text>
          </Animated.View>
       </TouchableWithoutFeedback>
    );
