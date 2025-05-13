@@ -12,7 +12,7 @@ interface PopupNotificationProps {
   textStyle?: TextStyle;
 }
 
-const PopupNotification: React.FC<PopupNotificationProps> = ({
+const PopUpNotification: React.FC<PopupNotificationProps> = ({
    text,
    type = "info",
    duration = 3000,
@@ -170,5 +170,5 @@ const PopupNotification: React.FC<PopupNotificationProps> = ({
    );
 };
 
-export default PopupNotification;
+export default PopUpNotification;
 

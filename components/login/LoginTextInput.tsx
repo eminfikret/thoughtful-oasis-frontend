@@ -1,8 +1,4 @@
-import React, { useEffect } from "react";
 import { TextInput, Text, View, StyleSheet, TextInputProps, TextStyle } from "react-native";
-import { useFonts } from "expo-font";
-
-const VegurMedium = require("../../assets/fonts/Vegur-Medium.otf"); // Corrected path
 
 interface AppTextInputProps extends TextInputProps {
   label: string;
@@ -18,36 +14,14 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
    inputStyle,
    ...props
 }) => {
-   const [fontsLoaded, error] = useFonts({
-      "Vegur-Medium": VegurMedium,
-   });
-
-   useEffect(() => {
-      if (error) {
-      }
-   }, [error]);
 
 
    const mergedInputStyle = StyleSheet.flatten([styles.input, inputStyle]);
    const finalLabelStyle = StyleSheet.flatten([
       styles.label,
       labelStyle,
-      { fontFamily: fontsLoaded ? "Vegur-Medium" : undefined, color: "#13436B" },
+      { fontFamily: "Vegur-Medium", color: "#13436B" },
    ]);
-
-   if (!fontsLoaded) {
-      return (
-         <View style={styles.container}>
-            <Text style={finalLabelStyle}>{label}</Text>
-            <TextInput
-               style={mergedInputStyle}
-               placeholder={placeholder}
-               placeholderTextColor="#B0B0B0"
-               {...props}
-            />
-         </View>
-      );
-   }
 
    return (
       <View style={styles.container}>

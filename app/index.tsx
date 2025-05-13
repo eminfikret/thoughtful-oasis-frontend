@@ -9,5 +9,5 @@ export default function Index() {
       "Vegur-Medium": require("@/assets/fonts/Vegur-Medium.otf"),
       "Vegur-Bold": require("@/assets/fonts/Vegur-Bold.otf")
    });
-   return <Redirect href="/home-feed" />;
+   return <Redirect href="/login" />;
 }

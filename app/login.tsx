@@ -1,8 +1,8 @@
 import React from "react";
 import { View } from "react-native";
-import LoginBackground from "@/components/login/login-background";
-import LoginCredentials from "@/components/login/login-enter-credentials";
-import WhiteContainer from "@/components/login/login-white-container";
+import LoginBackground from "@/components/login/LoginBackground";
+import LoginCredentials from "@/components/login/LoginEnterCredentials";
+import WhiteContainer from "@/components/login/LoginWhiteContainer";
 
 const LoginScreen = () => {
    return (

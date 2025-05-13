@@ -1,10 +1,11 @@
 import React, {useState} from "react";
 import { View } from "react-native";
-import Logo from "./login-logo";
-import AppTextInput from "./login-text-input";
-import AppButton from "../button";
-import PopupNotification from "@/components/pop-up-notification";
+import Logo from "./LoginLogo";
+import AppTextInput from "./LoginTextInput";
+import AppButton from "../Button";
+import PopUpNotification from "@/components/PopUpNotification";
 import request from "@/api/request";
+import {navigate} from "expo-router/build/global-state/routing";
 
 const LoginCredentials = () => {
 
@@ -23,6 +24,7 @@ const LoginCredentials = () => {
                password: password,
             },
          });
+         navigate("/home-feed");
       } catch (err: any) {
          setError(err.message || "Login failed");
       }
@@ -50,7 +52,7 @@ const LoginCredentials = () => {
                   onChangeText={setPassword}
                />
                {error && (
-                  <PopupNotification text={error} type={"error"} />
+                  <PopUpNotification text={error} type={"error"} />
                )}
                <AppButton
                   title="Log In"

@@ -36,8 +36,7 @@ export default function PatternedBackground() {
                ) : (
                   <CrossIcon
                      key={item.id}
-                     width={ICON_SIZE - 12}
-                     height={ICON_SIZE - 12}
+                     size={55}
                      fill="#2FA1FF"
                      style={{ margin: 6, opacity: 0.5, width: ICON_SIZE, height: ICON_SIZE }}
                   />
