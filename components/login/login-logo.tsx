@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { useFonts } from 'expo-font';
-import { useEffect } from 'react';
 
 const VegurBold = require('../../assets/fonts/Vegur-Bold.otf');
 
