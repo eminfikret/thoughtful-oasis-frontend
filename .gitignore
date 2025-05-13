@@ -1,6 +1,9 @@
 # dependencies
 node_modules/
 
+# environmental
+.env
+
 # Expo
 .expo/
 dist/
