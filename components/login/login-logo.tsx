@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 
-const VegurBold = require('../assets/fonts/Vegur-Bold.otf');
+const VegurBold = require('../../assets/fonts/Vegur-Bold.otf');
 
 const Logo = () => {
   const [fontLoaded, error] = useFonts({
@@ -31,7 +31,7 @@ const Logo = () => {
   return (
     <View style={styles.container}>
       <Image
-        source={require('../assets/images/logo_short.png')}
+        source={require('../../assets/images/logo_short.png')}
         style={styles.hexagram}
       />
       <View style={styles.textContainer}>

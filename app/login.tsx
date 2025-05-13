@@ -1,24 +1,20 @@
-import {Text, SafeAreaView, View, StyleSheet} from "react-native";
-import LoginBackground from "@/components/login-background";
+import React from 'react';
+import { View } from 'react-native';
+import LoginBackground from '@/components/login/login-background';
+import LoginCredentials from '@/components/login/login-enter-credentials';
+import WhiteContainer from '@/components/login/login-white-container';
 
-export default function Index() {
+const LoginScreen = () => {
   return (
-    <View style={styles.container}>
+    <View className="flex-1 relative">
       <LoginBackground />
+      <View className="absolute inset-0 z-10 flex justify-center items-center">
+        <WhiteContainer className="w-11/12 max-w-md p-5 sm:p-8">
+          <LoginCredentials />
+        </WhiteContainer>
+      </View>
     </View>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    zIndex: 1,
-  },
-  text: {
-    color: "#374151",
-    fontFamily: "Vegur",
-  },
-});
+export default LoginScreen;

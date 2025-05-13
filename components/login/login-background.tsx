@@ -1,5 +1,5 @@
 import React from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
+import { Dimensions, View } from "react-native";
 import CheckIcon from "@/assets/icons/CheckIcon";
 import CrossIcon from "@/assets/icons/CrossIcon";
 
@@ -22,8 +22,8 @@ export default function PatternedBackground() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.iconGrid}>
+    <View className="absolute inset-0 z-0 flex flex-wrap flex-row justify-center items-start content-start bg-white">
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
         {pattern.map((item) => (
           item.isCheck ? (
             <CheckIcon
@@ -31,7 +31,7 @@ export default function PatternedBackground() {
               width={ICON_SIZE - 12}
               height={ICON_SIZE - 12}
               fill="#2FA1FF"
-              style={styles.icon}
+              style={{ margin: 6, opacity: 0.5, width: ICON_SIZE, height: ICON_SIZE }}
             />
           ) : (
             <CrossIcon
@@ -39,7 +39,7 @@ export default function PatternedBackground() {
               width={ICON_SIZE - 12}
               height={ICON_SIZE - 12}
               fill="#2FA1FF"
-              style={styles.icon}
+              style={{ margin: 6, opacity: 0.5, width: ICON_SIZE, height: ICON_SIZE }}
             />
           )
         ))}
@@ -47,23 +47,3 @@ export default function PatternedBackground() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
-  iconGrid: {
-    flex: 1,
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignContent: 'center',
-  },
-  icon: {
-    margin: 6,
-    opacity: 0.5,
-    width: ICON_SIZE,
-    height: ICON_SIZE,
-  },
-});
