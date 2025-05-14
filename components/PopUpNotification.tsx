@@ -145,7 +145,7 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
                backgroundColor: backgroundColor(),
             }
          ]}>
-            <Text className={"color-primary-100 text-sm items-center"}>{text}</Text>
+            <Text className={"color-primary-100 text-sm items-center font-vegur-bold"}>{text}</Text>
          </Animated.View>
       </TouchableWithoutFeedback>
    );
