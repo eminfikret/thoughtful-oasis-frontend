@@ -2,7 +2,7 @@
 module.exports = {
    content: [
       "./app/**/*.{ts,tsx}",
-      "./components/*.{ts,tsx}",
+      "./components/**/*.{ts,tsx}",
       "./assets/icons/*.{ts,tsx}",
    ],
    presets: [require("nativewind/preset")],
