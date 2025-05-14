@@ -115,8 +115,8 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
 
    const baseStyle: ViewStyle = {
       position: "absolute",
-      left: 20,
-      right: 20,
+      left: 50,
+      right: 50,
       paddingVertical: 12,
       paddingHorizontal: 20,
       borderRadius: 8,
