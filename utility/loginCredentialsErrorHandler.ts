@@ -1,5 +1,4 @@
-export const loginCredentialsErrorMessageHandler = (err: Error): string => {
-  console.log(err);
+export const loginCredentialsStatusErrorHandler = (err: Error): string => {
 
   switch(parseInt((err as Error).message.replace(/\D/g, ''), 10)) {
     case 500:
@@ -14,4 +13,18 @@ export const loginCredentialsErrorMessageHandler = (err: Error): string => {
       return "Error!";
   }
 
+}
+
+export const loginCredentialsCheckErrorHandler = (
+  username: string,
+  password: string) => {
+
+  if (username.length == 0) {
+    return "Enter username!";
+  }
+  if (password.length == 0) {
+    return "Enter password!";
+  }
+
+  return null;
 }

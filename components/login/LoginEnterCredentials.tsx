@@ -5,7 +5,7 @@ import AppTextInput from "./LoginTextInput";
 import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import requestApiHandler from "@/utility/requestApiHandler";
-import {loginCredentialsErrorMessageHandler} from "@/utility/loginCredentialsErrorMessageHandler";
+import {loginCredentialsStatusErrorHandler , loginCredentialsCheckErrorHandler} from "@/utility/loginCredentialsErrorHandler";
 import {saveToken} from "@/redux/slices/tokenSlice";
 import {useDispatch} from "react-redux";
 import {useRouter} from "expo-router";
@@ -21,19 +21,25 @@ const LoginCredentials = () => {
 
    const handleLogin = async () => {
       setError(null);
-      try {
-         const response = await requestApiHandler({
-            endpoint: "/api/v1/users/login/",
-            method: "POST",
-            data: {
-               username: username,
-               password: password,
-            },
-         });
-         dispatch(saveToken(response.token));
-         router.push("/home-feed");
-      } catch (err: any) {
-         setError(loginCredentialsErrorMessageHandler(err));
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const credentialsCheck = loginCredentialsCheckErrorHandler(username, password)
+      if (credentialsCheck) {
+         setError(credentialsCheck);
+      } else {
+         try {
+            const response = await requestApiHandler({
+               endpoint: "/api/v1/users/login/",
+               method: "POST",
+               data: {
+                  username: username,
+                  password: password,
+               },
+            });
+            dispatch(saveToken(response.token));
+            router.push("/home-feed");
+         } catch (err: any) {
+            setError(loginCredentialsStatusErrorHandler(err));
+         }
       }
    };
 
