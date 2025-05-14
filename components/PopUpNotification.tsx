@@ -1,5 +1,5 @@
 import {useState, useEffect, useRef, useCallback, FC} from "react";
-import {Text, Animated, Easing, TouchableWithoutFeedback, ViewStyle, TextStyle} from "react-native";
+import {Text, Animated, Easing, TouchableWithoutFeedback, ViewStyle} from "react-native";
 import {getBackgroundColor} from "@/utility/popUpBackgroundColor";
 
 interface PopupNotificationProps {

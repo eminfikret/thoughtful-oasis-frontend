@@ -22,7 +22,7 @@ const LoginCredentials = () => {
    const handleLogin = async () => {
       setError(null);
       await new Promise(resolve => setTimeout(resolve, 0));
-      const credentialsCheck = loginCredentialsCheckErrorHandler(username, password)
+      const credentialsCheck = loginCredentialsCheckErrorHandler(username, password);
       if (credentialsCheck) {
          setError(credentialsCheck);
       } else {
