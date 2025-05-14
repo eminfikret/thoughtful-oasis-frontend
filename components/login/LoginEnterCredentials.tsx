@@ -4,7 +4,8 @@ import Logo from "./LoginLogo";
 import AppTextInput from "./LoginTextInput";
 import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
-import request from "@/api/request";
+import requestApiHandler from "@/utility/requestApiHandler";
+import {loginCredentialsErrorMessageHandler} from "@/utility/loginCredentialsErrorMessageHandler";
 import {saveToken} from "@/redux/slices/tokenSlice";
 import {useDispatch} from "react-redux";
 import {useRouter} from "expo-router";
@@ -21,7 +22,7 @@ const LoginCredentials = () => {
    const handleLogin = async () => {
       setError(null);
       try {
-         const response = await request({
+         const response = await requestApiHandler({
             endpoint: "/api/v1/users/login/",
             method: "POST",
             data: {
@@ -32,7 +33,7 @@ const LoginCredentials = () => {
          dispatch(saveToken(response.token));
          router.push("/home-feed");
       } catch (err: any) {
-         setError(err.message || "Login failed");
+         setError(loginCredentialsErrorMessageHandler(err));
       }
    };
 
