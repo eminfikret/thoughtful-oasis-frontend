@@ -5,9 +5,9 @@ import { RootState } from "./store";
 // redux store manipulations. Useful when you want to fetch
 // something and write it into store immediately  
 
-export const thunk = createAsyncThunk(
-   "name",
-   async (_, { dispatch, getState }) => {
-      const _state = getState() as RootState;
-   }
-);
+// export const thunk = createAsyncThunk(
+//    "name",
+//    async (_, {getState }) => {
+//       const _state = getState() as RootState;
+//    }
+// );

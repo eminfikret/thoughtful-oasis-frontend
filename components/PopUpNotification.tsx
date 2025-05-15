@@ -13,14 +13,14 @@ interface PopupNotificationProps {
 }
 
 const PopUpNotification: FC<PopupNotificationProps> = ({
-                                                          text,
-                                                          type = "info",
-                                                          duration = 3000,
-                                                          onClose,
-                                                          position = "top",
-                                                          animationType = "slide",
-                                                          customStyles,
-                                                       }) => {
+   text,
+   type = "info",
+   duration = 3000,
+   onClose,
+   position = "top",
+   animationType = "slide",
+   customStyles,
+}) => {
    const [isVisible, setIsVisible] = useState(true);
    const animation = useRef(new Animated.Value(position === "top" ? -50 : 50)).current;
    const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -162,26 +162,26 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
    };
 
    return (
-     <TouchableWithoutFeedback onPress={handleDismiss}>
-        <Animated.View
-          style={[
-             baseStyle,
-             customStyles,
-             {
-                transform:
+      <TouchableWithoutFeedback onPress={handleDismiss}>
+         <Animated.View
+            style={[
+               baseStyle,
+               customStyles,
+               {
+                  transform:
                   animationType === "slide"
-                    ? [{ translateY: animation }, { scale: scaleAnim }]
-                    : [{ scale: scaleAnim }],
-                opacity: animationType === "fade" ? fadeAnim : 1,
-                backgroundColor: backgroundColor(),
-             },
-          ]}
-        >
-           <Text className={"color-primary-100 text-sm items-center font-vegur-bold"}>
-              {text}
-           </Text>
-        </Animated.View>
-     </TouchableWithoutFeedback>
+                     ? [{ translateY: animation }, { scale: scaleAnim }]
+                     : [{ scale: scaleAnim }],
+                  opacity: animationType === "fade" ? fadeAnim : 1,
+                  backgroundColor: backgroundColor(),
+               },
+            ]}
+         >
+            <Text className={"color-primary-100 text-sm items-center font-vegur-bold"}>
+               {text}
+            </Text>
+         </Animated.View>
+      </TouchableWithoutFeedback>
    );
 };
 

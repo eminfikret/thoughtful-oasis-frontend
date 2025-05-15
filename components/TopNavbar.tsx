@@ -71,7 +71,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                <IconButton
                   size={40}
                   className="bg-secondary-200"
-                  onPress={() => { console.log("pressed search"); }}>
+                  onPress={() => { }}>
                   <SearchIcon fill={PRIMARY_100} />
                </IconButton>}
 

@@ -16,10 +16,10 @@ export const registrationCredentialsStatusErrorHandler = (err: Error): string =>
 };
 
 export const stepOneErrorHandler = async (
-  firstName: string,
-  lastName: string,
-  setError: (msg: string | null) => void,
-  setStep: (step: number) => void
+   firstName: string,
+   lastName: string,
+   setError: (msg: string | null) => void,
+   setStep: (step: number) => void
 ) => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
@@ -38,10 +38,10 @@ export const stepOneErrorHandler = async (
 };
 
 export const stepTwoErrorHandler = async (
-  username: string,
-  email: string,
-  setError: (msg: string | null) => void,
-  setStep: (step: number) => void
+   username: string,
+   email: string,
+   setError: (msg: string | null) => void,
+   setStep: (step: number) => void
 ) => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
@@ -66,12 +66,12 @@ export const stepTwoErrorHandler = async (
 };
 
 export const stepThreeErrorHandler = async (
-  password: string,
-  password2: string,
-  username: string,
-  email: string,
-  setError: (msg: string | null) => void,
-  handleRegister: () => void
+   password: string,
+   password2: string,
+   username: string,
+   email: string,
+   setError: (msg: string | null) => void,
+   handleRegister: () => void
 ) => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
@@ -87,7 +87,7 @@ export const stepThreeErrorHandler = async (
 
    const lowerPassword = password.toLowerCase();
    if (
-     username && lowerPassword.includes(username.toLowerCase()) ||
+      username && lowerPassword.includes(username.toLowerCase()) ||
      email && lowerPassword.includes(email.toLowerCase())
    ) {
       setError("Password is too similar to username or email!");
