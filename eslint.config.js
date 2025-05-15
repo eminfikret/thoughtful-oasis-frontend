@@ -23,6 +23,15 @@ module.exports = defineConfig([
          "quotes": ["error", "double"],
 
          "indent": ["error", 3],
-      }
+      },
+      overrides: [
+         {
+            files: ["**/*.stories.@(js|jsx|ts|tsx)", ".storybook/**/*.[jt]s"],
+            plugins: {
+               storybook: require("eslint-plugin-storybook"),
+            },
+            extends: ["plugin:storybook/recommended"],
+         },
+      ],
    }
 ]);
