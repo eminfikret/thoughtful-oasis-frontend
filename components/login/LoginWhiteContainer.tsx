@@ -1,5 +1,6 @@
 import {FC, ReactNode} from "react";
 import { View, ViewStyle } from "react-native";
+import Logo from "@/components/login/LoginLogo";
 
 interface WhiteContainerProps {
   children: ReactNode;
@@ -18,6 +19,7 @@ const WhiteContainer: FC<WhiteContainerProps> = ({ children, style, className })
          shadowRadius: 4,
          elevation: 5,
       }, style]} className={className}>
+         <Logo />
          {children}
       </View>
    );

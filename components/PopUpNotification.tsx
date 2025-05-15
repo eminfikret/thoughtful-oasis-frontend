@@ -1,15 +1,15 @@
-import {useState, useEffect, useRef, useCallback, FC} from "react";
-import {Text, Animated, Easing, TouchableWithoutFeedback, ViewStyle, TextStyle} from "react-native";
-import {getBackgroundColor} from "@/utility/popUpBackgroundColor";
+import { useState, useEffect, useRef, useCallback, FC } from "react";
+import { Text, Animated, Easing, TouchableWithoutFeedback, ViewStyle } from "react-native";
+import { getBackgroundColor } from "@/utility/popUpBackgroundColor";
 
 interface PopupNotificationProps {
-  text: string;
-  type?: "success" | "error" | "info" | "warning";
-  duration?: number;
-  onClose?: () => void;
-  position?: "top" | "bottom";
-  animationType?: "slide" | "fade";
-  customStyles?: ViewStyle;
+   text: string;
+   type?: "success" | "error" | "info" | "warning";
+   duration?: number;
+   onClose?: () => void;
+   position?: "top" | "bottom";
+   animationType?: "slide" | "fade";
+   customStyles?: ViewStyle;
 }
 
 const PopUpNotification: FC<PopupNotificationProps> = ({
@@ -24,6 +24,7 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
    const [isVisible, setIsVisible] = useState(true);
    const animation = useRef(new Animated.Value(position === "top" ? -50 : 50)).current;
    const fadeAnim = useRef(new Animated.Value(0)).current;
+   const scaleAnim = useRef(new Animated.Value(0.8)).current;
    const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
    const backgroundColor = useCallback((): string => {
@@ -31,47 +32,78 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
    }, [type]);
 
    const slideIn = useCallback(() => {
-      Animated.timing(animation, {
-         toValue: position === "top" ? 20 : -20,
-         duration: 300,
-         easing: Easing.inOut(Easing.ease),
-         useNativeDriver: true,
-      }).start();
-   }, [animation, position]);
+      Animated.parallel([
+         Animated.timing(animation, {
+            toValue: position === "top" ? 20 : -20,
+            duration: 400,
+            easing: Easing.out(Easing.exp),
+            useNativeDriver: true,
+         }),
+         Animated.timing(scaleAnim, {
+            toValue: 1,
+            duration: 400,
+            easing: Easing.out(Easing.exp),
+            useNativeDriver: true,
+         }),
+      ]).start();
+   }, [animation, position, scaleAnim]);
 
    const slideOut = useCallback(() => {
-      Animated.timing(animation, {
-         toValue: position === "top" ? -50 : 50,
-         duration: 200,
-         easing: Easing.inOut(Easing.ease),
-         useNativeDriver: true,
-      }).start(() => {
+      Animated.parallel([
+         Animated.timing(animation, {
+            toValue: position === "top" ? -50 : 50,
+            duration: 300,
+            easing: Easing.in(Easing.exp),
+            useNativeDriver: true,
+         }),
+         Animated.timing(scaleAnim, {
+            toValue: 0.8,
+            duration: 300,
+            easing: Easing.in(Easing.exp),
+            useNativeDriver: true,
+         }),
+      ]).start(() => {
          setIsVisible(false);
          onClose?.();
       });
-   }, [animation, position, onClose]);
+   }, [animation, position, onClose, scaleAnim]);
 
    const fadeIn = useCallback(() => {
-      Animated.timing(fadeAnim, {
-         toValue: 1,
-         duration: 300,
-         easing: Easing.inOut(Easing.ease),
-         useNativeDriver: true,
-      }).start();
-   }, [fadeAnim]);
+      Animated.parallel([
+         Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 400,
+            easing: Easing.out(Easing.exp),
+            useNativeDriver: true,
+         }),
+         Animated.timing(scaleAnim, {
+            toValue: 1,
+            duration: 400,
+            easing: Easing.out(Easing.exp),
+            useNativeDriver: true,
+         }),
+      ]).start();
+   }, [fadeAnim, scaleAnim]);
 
    const fadeOut = useCallback(() => {
-      Animated.timing(fadeAnim, {
-         toValue: 0,
-         duration: 200,
-         easing: Easing.inOut(Easing.ease),
-         useNativeDriver: true,
-      }).start(() => {
+      Animated.parallel([
+         Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 300,
+            easing: Easing.in(Easing.exp),
+            useNativeDriver: true,
+         }),
+         Animated.timing(scaleAnim, {
+            toValue: 0.8,
+            duration: 300,
+            easing: Easing.in(Easing.exp),
+            useNativeDriver: true,
+         }),
+      ]).start(() => {
          setIsVisible(false);
          onClose?.();
       });
-   }, [fadeAnim, onClose]);
-
+   }, [fadeAnim, onClose, scaleAnim]);
 
    useEffect(() => {
       if (animationType === "slide") {
@@ -79,8 +111,6 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
       } else {
          fadeIn();
       }
-
-
       closeTimeout.current = setTimeout(() => {
          if (animationType === "slide") {
             slideOut();
@@ -88,7 +118,6 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
             fadeOut();
          }
       }, duration);
-
       return () => {
          if (closeTimeout.current) {
             clearTimeout(closeTimeout.current);
@@ -115,8 +144,8 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
 
    const baseStyle: ViewStyle = {
       position: "absolute",
-      left: 20,
-      right: 20,
+      left: 50,
+      right: 50,
       paddingVertical: 12,
       paddingHorizontal: 20,
       borderRadius: 8,
@@ -134,22 +163,26 @@ const PopUpNotification: FC<PopupNotificationProps> = ({
 
    return (
       <TouchableWithoutFeedback onPress={handleDismiss}>
-         <Animated.View style={[
-            baseStyle,
-            customStyles,
-            {
-               transform: animationType === "slide"
-                  ? [{ translateY: animation }]
-                  : [],
-               opacity: animationType === "fade" ? fadeAnim : 1,
-               backgroundColor: backgroundColor(),
-            }
-         ]}>
-            <Text className={"color-primary-100 text-sm items-center"}>{text}</Text>
+         <Animated.View
+            style={[
+               baseStyle,
+               customStyles,
+               {
+                  transform:
+                  animationType === "slide"
+                     ? [{ translateY: animation }, { scale: scaleAnim }]
+                     : [{ scale: scaleAnim }],
+                  opacity: animationType === "fade" ? fadeAnim : 1,
+                  backgroundColor: backgroundColor(),
+               },
+            ]}
+         >
+            <Text className={"color-primary-100 text-sm items-center font-vegur-bold"}>
+               {text}
+            </Text>
          </Animated.View>
       </TouchableWithoutFeedback>
    );
 };
 
 export default PopUpNotification;
-

@@ -1,4 +1,5 @@
 import { TextInput, Text, View, StyleSheet, TextInputProps, TextStyle } from "react-native";
+import {FC} from "react";
 
 interface AppTextInputProps extends TextInputProps {
   label: string;
@@ -7,7 +8,7 @@ interface AppTextInputProps extends TextInputProps {
   inputStyle?: TextStyle;
 }
 
-const AppTextInput: React.FC<AppTextInputProps> = ({
+const AppTextInput: FC<AppTextInputProps> = ({
    label,
    placeholder,
    labelStyle,
@@ -16,7 +17,11 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
 }) => {
 
 
-   const mergedInputStyle = StyleSheet.flatten([styles.input, inputStyle]);
+   const mergedInputStyle = StyleSheet.flatten([
+      styles.input,
+      inputStyle,
+      {fontFamily: "Vegur-Light", color: "black"},
+   ]);
    const finalLabelStyle = StyleSheet.flatten([
       styles.label,
       labelStyle,
