@@ -1,6 +1,3 @@
-import requestApiHandler from "@/utility/requestApiHandler";
-import {saveToken} from "@/redux/slices/tokenSlice";
-
 export const registrationCredentialsStatusErrorHandler = (err: Error): string => {
 
    switch(parseInt((err as Error).message.replace(/\D/g, ""), 10)) {
