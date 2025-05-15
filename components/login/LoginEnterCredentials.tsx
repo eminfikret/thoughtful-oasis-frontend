@@ -1,6 +1,5 @@
 import React, {useState} from "react";
 import { View } from "react-native";
-import Logo from "./LoginLogo";
 import AppTextInput from "./LoginTextInput";
 import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
@@ -46,8 +45,7 @@ const LoginCredentials = () => {
    return (
       <View className="w-full">
          <View className="w-full max-w-sm mx-auto flex flex-col items-center">
-            <Logo />
-            <View className="mt-6 w-full flex flex-col items-stretch">
+            <View className="mt-4 w-full flex flex-col items-stretch">
                <AppTextInput
                   label="Username"
                   placeholder="Enter your username"
@@ -56,13 +54,14 @@ const LoginCredentials = () => {
                   value={username}
                   onChangeText={setUsername}
                />
-               <View className="mt-4" />
                <AppTextInput
                   label="Password"
                   placeholder="Enter your password"
                   secureTextEntry
                   value={password}
                   onChangeText={setPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
                />
                {error && (
                   <PopUpNotification text={error} type={"error"} />
