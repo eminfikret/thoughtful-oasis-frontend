@@ -1,5 +1,4 @@
 import {Platform} from "react-native";
-const API_BASE_URL = process.env.API_BASE_URL;
 
 interface RequestOptions {
   endpoint: string;
@@ -11,9 +10,10 @@ interface RequestOptions {
 
 const requestApiHandler = async (options: RequestOptions) => {
    const { endpoint, method, data, headers = {}, baseURL } = options;
-
+   const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
    const defaultBaseURL = API_BASE_URL || (Platform.OS === "ios" ? "http://localhost:8000" : "http://10.0.2.2:8000");
    const apiURL = baseURL ? `${baseURL}${endpoint}` : `${defaultBaseURL}${endpoint}`;
+   console.log(API_BASE_URL)
 
    const requestHeaders = {
       "Content-Type": "application/json",
