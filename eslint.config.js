@@ -1,14 +1,17 @@
 const { defineConfig } = require("eslint/config");
-const expoConfig = require("eslint-config-expo/flat");
-const typescriptEslint = require("@typescript-eslint/eslint-plugin");
+
+const expo = require("eslint-config-expo/flat");
+const typescript = require("@typescript-eslint/eslint-plugin");
+const storybook = require("eslint-plugin-storybook");
 
 module.exports = defineConfig([
-   expoConfig,
+   ...storybook.configs["flat/recommended"],
+   expo,
    {
       plugins: {
-         "@typescript-eslint": typescriptEslint
+         "@typescript-eslint": typescript
       },
-      ignores: ["dist/*"],
+      ignores: ["dist/*", "!.storybook"],
       rules: {
          // Quality
          "no-unused-vars": "off", // unused variables, allow ignored vars with _
@@ -16,7 +19,7 @@ module.exports = defineConfig([
             argsIgnorePattern: "\^_",
             varsIgnorePattern: "\^_"
          }], // unused variables, allow ignored vars with _
-         "no-console": "warn", // :D
+         "no-console": ["warn", { "allow": ["warn", "error"] }], // :D
          "eqeqeq": ["error", "always"], // `===` instead of `==`, avoid type coercion issues
          // Style 
          "semi": ["error", "always"],
@@ -24,14 +27,5 @@ module.exports = defineConfig([
 
          "indent": ["error", 3],
       },
-      overrides: [
-         {
-            files: ["**/*.stories.@(js|jsx|ts|tsx)", ".storybook/**/*.[jt]s"],
-            plugins: {
-               storybook: require("eslint-plugin-storybook"),
-            },
-            extends: ["plugin:storybook/recommended"],
-         },
-      ],
-   }
+   },
 ]);

@@ -1,12 +1,13 @@
 import { FC } from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
-import IconButton from "./IconButton";
+import { Button } from "./Button/Button";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import SearchIcon from "@/assets/icons/SearchIcon";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import PlusIcon from "@/assets/icons/PlusIcon";
 import { PRIMARY_100, SECONDARY_300 } from "@/constants/colors";
 import { useRouter } from "expo-router";
+import tw from "@/utility/tw";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
@@ -27,62 +28,69 @@ export const TopNavbar: FC<TopNavbarProps> = ({
 
    let TopLeftComponent = (<Text>Something went wrong</Text>);
    switch (topLeftItem) {
-   case "logo":         
+   case "logo":
       TopLeftComponent = (
-         <View className="w-16 h-16 items-center justify-center">
+         <View style={tw`w-16 h-16 items-center justify-center`}>
             <Image
                // Different use of the require syntax than importing a functional module
                // eslint-disable-next-line @typescript-eslint/no-require-imports
                source={require(logoPath)}
-               className="w-full h-full"
+               style={tw`w-full h-full`}
             />
          </View>
       );
       break;
    case "back":
       TopLeftComponent = (
-         <IconButton onPress={() => router.back()} className="">
+         <Button
+            style={tw`p-0 bg-none shadow-none`}
+            onPress={() => router.back()}
+         >
             <ArrowLeftIcon fill={SECONDARY_300} />
-         </IconButton>
+         </Button>
       );
       break;
    case "cross":
       TopLeftComponent = (
-         <IconButton onPress={() => router.back()} className="">
+         <Button
+            onPress={() => router.back()}
+            style={tw`p-0 bg-transparent shadow-none`}
+         >
             <CrossIcon size={38} fill={SECONDARY_300} />
-         </IconButton>
+         </Button>
       );
       break;
    }
 
    return (
-      <View className="flex flex-row justify-between items-center py-2 px-3">
+      <View style={tw`flex flex-row justify-between items-center py-2 px-3`}>
          {TopLeftComponent}
-         <View className="flex flex-row items-center gap-3">
+         <View style={tw`flex flex-row items-center gap-3`}>
             {showCreatePostIcon &&
-               <IconButton
-                  size={40}
-                  className="bg-secondary-200"
-                  onPress={() => router.push("/create-post")}>
-                  <PlusIcon fill={PRIMARY_100}/>
-               </IconButton>}
+               <Button
+                  onPress={() => router.push("/create-post")}
+                  style={tw`p-3`}
+               >
+                  <PlusIcon fill={PRIMARY_100} />
+               </Button>}
 
             {showSearchIcon &&
-               <IconButton
-                  size={40}
-                  className="bg-secondary-200"
-                  onPress={() => { }}>
+               <Button
+                  onPress={() => { }}
+                  style={tw`p-3`}
+               >
                   <SearchIcon fill={PRIMARY_100} />
-               </IconButton>}
+               </Button>}
 
             <TouchableOpacity
                onPress={() => router.push("/profile")}
-               className="w-12 h-12 rounded-full overflow-hidden border-2 border-secondary-200">
+               style={tw`w-12 h-12 rounded-full overflow-hidden border-2 border-secondary-200`}
+            >
                <Image
                   source={profilePictureUrl
                      ? { uri: profilePictureUrl }
                      : require("@/assets/images/blank_pfp.png")}
-                  className="w-full h-full"
+                  style={tw`w-full h-full`}
                />
             </TouchableOpacity>
          </View>

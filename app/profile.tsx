@@ -2,7 +2,6 @@ import { View, SafeAreaView, Text } from "react-native";
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
-import IconButton from "@/components/IconButton";
 import {router} from "expo-router";
 import React from "react";
 import { Button } from "@/components/Button/Button";
@@ -15,12 +14,12 @@ export default function ProfileScreen() {
          <View style={tw`bg-[#D9D9D9]`}>
             <View style={tw`flex flex-col gap-4 p-4`}>
                <View style={tw`flex flex-row items-center justify-between`}>
-                  <IconButton onPress={() => router.back()}>
+                  <Button onPress={() => router.back()}>
                      <ArrowLeftIcon
                         width={43}
                         height={34}
                         fill={tw.color("secondary-300")} />
-                  </IconButton>
+                  </Button>
                </View>
 
                <ProfileHeader
