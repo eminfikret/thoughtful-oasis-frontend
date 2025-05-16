@@ -1,7 +1,6 @@
 import React from "react";
-import { TouchableOpacity, View, TouchableOpacityProps } from "react-native";
+import { TouchableOpacity, TouchableOpacityProps } from "react-native";
 import { tv } from "tailwind-variants";
-import { cn } from "@/utility/cn";
 import tw from "@/utility/tw";
 
 type ButtonProps = TouchableOpacityProps & {
@@ -10,7 +9,7 @@ type ButtonProps = TouchableOpacityProps & {
 };
 
 const button = tv({
-   base: "flex-row items-center justify-center rounded-full font-semibold bg-secondary-300 text-primary-100",
+   base: "flex-row items-center justify-center rounded-full font-semibold bg-secondary-300 text-primary-100 gap-2",
    variants: {
       variant: {
          primary: "shadow-md",
@@ -43,13 +42,11 @@ export const Button = ({
 }: ButtonProps) => {
    return (
       <TouchableOpacity
-         style={[tw.style(cn(button({ variant, size, disabled }))), style]}
+         style={[tw.style(button({ variant, size, disabled })), style]}
          disabled={disabled}
          {...props}
       >
-         <View style={tw`flex-row items-center gap-2`}>
-            {children}
-         </View>
+         {children}
       </TouchableOpacity>
    );
 };
