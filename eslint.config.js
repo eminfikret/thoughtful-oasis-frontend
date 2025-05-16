@@ -8,7 +8,7 @@ module.exports = defineConfig([
       plugins: {
          "@typescript-eslint": typescriptEslint
       },
-      ignores: ["dist/*"],
+      ignores: ["dist/*", "!.storybook"],
       rules: {
          // Quality
          "no-unused-vars": "off", // unused variables, allow ignored vars with _
@@ -24,14 +24,5 @@ module.exports = defineConfig([
 
          "indent": ["error", 3],
       },
-      overrides: [
-         {
-            files: ["**/*.stories.@(js|jsx|ts|tsx)", ".storybook/**/*.[jt]s"],
-            plugins: {
-               storybook: require("eslint-plugin-storybook"),
-            },
-            extends: ["plugin:storybook/recommended"],
-         },
-      ],
    }
 ]);
