@@ -1,6 +1,6 @@
 import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import { Button } from "@/components/Button/Button";
-import SearchOverlay from "@/components/SearchOverlay";
+import SearchOverlay from "@/components/SearchOverlay/SearchOverlay";
 import tw from "@/utility/tw";
 import { useState } from "react";
 import { Text, SafeAreaView } from "react-native";

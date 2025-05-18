@@ -1,6 +1,7 @@
 import tw from "@/utility/tw";
 import { useState, useEffect } from "react";
 import { TextInput, FlatList, Text, TouchableOpacity, Modal, SafeAreaView } from "react-native";
+import { Button } from "../Button/Button";
 
 export default function SearchOverlay({ visible, onClose, onSelect }: {
    visible: boolean;
@@ -38,7 +39,7 @@ export default function SearchOverlay({ visible, onClose, onSelect }: {
       <Modal visible={visible} animationType="slide">
          <SafeAreaView style={tw`flex-1 bg-white p-28`}>
             <TextInput
-               style={tw`border border-gray-300 rounded px-3 py-2 mb-4`}
+               style={tw`border border-gray-300 rounded px-3 py-2 mb-4 outline-none`}
                placeholder="Search..."
                value={query}
                onChangeText={setQuery}
@@ -62,9 +63,9 @@ export default function SearchOverlay({ visible, onClose, onSelect }: {
                   )}
                />
             )}
-            <TouchableOpacity style={tw`mt-4 p-3 bg-gray-200 rounded`} onPress={onClose}>
-               <Text style={tw`text-center`}>Cancel</Text>
-            </TouchableOpacity>
+            <Button style={tw``} onPress={onClose}>
+               <Text style={tw`text-center text-primary-100`}>Cancel</Text>
+            </Button>
          </SafeAreaView>
       </Modal>
    );
