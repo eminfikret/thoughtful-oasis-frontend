@@ -8,7 +8,7 @@ lint:
   stage: lint
   image: node:20
   script:
-    - npm ci
+    - npm ci -f
     - npm run lint
 
 # Testing with Jest
@@ -16,7 +16,7 @@ test:
   stage: test
   image: node:20
   script:
-    - npm ci
+    - npm ci -f
     - npm run test
 
 # TODO build artifact with EAS or locally?

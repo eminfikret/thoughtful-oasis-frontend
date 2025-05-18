@@ -8,7 +8,7 @@ module.exports = defineConfig([
       plugins: {
          "@typescript-eslint": typescriptEslint
       },
-      ignores: ["dist/*"],
+      ignores: ["dist/*", "!.storybook"],
       rules: {
          // Quality
          "no-unused-vars": "off", // unused variables, allow ignored vars with _
@@ -23,6 +23,6 @@ module.exports = defineConfig([
          "quotes": ["error", "double"],
 
          "indent": ["error", 3],
-      }
+      },
    }
 ]);
