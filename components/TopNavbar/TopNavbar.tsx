@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { View, Image, Text, TouchableOpacity } from "react-native";
-import { Button } from "./Button/Button";
+import { Button } from "../Button/Button";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import SearchIcon from "@/assets/icons/SearchIcon";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
@@ -15,8 +15,6 @@ type TopNavbarProps = {
    showCreatePostIcon: boolean,
    showSearchIcon: boolean
 };
-
-const logoPath = "@/assets/images/logo_short.png";
 
 export const TopNavbar: FC<TopNavbarProps> = ({
    topLeftItem,
@@ -33,8 +31,8 @@ export const TopNavbar: FC<TopNavbarProps> = ({
          <View style={tw`w-16 h-16 items-center justify-center`}>
             <Image
                // Different use of the require syntax than importing a functional module
-               // eslint-disable-next-line @typescript-eslint/no-require-imports
-               source={require(logoPath)}
+
+               source={require("@/assets/images/logo_short.png")}
                style={tw`w-full h-full`}
             />
          </View>
@@ -43,27 +41,27 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    case "back":
       TopLeftComponent = (
          <Button
-            style={tw`p-0 bg-none shadow-none`}
+            style={tw`p-0 bg-transparent shadow-none`}
             onPress={() => router.back()}
          >
-            <ArrowLeftIcon fill={SECONDARY_300} />
+            <ArrowLeftIcon width={38} height={38} fill={SECONDARY_300} />
          </Button>
       );
       break;
    case "cross":
       TopLeftComponent = (
          <Button
-            onPress={() => router.back()}
             style={tw`p-0 bg-transparent shadow-none`}
+            onPress={() => router.back()}
          >
-            <CrossIcon size={38} fill={SECONDARY_300} />
+            <CrossIcon width={38} height={38} fill={SECONDARY_300} />
          </Button>
       );
       break;
    }
 
    return (
-      <View style={tw`flex flex-row justify-between items-center py-2 px-3`}>
+      <View style={tw`flex flex-row w-full justify-between items-center py-2 px-3`}>
          {TopLeftComponent}
          <View style={tw`flex flex-row items-center gap-3`}>
             {showCreatePostIcon &&

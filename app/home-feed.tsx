@@ -1,4 +1,4 @@
-import { TopNavbar } from "@/components/TopNavbar";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import {SafeAreaView, Text} from "react-native";
 import {useSelector} from "react-redux";
 import {RootState} from "@/redux/store";

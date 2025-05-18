@@ -1,11 +1,7 @@
 import tw from "@/utility/tw";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { TextInput, FlatList, Text, TouchableOpacity, Modal, SafeAreaView } from "react-native";
 
-// Props:
-// - visible: boolean - whether the overlay is shown
-// - onClose: () => void - function to close the overlay
-// - onSelect: (item: any) => void - function to call with selected item
 export default function SearchOverlay({ visible, onClose, onSelect }: {
    visible: boolean;
    onClose: () => void;
