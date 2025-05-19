@@ -14,11 +14,11 @@ export default function ProfileScreen() {
          <View style={tw`bg-[#D9D9D9]`}>
             <View style={tw`flex flex-col gap-4 p-4`}>
                <View style={tw`flex flex-row items-center justify-between`}>
-                  <Button onPress={() => router.back()}>
+                  <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
                      <ArrowLeftIcon
                         width={43}
                         height={34}
-                        fill={tw.color("color-secondary-300")} />
+                        fill={tw.color("bg-secondary-300")} />
                   </Button>
                </View>
 
