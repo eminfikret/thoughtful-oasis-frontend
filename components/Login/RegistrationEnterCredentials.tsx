@@ -1,17 +1,20 @@
-import { useState, useRef } from "react";
-import { View, Animated } from "react-native";
+import React, { useState, useRef } from "react";
+import {View, Animated, Text} from "react-native";
 import AppTextInput from "./LoginTextInput";
-import AppButton from "../Button";
+import {Button} from "@/components/Button/Button"
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    stepOneErrorHandler,
    stepTwoErrorHandler,
-   stepThreeErrorHandler, registrationCredentialsStatusErrorHandler,
+   stepThreeErrorHandler,
+   registrationCredentialsStatusErrorHandler,
+  checkUsernameAndEmailExistence
 } from "@/utility/registerCredentialsErrorHandler";
 import requestApiHandler from "@/utility/requestApiHandler";
 import {saveToken} from "@/redux/slices/tokenSlice";
 import {useDispatch} from "react-redux";
 import {router} from "expo-router";
+import tw from "@/utility/tw";
 
 const RegistrationCredentials = () => {
    const [step, setStep] = useState(1);
@@ -53,8 +56,26 @@ const RegistrationCredentials = () => {
    };
 
    const onNextStepTwo = async () => {
-      await stepTwoErrorHandler(username, email, setError, (validStep) => {
-         animateStepChange(validStep);
+      await stepTwoErrorHandler(username, email, setError, async (validStep) => {
+         setError(null);
+         await new Promise((resolve) => setTimeout(resolve, 0));
+         try {
+            const query = new URLSearchParams({
+               username,
+               email,
+            }).toString();
+
+            const responseUsernameEmailCheck = await requestApiHandler({
+               endpoint: `/api/v1/users/check-availability/?${query}`,
+               method: "GET",
+            });
+
+            await checkUsernameAndEmailExistence(responseUsernameEmailCheck.username_exists,
+              responseUsernameEmailCheck.email_exists, setError, validStep, animateStepChange)
+
+         } catch (err: any) {
+            setError(registrationCredentialsStatusErrorHandler(err));
+         }
       });
    };
 
@@ -104,7 +125,7 @@ const RegistrationCredentials = () => {
    };
 
    return (
-      <View className="mt-4 w-full max-w-sm mx-auto flex flex-col items-center">
+     <View className="flex-row gap-x-4 mt-4 items-center justify-center self-center">
          <Animated.View
             style={{
                opacity: animation,
@@ -137,12 +158,11 @@ const RegistrationCredentials = () => {
                      autoCapitalize="words"
                      autoCorrect={false}
                   />
-                  <AppButton
-                     title="Next"
-                     onPress={onNextStepOne}
-                     className="rounded-full bg-secondary-300 text-white px-8
-                  py-3 mt-4 font-vegur-bold shadow-md items-center"
-                  />
+                  <View style={tw`items-center`}>
+                     <Button variant={"primary"} style={tw`w-82 h-14`} onPress={onNextStepOne}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
+                     </Button>
+                  </View>
                </>
             )}
 
@@ -164,19 +184,15 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-4">
-                     <AppButton
-                        title="Back"
-                        onPress={() => animateStepChange(1)}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
-                     <AppButton
-                        title="Next"
-                        onPress={onNextStepTwo}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
+                  <View className="flex-row gap-x-4 mt-2 items-center justify-center self-center">
+                     <Button variant={"primary"} style={tw`w-28 h-12`}
+                             onPress={()=>animateStepChange(1)}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
+                     </Button>
+                     <Button variant={"primary"} style={tw`w-28 h-12`}
+                             onPress={()=>onNextStepTwo()}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
+                     </Button>
                   </View>
                </>
             )}
@@ -201,19 +217,15 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-4">
-                     <AppButton
-                        title="Back"
-                        onPress={() => animateStepChange(2)}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
-                     <AppButton
-                        title="Register"
-                        onPress={onRegister}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
+                  <View className="flex-row gap-x-4 mt-2 items-center justify-center self-center">
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`}
+                             onPress={()=>animateStepChange(2)}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
+                     </Button>
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`}
+                             onPress={()=> onRegister()}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Register</Text>
+                     </Button>
                   </View>
                </>
             )}

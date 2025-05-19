@@ -1,13 +1,14 @@
 import React, {useState} from "react";
-import { View } from "react-native";
+import {Text, View} from "react-native";
 import AppTextInput from "./LoginTextInput";
-import AppButton from "../Button";
+import { Button } from "@/components/Button/Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import requestApiHandler from "@/utility/requestApiHandler";
 import {loginCredentialsStatusErrorHandler , loginCredentialsCheckErrorHandler} from "@/utility/loginCredentialsErrorHandler";
 import {saveToken} from "@/redux/slices/tokenSlice";
 import {useDispatch} from "react-redux";
 import {useRouter} from "expo-router";
+import tw from "@/utility/tw";
 
 const LoginCredentials = () => {
 
@@ -66,14 +67,11 @@ const LoginCredentials = () => {
                {error && (
                   <PopUpNotification text={error} type={"error"} />
                )}
-               <AppButton
-                  title="Log In"
-                  onPress={() => {
-                     handleLogin();
-                  }}
-                  className="rounded-full bg-secondary-300 text-white px-8 py-3 text-lg
-                  font-vegur-bold items-center shadow-md"
-               />
+               <View style={tw`items-center`}>
+                  <Button variant={"primary"} size={"large"} style={tw`w-82 h-14`} onPress={handleLogin}>
+                     <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
+                  </Button>
+               </View>
             </View>
          </View>
       </View>

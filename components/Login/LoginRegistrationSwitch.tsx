@@ -23,6 +23,7 @@ const LoginRegisterSwitch: FC<LoginRegisterSwitchProps> = ({ onSelect, initialSt
          <TouchableOpacity
             className="px-4 py-1"
             onPress={() => handleSelect("login")}
+            disabled={selectedState === "login"}
          >
             <Text
                className={`text-base font-vegur-bold ${selectedState === "login" ? 
@@ -39,6 +40,7 @@ const LoginRegisterSwitch: FC<LoginRegisterSwitchProps> = ({ onSelect, initialSt
          <TouchableOpacity
             className="px-4 py-1"
             onPress={() => handleSelect("register")}
+            disabled={selectedState === "register"}
          >
             <Text
                className={`text-base font-vegur-bold ${selectedState === "register" ? 

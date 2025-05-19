@@ -1,10 +1,10 @@
 import React, { useState, useRef } from "react";
 import { View, Animated } from "react-native";
-import LoginBackground from "@/components/login/LoginBackground";
-import LoginCredentials from "@/components/login/LoginEnterCredentials";
-import WhiteContainer from "@/components/login/LoginWhiteContainer";
-import LoginRegisterSwitch from "@/components/login/LoginRegistrationSwitch";
-import RegistrationCredentials from "@/components/login/RegistrationEnterCredentials";
+import LoginBackground from "@/components/Login/LoginBackground";
+import LoginCredentials from "@/components/Login/LoginEnterCredentials";
+import WhiteContainer from "@/components/Login/LoginWhiteContainer";
+import LoginRegisterSwitch from "@/components/Login/LoginRegistrationSwitch";
+import RegistrationCredentials from "@/components/Login/RegistrationEnterCredentials";
 
 const LoginScreen = () => {
    const [currentScreen, setCurrentScreen] = useState<"login" | "register">("login");

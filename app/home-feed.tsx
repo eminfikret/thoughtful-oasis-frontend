@@ -12,7 +12,7 @@ export default function Index() {
             showCreatePostIcon={true}
             showSearchIcon={true}
             topLeftItem="cross" />
-         <Text>${token}</Text>
+         {/*<Text>${token}</Text>*/}
       </SafeAreaView>
 
    );
