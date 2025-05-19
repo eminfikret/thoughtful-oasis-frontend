@@ -5,7 +5,6 @@ import CrossIcon from "@/assets/icons/CrossIcon";
 import SearchIcon from "@/assets/icons/SearchIcon";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import PlusIcon from "@/assets/icons/PlusIcon";
-import { PRIMARY_100, SECONDARY_300 } from "@/constants/colors";
 import { useRouter } from "expo-router";
 import tw from "@/utility/tw";
 
@@ -44,7 +43,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             style={tw`p-0 bg-transparent shadow-none`}
             onPress={() => router.back()}
          >
-            <ArrowLeftIcon width={38} height={38} fill={SECONDARY_300} />
+            <ArrowLeftIcon width={38} height={38} fill={tw.color("bg-secondary-300")} />
          </Button>
       );
       break;
@@ -54,7 +53,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             style={tw`p-0 bg-transparent shadow-none`}
             onPress={() => router.back()}
          >
-            <CrossIcon width={38} height={38} fill={SECONDARY_300} />
+            <CrossIcon width={38} height={38} fill={tw.color("bg-secondary-300")} />
          </Button>
       );
       break;
@@ -69,7 +68,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                   onPress={() => router.push("/create-post")}
                   style={tw`p-3`}
                >
-                  <PlusIcon fill={PRIMARY_100} />
+                  <PlusIcon fill={tw.color("bg-primary-100")} />
                </Button>}
 
             {showSearchIcon &&
@@ -77,7 +76,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                   onPress={() => { }}
                   style={tw`p-3`}
                >
-                  <SearchIcon fill={PRIMARY_100} />
+                  <SearchIcon fill={tw.color("bg-primary-100")} />
                </Button>}
 
             <TouchableOpacity

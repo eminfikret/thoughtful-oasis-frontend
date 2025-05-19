@@ -4,27 +4,40 @@ import SearchOverlay from "@/components/SearchOverlay/SearchOverlay";
 import tw from "@/utility/tw";
 import { useState } from "react";
 import { Text, SafeAreaView } from "react-native";
+import { ChannelSearchBlock } from "../components/SearchOverlay/Blocks/ChannelSearchBlock";
 
 export default function Index() {
-   const [selectedItem, setSelectedItem] = useState(null);
    const [overlayVisible, setOverlayVisible] = useState(false);
+   const [selectedChannel, setSelectedChannel] = useState("Channel");
 
    return (
       <SafeAreaView className="flex flex-1 bg-primary-100">
          <SearchOverlay
             visible={overlayVisible}
             onClose={() => setOverlayVisible(false)}
-            onSelect={(item) => setSelectedItem(item)}
+            blocks={[
+               {
+                  key: "channels",
+                  render: (query, onLoadingChange) => (
+                     <ChannelSearchBlock
+                        query={query}
+                        onLoadingChange={onLoadingChange}
+                        onSelect={(channel) => {
+                           setSelectedChannel(channel);
+                           setOverlayVisible(false);
+                        }}
+                     />)
+               }
+            ]}
          />
 
          <Button
             variant="secondary"
             size="medium"
-            style={tw``}
             onPress={() => setOverlayVisible(true)}
          >
-            <Text>{selectedItem ?? "Channel"}</Text>
-            <ArrowDownIcon />
+            <Text style={tw`text-primary-100`}>{selectedChannel}</Text>
+            <ArrowDownIcon fill={tw.color("text-primary-100")} />
          </Button>
       </SafeAreaView>
    );
