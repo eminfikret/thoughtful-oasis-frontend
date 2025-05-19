@@ -37,25 +37,25 @@ export default function ProfileScreen() {
             <View style={tw`flex-row items-center justify-center rounded-full`}>
                <Button
                   variant="secondary"
-                  size="medium"
+                  size="small"
                   onPress={() => setSelectedTab("posts")}
                   style={tw.style(
                      "rounded-r-none rounded-l-full",
                      selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`font-vegur-medium text-secondary-300`}>Posts</Text>
+                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
                </Button>
                <Button
                   variant="secondary"
-                  size="medium"
+                  size="small"
                   onPress={() => setSelectedTab("comments")}
                   style={tw.style(
                      "rounded-l-none rounded-r-full",
                      selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`font-vegur-medium text-secondary-300`}>Comments</Text>
+                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
                </Button>
             </View>
 

@@ -54,25 +54,25 @@ const DualButtonComponent = () => {
       <View style={tw`flex-row bg-primary-200 rounded-full`}>
          <Button
             variant="secondary"
-            size="medium"
+            size="small"
             onPress={() => setSelected("posts")}
             style={tw.style(
                "rounded-r-none rounded-l-full",
                selected === "posts" ? "bg-primary-300" : "bg-primary-200"
             )}
          >
-            <Text style={tw`font-vegur-medium text-secondary-300`}>Posts</Text>
+            <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
          </Button>
          <Button
             variant="secondary"
-            size="medium"
+            size="small"
             onPress={() => setSelected("comments")}
             style={tw.style(
                "rounded-l-none rounded-r-full",
                selected === "comments" ? "bg-primary-300" : "bg-primary-200"
             )}
          >
-            <Text style={tw`font-vegur-medium text-secondary-300`}>Comments</Text>
+            <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
          </Button>
       </View>
    );
