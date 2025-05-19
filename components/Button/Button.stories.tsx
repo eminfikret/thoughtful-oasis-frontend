@@ -13,50 +13,20 @@ const meta: Meta<typeof Button> = {
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-export const LogIn: Story = {
+export const LogInOrNext: Story = {
    args: {
       children: (
         <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
       ),
-      style: tw`w-82 h-10`,
+      style: tw`w-82 h-14`,
       variant: "primary",
    },
 };
 
-export const NextBig: Story = {
+export const NextOrBackOrRegister: Story = {
   args: {
     children: (
       <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
-    ),
-    style: tw`w-82 h-14`,
-    variant: "primary",
-  },
-};
-
-export const NextSmall: Story = {
-  args: {
-    children: (
-      <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
-    ),
-    style: tw`w-28 h-12`,
-    variant: "primary",
-  },
-};
-
-export const Back: Story = {
-  args: {
-    children: (
-      <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Back</Text>
-    ),
-    style: tw`w-28 h-12`,
-    variant: "primary",
-  },
-};
-
-export const Register: Story = {
-  args: {
-    children: (
-      <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Register</Text>
     ),
     style: tw`w-28 h-12`,
     variant: "primary",
