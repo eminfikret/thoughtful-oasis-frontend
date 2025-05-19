@@ -14,10 +14,7 @@ export default function ProfileScreen() {
          <View style={tw`bg-[#D9D9D9]`}>
             <View style={tw`flex flex-col gap-4 p-4`}>
                <View style={tw`flex flex-row items-center justify-between`}>
-                  <Button
-                     onPress={() => router.back()}
-                     style={tw`p-0 bg-none shadow-none`}
-                  >
+                  <Button onPress={() => router.back()}>
                      <ArrowLeftIcon
                         width={43}
                         height={34}

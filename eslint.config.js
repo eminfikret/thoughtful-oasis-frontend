@@ -27,5 +27,5 @@ module.exports = defineConfig([
 
          "indent": ["error", 3],
       },
-   },
+   }
 ]);

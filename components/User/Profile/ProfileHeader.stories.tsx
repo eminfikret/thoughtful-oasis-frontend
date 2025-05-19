@@ -12,7 +12,7 @@ type Story = StoryObj<typeof ProfileHeader>;
 export const Default: Story = {
    args: {
       name: "John Doe",
-      username: "@johndoe", 
+      username: "@johndoe",
       bio: "Researcher at Hogeschool Saxion",
       avatarUri: "https://i.pravatar.cc/150",
       onEditPress: () => alert("Edit profile"),
