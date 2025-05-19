@@ -16,7 +16,7 @@ type Story = StoryObj<typeof Button>;
 export const LogIn: Story = {
    args: {
       children: (
-         <Text style={tw`text-xl font-medium text-primary-100`}>Log In</Text>
+         <Text style={tw`font-vegur text-xl font-medium text-primary-100`}>Log In</Text>
       ),
       variant: "primary",
       size: "large",
@@ -27,7 +27,7 @@ export const Edit: Story = {
    args: {
       children: (
          <>
-            <Text style={tw`text-sm text-primary-100`}>Edit</Text>
+            <Text style={tw`font-vegur text-lg text-primary-100`}>Edit</Text>
             <EditIcon style={tw`w-4 h-4`} fill={tw.color("text-primary-100")} />
          </>
       ),
@@ -40,7 +40,7 @@ export const Edit: Story = {
 export const NewPost: Story = {
    args: {
       children: (
-         <Text style={tw`text-lg font-normal text-primary-100`}>New Post</Text>
+         <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
       ),
       variant: "secondary",
       size: "medium",
@@ -61,7 +61,7 @@ const DualButtonComponent = () => {
                selected === "posts" ? "bg-primary-300" : "bg-primary-200"
             )}
          >
-            <Text style={tw`text-secondary-300 font-medium`}>Posts</Text>
+            <Text style={tw`font-vegur-medium text-secondary-300`}>Posts</Text>
          </Button>
          <Button
             variant="secondary"
@@ -72,7 +72,7 @@ const DualButtonComponent = () => {
                selected === "comments" ? "bg-primary-300" : "bg-primary-200"
             )}
          >
-            <Text style={tw`text-secondary-300 font-medium`}>Comments</Text>
+            <Text style={tw`font-vegur-medium text-secondary-300`}>Comments</Text>
          </Button>
       </View>
    );

@@ -44,7 +44,7 @@ export default function ProfileScreen() {
                      selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`text-secondary-300 font-medium`}>Posts</Text>
+                  <Text style={tw`font-vegur-medium text-secondary-300`}>Posts</Text>
                </Button>
                <Button
                   variant="secondary"
@@ -55,7 +55,7 @@ export default function ProfileScreen() {
                      selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`text-secondary-300 font-medium`}>Comments</Text>
+                  <Text style={tw`font-vegur-medium text-secondary-300`}>Comments</Text>
                </Button>
             </View>
 
@@ -63,7 +63,7 @@ export default function ProfileScreen() {
                variant={"secondary"}
                size={"small"}
             >
-               <Text style={tw`text-base font-medium text-primary-100`}>New Post</Text>
+               <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
             </Button>
          </View>
 
