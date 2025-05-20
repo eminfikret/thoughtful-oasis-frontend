@@ -3,11 +3,14 @@ import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
 import {router} from "expo-router";
-import React from "react";
+import React, {useState} from "react";
 import { Button } from "@/components/Button/Button";
+import {useUser} from "@/hooks/user/useUser";
 
 export default function ProfileScreen() {
-   const [selectedTab, setSelectedTab] = React.useState<"posts" | "comments">("posts");
+   const user = useUser();
+
+   const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
@@ -23,9 +26,11 @@ export default function ProfileScreen() {
                </View>
 
                <ProfileHeader
-                  name={"John Doe"}
-                  username={"@johndoe"}
-                  bio={"Researcher at Hogeschool Saxion"} />
+                  name={user?.firstName + " " + user?.lastName}
+                  username={"@" + user?.username}
+                  bio={user?.profile?.bio}
+                  avatarUri={user?.profile?.profilePicture}
+               />
             </View>
          </View>
 
