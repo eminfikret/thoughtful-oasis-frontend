@@ -7,6 +7,7 @@ import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import PlusIcon from "@/assets/icons/PlusIcon";
 import { useRouter } from "expo-router";
 import tw from "@/utility/tw";
+import { Avatar } from "../User/Avatar/Avatar";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
@@ -77,20 +78,15 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                   style={tw`p-3`}
                >
                   <SearchIcon fill={tw.color("bg-primary-100")} />
-               </Button>}
+               </Button>
+            }
 
-            <TouchableOpacity
-               onPress={() => router.push("/profile")}
-               style={tw`w-12 h-12 rounded-full overflow-hidden border-2 border-secondary-200`}
-            >
-               <Image
-                  source={profilePictureUrl
-                     ? { uri: profilePictureUrl }
-                     : require("@/assets/images/blank_pfp.png")}
-                  style={tw`w-full h-full`}
-               />
-            </TouchableOpacity>
+            <Avatar
+               onPress = {() => router.push("/profile")}
+               uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
+               size="md"
+            />
          </View>
-      </View>
+      </View >
    );
 };

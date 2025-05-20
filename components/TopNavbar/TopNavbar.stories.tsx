@@ -54,3 +54,12 @@ export const PostOverviewScreen: Story = {
       profilePictureUrl: "https://i.pravatar.cc/300"
    },
 };
+
+export const NoAvatar: Story = {
+   ...Default,
+   args: {
+      topLeftItem: "back",
+      showSearchIcon: true,
+      showCreatePostIcon: false,
+   },
+};
