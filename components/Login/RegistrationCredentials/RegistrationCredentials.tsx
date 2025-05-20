@@ -1,14 +1,14 @@
-import React, { useState, useRef } from "react";
+import React, {useState, useRef} from "react";
 import {View, Animated, Text} from "react-native";
-import AppTextInput from "./LoginTextInput";
-import {Button} from "@/components/Button/Button"
+import AppTextInput from "../LoginTextInput/LoginTextInput";
+import {Button} from "@/components/Button/Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    stepOneErrorHandler,
    stepTwoErrorHandler,
    stepThreeErrorHandler,
    registrationCredentialsStatusErrorHandler,
-  checkUsernameAndEmailExistence
+   checkUsernameAndEmailExistence
 } from "@/utility/registerCredentialsErrorHandler";
 import requestApiHandler from "@/utility/requestApiHandler";
 import {saveToken} from "@/redux/slices/tokenSlice";
@@ -71,7 +71,7 @@ const RegistrationCredentials = () => {
             });
 
             await checkUsernameAndEmailExistence(responseUsernameEmailCheck.username_exists,
-              responseUsernameEmailCheck.email_exists, setError, validStep, animateStepChange)
+               responseUsernameEmailCheck.email_exists, setError, validStep, animateStepChange);
 
          } catch (err: any) {
             setError(registrationCredentialsStatusErrorHandler(err));
@@ -125,7 +125,7 @@ const RegistrationCredentials = () => {
    };
 
    return (
-     <View className="flex-row gap-x-4 mt-4 items-center justify-center self-center">
+      <View style={tw`flex-row gap-x-4 mt-4 items-center justify-center self-center`}>
          <Animated.View
             style={{
                opacity: animation,
@@ -160,7 +160,7 @@ const RegistrationCredentials = () => {
                   />
                   <View style={tw`items-center`}>
                      <Button variant={"primary"} style={tw`w-82 h-14`} onPress={onNextStepOne}>
-                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
+                        <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
                      </Button>
                   </View>
                </>
@@ -184,13 +184,11 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-2 items-center justify-center self-center">
-                     <Button variant={"primary"} style={tw`w-28 h-12`}
-                             onPress={()=>animateStepChange(1)}>
+                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
+                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => animateStepChange(1)}>
                         <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
                      </Button>
-                     <Button variant={"primary"} style={tw`w-28 h-12`}
-                             onPress={()=>onNextStepTwo()}>
+                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => onNextStepTwo()}>
                         <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
                      </Button>
                   </View>
@@ -217,19 +215,17 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-2 items-center justify-center self-center">
-                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`}
-                             onPress={()=>animateStepChange(2)}>
+                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => animateStepChange(2)}>
                         <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
                      </Button>
-                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`}
-                             onPress={()=> onRegister()}>
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => onRegister()}>
                         <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Register</Text>
                      </Button>
                   </View>
                </>
             )}
-            {error && <PopUpNotification text={error} type="error" />}
+            {error && <PopUpNotification text={error} type="error"/>}
          </Animated.View>
       </View>
    );

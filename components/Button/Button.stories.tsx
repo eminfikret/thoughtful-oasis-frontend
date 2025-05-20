@@ -1,7 +1,7 @@
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react";
-import { View, Text } from "react-native";
-import { Button } from "./Button";
+import type {Meta, StoryObj} from "@storybook/react";
+import {View, Text} from "react-native";
+import {Button} from "./Button";
 import EditIcon from "@/assets/icons/EditIcon";
 import tw from "@/utility/tw";
 
@@ -16,7 +16,7 @@ type Story = StoryObj<typeof Button>;
 export const LogInOrNext: Story = {
    args: {
       children: (
-        <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
+         <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
       ),
       style: tw`w-82 h-14`,
       variant: "primary",
@@ -24,13 +24,13 @@ export const LogInOrNext: Story = {
 };
 
 export const NextOrBackOrRegister: Story = {
-  args: {
-    children: (
-      <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
-    ),
-    style: tw`w-28 h-12`,
-    variant: "primary",
-  },
+   args: {
+      children: (
+         <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
+      ),
+      style: tw`w-28 h-12`,
+      variant: "primary",
+   },
 };
 
 export const Edit: Story = {
@@ -38,7 +38,7 @@ export const Edit: Story = {
       children: (
          <>
             <Text style={tw`text-sm text-primary-100`}>Edit</Text>
-            <EditIcon style={tw`w-4 h-4`} fill={tw.color("text-primary-100")} />
+            <EditIcon style={tw`w-4 h-4`} fill={tw.color("text-primary-100")}/>
          </>
       ),
       variant: "secondary",
@@ -89,6 +89,6 @@ const DualButtonComponent = () => {
 };
 
 export const DualButton: Story = {
-   render: () => <DualButtonComponent />,
+   render: () => <DualButtonComponent/>,
 };
 

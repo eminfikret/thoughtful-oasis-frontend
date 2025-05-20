@@ -1,10 +1,11 @@
 import React, { useState, useRef } from "react";
 import { View, Animated } from "react-native";
 import LoginBackground from "@/components/Login/LoginBackground";
-import LoginCredentials from "@/components/Login/LoginEnterCredentials";
-import WhiteContainer from "@/components/Login/LoginWhiteContainer";
-import LoginRegisterSwitch from "@/components/Login/LoginRegistrationSwitch";
-import RegistrationCredentials from "@/components/Login/RegistrationEnterCredentials";
+import LoginCredentials from "@/components/Login/LoginCredentials/LoginCredentials";
+import WhiteContainer from "@/components/Login/LoginWhiteCard";
+import LoginRegisterSwitch from "@/components/Login/LoginRegistrationSwitch/LoginRegisterSwitch";
+import RegistrationCredentials from "@/components/Login/RegistrationCredentials/RegistrationCredentials";
+import tw from "@/utility/tw";
 
 const LoginScreen = () => {
    const [currentScreen, setCurrentScreen] = useState<"login" | "register">("login");
@@ -26,13 +27,12 @@ const LoginScreen = () => {
    };
 
    return (
-      <View className="flex-1 relative">
+      <View style={tw`flex-1 relative`}>
          <LoginBackground />
          <Animated.View
-            style={[{ opacity }, { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }]}
-            className="z-10 flex justify-center items-center"
+            style={[tw`absolute inset-0 z-10 flex justify-center items-center`, { opacity }]}
          >
-            <WhiteContainer className="w-11/12 max-w-md p-5 sm:p-8">
+            <WhiteContainer style={tw`w-11/12 max-w-md p-5 sm:p-8`}>
                {currentScreen === "login" ? <LoginCredentials /> : <RegistrationCredentials />}
                <LoginRegisterSwitch onSelect={handleSwitchSelect} />
             </WhiteContainer>

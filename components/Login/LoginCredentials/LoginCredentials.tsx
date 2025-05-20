@@ -1,6 +1,6 @@
-import React, {useState} from "react";
+import {useState} from "react";
 import {Text, View} from "react-native";
-import AppTextInput from "./LoginTextInput";
+import AppTextInput from "../LoginTextInput/LoginTextInput";
 import { Button } from "@/components/Button/Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import requestApiHandler from "@/utility/requestApiHandler";
@@ -44,9 +44,9 @@ const LoginCredentials = () => {
    };
 
    return (
-      <View className="w-full">
-         <View className="w-full max-w-sm mx-auto flex flex-col items-center">
-            <View className="mt-4 w-full flex flex-col items-stretch">
+      <View style={tw`w-full`}>
+         <View style={tw`w-full max-w-sm mx-auto flex flex-col items-center`}>
+            <View style={tw`mt-4 w-full flex flex-col items-stretch`}>
                <AppTextInput
                   label="Username"
                   placeholder="Enter your username"

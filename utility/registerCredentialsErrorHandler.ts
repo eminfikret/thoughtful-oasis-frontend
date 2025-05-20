@@ -57,7 +57,7 @@ export const stepTwoErrorHandler = async (
 
    if (username.trim().length < 4) {
       setError("Username is too short!");
-      return
+      return;
    }
 
    if (!email.trim()) {
@@ -80,7 +80,7 @@ export const stepThreeErrorHandler = async (
    username: string,
    email: string,
    setError: (msg: string | null) => void,
-      handleRegister: () => void
+   handleRegister: () => void
 ) => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
@@ -123,11 +123,11 @@ export const stepThreeErrorHandler = async (
 };
 
 export const checkUsernameAndEmailExistence = async (
-  doesUsernameExist: boolean,
-  doesEmailExist: string,
-  setError: (msg: string | null) => void,
-  validStep: number,
-  animateStepChange: (validStep: number) => void
+   doesUsernameExist: boolean,
+   doesEmailExist: string,
+   setError: (msg: string | null) => void,
+   validStep: number,
+   animateStepChange: (validStep: number) => void
 ) => {
    if (doesEmailExist && doesUsernameExist) {
       setError("Username and Email already exist");
@@ -141,4 +141,4 @@ export const checkUsernameAndEmailExistence = async (
    } else {
       animateStepChange(validStep);
    }
-}
+};

@@ -1,6 +1,6 @@
 import {FC, ReactNode} from "react";
 import { View, ViewStyle } from "react-native";
-import Logo from "@/components/Login/LoginLogo";
+import Logo from "@/components/Login/LoginLogo/LoginLogo";
 
 interface WhiteContainerProps {
   children: ReactNode;
