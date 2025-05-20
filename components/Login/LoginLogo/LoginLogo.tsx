@@ -8,7 +8,7 @@ const Logo = () => {
       <View style={tw`flex flex-row items-center gap-2`}>
          <Image
             source={require("@/assets/images/logo_short.png")}
-            style={tw`w-12 h-12 resize-contain`}
+            style={tw`w-12 h-12`}
          />
          <View style={tw`flex flex-col`}>
             <Text style={tw`font-vegur-bold text-2xl text-black`}>Thoughtful</Text>

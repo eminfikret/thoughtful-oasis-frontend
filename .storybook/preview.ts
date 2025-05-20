@@ -1,5 +1,3 @@
-import "@/assets/fonts/font.css";
-
 import type { Preview } from "@storybook/react";
 import "@/assets/fonts/font.css";
 

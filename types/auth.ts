@@ -34,3 +34,8 @@ export interface RegisterRequestDto {
     firstName?: string;
     lastName?: string;
 }
+
+export interface CheckAvailabilityResponse {
+    emailExists: boolean;
+    usernameExists: boolean;
+}

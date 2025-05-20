@@ -1,6 +1,6 @@
 # Thoughtful Oasis Fact Checking Forum
 
-This project is the frontend client for the Thoughtful Oasis fact cheking forum.
+This project is the frontend client for the Thoughtful Oasis fact checking forum.
 
 ### Dependencies
 

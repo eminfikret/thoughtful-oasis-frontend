@@ -1,22 +1,5 @@
 import zxcvbn from "zxcvbn";
 
-export const registrationCredentialsStatusErrorHandler = (err: Error): string => {
-
-   switch(parseInt((err as Error).message.replace(/\D/g, ""), 10)) {
-   case 500:
-      return "Server error!";
-   case 400:
-      return "Please enter valid credentials!";
-   case 401:
-      return "Invalid credentials!";
-   case 403:
-      return "You do not have permission!";
-   default:
-      return "Error!";
-   }
-
-};
-
 export const stepOneErrorHandler = async (
    firstName: string,
    lastName: string,
@@ -43,7 +26,6 @@ export const stepTwoErrorHandler = async (
    username: string,
    email: string,
    setError: (msg: string | null) => void,
-   setStep: (step: number) => void
 ) => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
@@ -70,8 +52,9 @@ export const stepTwoErrorHandler = async (
       return;
    }
 
+
    setError(null);
-   setStep(3);
+   return;
 };
 
 export const stepThreeErrorHandler = async (
@@ -124,9 +107,8 @@ export const stepThreeErrorHandler = async (
 
 export const checkUsernameAndEmailExistence = async (
    doesUsernameExist: boolean,
-   doesEmailExist: string,
+   doesEmailExist: boolean,
    setError: (msg: string | null) => void,
-   validStep: number,
    animateStepChange: (validStep: number) => void
 ) => {
    if (doesEmailExist && doesUsernameExist) {
@@ -139,6 +121,6 @@ export const checkUsernameAndEmailExistence = async (
       setError("Email already exists");
       return;
    } else {
-      animateStepChange(validStep);
+      animateStepChange(3);
    }
 };
