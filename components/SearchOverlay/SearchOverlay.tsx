@@ -46,7 +46,7 @@ export default function SearchOverlay({ visible, onClose, blocks }: Props) {
                <Text style={tw`text-center text-primary-300`}>Loading...</Text>
             )}
 
-            <ScrollView>
+            <ScrollView style={tw`px-3`}>
                {blocks.map(({ key, render }) => (
                   <ScrollView key={key}>
                      {render(query, (isLoading) => updateLoadingStatus(key, isLoading))}

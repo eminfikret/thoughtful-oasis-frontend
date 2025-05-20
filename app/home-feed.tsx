@@ -1,4 +1,4 @@
-import { TopNavbar } from "@/components/TopNavbar";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import {SafeAreaView} from "react-native";
 
 export default function Index() {
