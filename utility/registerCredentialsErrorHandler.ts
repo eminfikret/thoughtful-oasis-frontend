@@ -26,7 +26,7 @@ export const stepTwoErrorHandler = async (
    username: string,
    email: string,
    setError: (msg: string | null) => void,
-) => {
+): Promise<boolean> => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
 
@@ -34,27 +34,27 @@ export const stepTwoErrorHandler = async (
 
    if (!username.trim()) {
       setError("Enter username!");
-      return;
+      return false;
    }
 
    if (username.trim().length < 4) {
       setError("Username is too short!");
-      return;
+      return false;
    }
 
    if (!email.trim()) {
       setError("Enter email!");
-      return;
+      return false;
    }
 
    if (!emailRegex.test(email)) {
       setError("Please enter a valid email!");
-      return;
+      return false;
    }
 
 
    setError(null);
-   return;
+   return true;
 };
 
 export const stepThreeErrorHandler = async (

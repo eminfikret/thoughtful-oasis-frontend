@@ -57,7 +57,9 @@ const RegistrationCredentials = () => {
    };
 
    const onNextStepTwo = async () => {
-      await stepTwoErrorHandler(username, email, setError);
+      const isValid = await stepTwoErrorHandler(username, email, setError);
+      if (!isValid) return;
+
       try {
          const availabilityData = await triggerCheckAvailability({ username, email }).unwrap();
          const doesUsernameExist = availabilityData.usernameExists;
@@ -76,7 +78,6 @@ const RegistrationCredentials = () => {
                if (errorData && typeof errorData === "object") {
                   const firstField = Object.keys(errorData)[0];
                   const fieldErrors = errorData[firstField];
-
                   if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
                      return fieldErrors[0];
                   }
