@@ -2,43 +2,29 @@ import React, {useState} from "react";
 import { View } from "react-native";
 import AppTextInput from "./LoginTextInput";
 import AppButton from "../Button";
+import {useLogin} from "@/hooks/auth/useLogin";
 import PopUpNotification from "@/components/PopUpNotification";
-import requestApiHandler from "@/utility/requestApiHandler";
-import {loginCredentialsStatusErrorHandler , loginCredentialsCheckErrorHandler} from "@/utility/loginCredentialsErrorHandler";
-import {saveToken} from "@/redux/slices/tokenSlice";
-import {useDispatch} from "react-redux";
-import {useRouter} from "expo-router";
+import {
+   loginCredentialsCheckErrorHandler,
+} from "@/utility/loginCredentialsErrorHandler";
 
 const LoginCredentials = () => {
-
-   const dispatch = useDispatch();
-
-   const router = useRouter();
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
-   const [error, setError] = useState<string | null>(null);
 
-   const handleLogin = async () => {
-      setError(null);
+   const { handleLogin } = useLogin();
+   const [customError, setCustomError] = useState<string | null>(null);
+
+   const handleSubmit = async () => {
+      setCustomError(null);
       await new Promise(resolve => setTimeout(resolve, 0));
       const credentialsCheck = loginCredentialsCheckErrorHandler(username, password);
       if (credentialsCheck) {
-         setError(credentialsCheck);
+         setCustomError(credentialsCheck);
       } else {
-         try {
-            const response = await requestApiHandler({
-               endpoint: "/api/v1/users/login/",
-               method: "POST",
-               data: {
-                  username: username,
-                  password: password,
-               },
-            });
-            dispatch(saveToken(response.token));
-            router.push("/home-feed");
-         } catch (err: any) {
-            setError(loginCredentialsStatusErrorHandler(err));
-         }
+         await handleLogin({username, password}).catch(err => {
+            setCustomError(err.data.error);
+         });
       }
    };
 
@@ -63,13 +49,13 @@ const LoginCredentials = () => {
                   autoCapitalize="none"
                   autoCorrect={false}
                />
-               {error && (
-                  <PopUpNotification text={error} type={"error"} />
+               {customError && (
+                  <PopUpNotification text={customError} type={"error"} />
                )}
                <AppButton
                   title="Log In"
-                  onPress={() => {
-                     handleLogin();
+                  onPress={async () => {
+                     await handleSubmit();
                   }}
                   className="rounded-full bg-secondary-300 text-white px-8 py-3 text-lg
                   font-vegur-bold items-center shadow-md"

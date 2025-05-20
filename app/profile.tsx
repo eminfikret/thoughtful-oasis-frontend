@@ -3,29 +3,34 @@ import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
 import {router} from "expo-router";
-import React from "react";
+import React, {useState} from "react";
 import { Button } from "@/components/Button/Button";
+import {useUser} from "@/hooks/user/useUser";
 
 export default function ProfileScreen() {
-   const [selectedTab, setSelectedTab] = React.useState<"posts" | "comments">("posts");
+   const user = useUser();
+
+   const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
          <View style={tw`bg-[#D9D9D9]`}>
             <View style={tw`flex flex-col gap-4 p-4`}>
                <View style={tw`flex flex-row items-center justify-between`}>
-                  <Button onPress={() => router.back()}>
+                  <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
                      <ArrowLeftIcon
                         width={43}
                         height={34}
-                        fill={tw.color("color-secondary-300")} />
+                        fill={tw.color("bg-secondary-300")} />
                   </Button>
                </View>
 
                <ProfileHeader
-                  name={"John Doe"}
-                  username={"@johndoe"}
-                  bio={"Researcher at Hogeschool Saxion"} />
+                  name={user?.firstName + " " + user?.lastName}
+                  username={"@" + user?.username}
+                  bio={user?.profile?.bio}
+                  avatarUri={user?.profile?.profilePicture}
+               />
             </View>
          </View>
 
@@ -37,25 +42,25 @@ export default function ProfileScreen() {
             <View style={tw`flex-row items-center justify-center rounded-full`}>
                <Button
                   variant="secondary"
-                  size="medium"
+                  size="small"
                   onPress={() => setSelectedTab("posts")}
                   style={tw.style(
                      "rounded-r-none rounded-l-full",
                      selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`text-secondary-300 font-medium`}>Posts</Text>
+                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
                </Button>
                <Button
                   variant="secondary"
-                  size="medium"
+                  size="small"
                   onPress={() => setSelectedTab("comments")}
                   style={tw.style(
                      "rounded-l-none rounded-r-full",
                      selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
                   )}
                >
-                  <Text style={tw`text-secondary-300 font-medium`}>Comments</Text>
+                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
                </Button>
             </View>
 
@@ -63,7 +68,7 @@ export default function ProfileScreen() {
                variant={"secondary"}
                size={"small"}
             >
-               <Text style={tw`text-base font-medium text-primary-100`}>New Post</Text>
+               <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
             </Button>
          </View>
 

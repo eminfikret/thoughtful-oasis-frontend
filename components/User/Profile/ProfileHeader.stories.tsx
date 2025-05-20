@@ -25,6 +25,7 @@ export const NoBio: Story = {
       name: "Jane Smith",
       username: "@janesmith",
       avatarUri: "https://i.pravatar.cc/200",
+      bio: undefined,
    },
 };
 
@@ -34,6 +35,7 @@ export const NoAvatar: Story = {
       name: "Ghost User",
       username: "@ghost",
       bio: "Incognito mode enabled.",
+      avatarUri: undefined,
    },
 };
 
