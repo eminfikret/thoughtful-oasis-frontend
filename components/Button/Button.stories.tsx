@@ -13,13 +13,23 @@ const meta: Meta<typeof Button> = {
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-export const LogIn: Story = {
+export const LogInOrNext: Story = {
    args: {
       children: (
-         <Text style={tw`font-vegur text-xl font-medium text-primary-100`}>Log In</Text>
+         <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
       ),
+      style: tw`w-82 h-14`,
       variant: "primary",
-      size: "large",
+   },
+};
+
+export const NextOrBackOrRegister: Story = {
+   args: {
+      children: (
+         <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
+      ),
+      style: tw`w-28 h-12`,
+      variant: "primary",
    },
 };
 

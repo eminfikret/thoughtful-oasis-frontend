@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { View, Image, Text, TouchableOpacity } from "react-native";
+import { View, Image, Text } from "react-native";
 import { Button } from "../Button/Button";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import SearchIcon from "@/assets/icons/SearchIcon";

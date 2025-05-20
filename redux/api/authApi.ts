@@ -7,6 +7,7 @@ import type {
    RegisterResponse,
    RefreshTokenDto,
    AccessTokenResponse,
+   CheckAvailabilityResponse,
 } from "@/types/auth";
 import type { RootState } from "@/redux/store";
 import {camelize} from "@/utility/camelize";
@@ -47,6 +48,14 @@ export const authApi = createApi({
          }),
          transformResponse: (res) => camelize<AccessTokenResponse>(res),
       }),
+      checkAvailability: builder.query<CheckAvailabilityResponse, { username: string; email: string }>({
+         query: ({ username, email }) => ({
+            url: `/api/v1/users/check-availability/?username=${username}&email=${email}`,
+            method: HttpMethod.GET,
+         }),
+         transformResponse: (res) => camelize<CheckAvailabilityResponse>(res),
+      }),
+
    }),
 });
 
@@ -54,4 +63,6 @@ export const {
    useLoginMutation,
    useRegisterMutation,
    useRefreshTokenMutation,
+   useCheckAvailabilityQuery,
+   useLazyCheckAvailabilityQuery,
 } = authApi;

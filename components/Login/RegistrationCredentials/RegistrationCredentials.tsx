@@ -1,15 +1,18 @@
 import { useState, useRef } from "react";
-import { View, Animated } from "react-native";
-import AppTextInput from "./LoginTextInput";
-import AppButton from "../Button";
+import { View, Animated, Text } from "react-native";
+import AppTextInput from "@/components/Login/LoginTextInput/LoginTextInput";
+import { Button } from "@/components/Button/Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    stepOneErrorHandler,
    stepTwoErrorHandler,
    stepThreeErrorHandler,
+   checkUsernameAndEmailExistence,
 } from "@/utility/registerCredentialsErrorHandler";
 import { useLogin } from "@/hooks/auth/useLogin";
-import {useRegistration} from "@/hooks/auth/useRegistration";
+import { useRegistration } from "@/hooks/auth/useRegistration";
+import { useLazyCheckAvailabilityQuery } from "@/redux/api/authApi";
+import tw from "@/utility/tw";
 
 const RegistrationCredentials = () => {
    const [step, setStep] = useState(1);
@@ -17,6 +20,7 @@ const RegistrationCredentials = () => {
 
    const { handleLogin } = useLogin();
    const { handleRegister } = useRegistration();
+   const [triggerCheckAvailability] = useLazyCheckAvailabilityQuery();
 
    // Input states
    const [firstName, setFirstName] = useState("");
@@ -53,9 +57,36 @@ const RegistrationCredentials = () => {
    };
 
    const onNextStepTwo = async () => {
-      await stepTwoErrorHandler(username, email, setError, (validStep) => {
-         animateStepChange(validStep);
-      });
+      const isValid = await stepTwoErrorHandler(username, email, setError);
+      if (!isValid) return;
+
+      try {
+         const availabilityData = await triggerCheckAvailability({ username, email }).unwrap();
+         const doesUsernameExist = availabilityData.usernameExists;
+         const doesEmailExist = availabilityData.emailExists;
+         await checkUsernameAndEmailExistence(
+            doesUsernameExist,
+            doesEmailExist,
+            setError,
+            animateStepChange
+         );
+      } catch (err: any) {
+         const fallbackError =
+            err?.data?.error ??
+            (() => {
+               const errorData = err?.data;
+               if (errorData && typeof errorData === "object") {
+                  const firstField = Object.keys(errorData)[0];
+                  const fieldErrors = errorData[firstField];
+                  if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
+                     return fieldErrors[0];
+                  }
+               }
+               return "An unexpected error occurred.";
+            })();
+
+         setError(fallbackError);
+      }
    };
 
 
@@ -105,7 +136,7 @@ const RegistrationCredentials = () => {
    };
 
    return (
-      <View className="mt-4 w-full max-w-sm mx-auto flex flex-col items-center">
+      <View style={tw`flex-row gap-x-4 mt-4 items-center justify-center self-center`}>
          <Animated.View
             style={{
                opacity: animation,
@@ -138,12 +169,12 @@ const RegistrationCredentials = () => {
                      autoCapitalize="words"
                      autoCorrect={false}
                   />
-                  <AppButton
-                     title="Next"
-                     onPress={onNextStepOne}
-                     className="rounded-full bg-secondary-300 text-white px-8
-                  py-3 mt-4 font-vegur-bold shadow-md items-center"
-                  />
+                  <View style={tw`items-center`}>
+                     <Button variant={"primary"} style={tw`w-82 h-14`} onPress={onNextStepOne}>
+                        <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
+                     </Button>
+                  </View>
+
                </>
             )}
 
@@ -165,20 +196,15 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-4">
-                     <AppButton
-                        title="Back"
-                        onPress={() => animateStepChange(1)}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
-                     <AppButton
-                        title="Next"
-                        onPress={onNextStepTwo}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
+                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
+                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => animateStepChange(1)}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
+                     </Button>
+                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => onNextStepTwo()}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
+                     </Button>
                   </View>
+
                </>
             )}
 
@@ -202,20 +228,15 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View className="flex-row gap-x-4 mt-4">
-                     <AppButton
-                        title="Back"
-                        onPress={() => animateStepChange(2)}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
-                     <AppButton
-                        title="Register"
-                        onPress={onRegister}
-                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
-                     font-vegur-bold shadow-md items-center"
-                     />
+                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => animateStepChange(2)}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
+                     </Button>
+                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => onRegister()}>
+                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Register</Text>
+                     </Button>
                   </View>
+
                </>
             )}
             {error && <PopUpNotification text={error} type="error" />}

@@ -1,19 +1,4 @@
-export const registrationCredentialsStatusErrorHandler = (err: Error): string => {
-
-   switch(parseInt((err as Error).message.replace(/\D/g, ""), 10)) {
-   case 500:
-      return "Server error!";
-   case 400:
-      return "Please enter valid credentials!";
-   case 401:
-      return "Invalid credentials!";
-   case 403:
-      return "You do not have permission!";
-   default:
-      return "Error!";
-   }
-
-};
+import zxcvbn from "zxcvbn";
 
 export const stepOneErrorHandler = async (
    firstName: string,
@@ -41,8 +26,7 @@ export const stepTwoErrorHandler = async (
    username: string,
    email: string,
    setError: (msg: string | null) => void,
-   setStep: (step: number) => void
-) => {
+): Promise<boolean> => {
    setError(null);
    await new Promise(resolve => setTimeout(resolve, 0));
 
@@ -50,19 +34,27 @@ export const stepTwoErrorHandler = async (
 
    if (!username.trim()) {
       setError("Enter username!");
-      return;
-   }
-   if (!email.trim()) {
-      setError("Enter email!");
-      return;
-   }
-   if (!emailRegex.test(email)) {
-      setError("Please enter a valid email!");
-      return;
+      return false;
    }
 
+   if (username.trim().length < 4) {
+      setError("Username is too short!");
+      return false;
+   }
+
+   if (!email.trim()) {
+      setError("Enter email!");
+      return false;
+   }
+
+   if (!emailRegex.test(email)) {
+      setError("Please enter a valid email!");
+      return false;
+   }
+
+
    setError(null);
-   setStep(3);
+   return true;
 };
 
 export const stepThreeErrorHandler = async (
@@ -99,17 +91,7 @@ export const stepThreeErrorHandler = async (
       return;
    }
 
-   const commonPasswords = [
-      "password",
-      "12345678",
-      "qwerty",
-      "abc123",
-      "111111",
-      "123123",
-      "password1",
-      "1234abcd"
-   ];
-   if (commonPasswords.includes(lowerPassword)) {
+   if (zxcvbn(password).score < 2) {
       setError("Password is too common!");
       return;
    }
@@ -121,4 +103,24 @@ export const stepThreeErrorHandler = async (
 
    setError(null);
    handleRegister();
+};
+
+export const checkUsernameAndEmailExistence = async (
+   doesUsernameExist: boolean,
+   doesEmailExist: boolean,
+   setError: (msg: string | null) => void,
+   animateStepChange: (validStep: number) => void
+) => {
+   if (doesEmailExist && doesUsernameExist) {
+      setError("Username and Email already exist");
+      return;
+   } else if (doesUsernameExist) {
+      setError("Username already exists");
+      return;
+   } else if (doesEmailExist) {
+      setError("Email already exists");
+      return;
+   } else {
+      animateStepChange(3);
+   }
 };
