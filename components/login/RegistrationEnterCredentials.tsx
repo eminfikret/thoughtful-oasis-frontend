@@ -6,17 +6,17 @@ import PopUpNotification from "@/components/PopUpNotification";
 import {
    stepOneErrorHandler,
    stepTwoErrorHandler,
-   stepThreeErrorHandler, registrationCredentialsStatusErrorHandler,
+   stepThreeErrorHandler,
 } from "@/utility/registerCredentialsErrorHandler";
-import requestApiHandler from "@/utility/requestApiHandler";
-import {saveToken} from "@/redux/slices/tokenSlice";
-import {useDispatch} from "react-redux";
-import {router} from "expo-router";
+import { useLogin } from "@/hooks/auth/useLogin";
+import {useRegistration} from "@/hooks/auth/useRegistration";
 
 const RegistrationCredentials = () => {
    const [step, setStep] = useState(1);
    const [error, setError] = useState<string | null>(null);
-   const dispatch = useDispatch();
+
+   const { handleLogin } = useLogin();
+   const { handleRegister } = useRegistration();
 
    // Input states
    const [firstName, setFirstName] = useState("");
@@ -59,36 +59,37 @@ const RegistrationCredentials = () => {
    };
 
 
-   const handleRegister = async () => {
+   const handleSubmit = async () => {
       setError(null);
       await new Promise((resolve) => setTimeout(resolve, 0));
+
       try {
-         const responseRegister = await requestApiHandler({
-            endpoint: "/api/v1/users/register/",
-            method: "POST",
-            data: {
-               username: username,
-               password: password,
-               password2: password2,
-               email: email,
-               firstName: firstName,
-               lastName: lastName,
-            },
+         await handleRegister({
+            username,
+            password,
+            password2,
+            email,
+            firstName,
+            lastName,
          });
-         if (responseRegister.status !== 400) {
-            const responseLogin = await requestApiHandler({
-               endpoint: "/api/v1/users/login/",
-               method: "POST",
-               data: {
-                  username: username,
-                  password: password,
-               },
-            });
-            dispatch(saveToken(responseLogin.token));
-            router.push("/home-feed");
-         }
+         await handleLogin({ username, password });
       } catch (err: any) {
-         setError(registrationCredentialsStatusErrorHandler(err));
+         const fallbackError =
+             err?.data?.error ??
+             (() => {
+                const errorData = err?.data;
+                if (errorData && typeof errorData === "object") {
+                   const firstField = Object.keys(errorData)[0];
+                   const fieldErrors = errorData[firstField];
+
+                   if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
+                      return fieldErrors[0];
+                   }
+                }
+                return "An unexpected error occurred.";
+             })();
+
+         setError(fallbackError);
       }
    };
 
@@ -99,7 +100,7 @@ const RegistrationCredentials = () => {
          username,
          email,
          setError,
-         handleRegister
+         handleSubmit
       );
    };
 
