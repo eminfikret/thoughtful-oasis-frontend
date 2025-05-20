@@ -1,52 +1,37 @@
-import {useState} from "react";
-import {Text, View} from "react-native";
-import AppTextInput from "../LoginTextInput/LoginTextInput";
-import { Button } from "@/components/Button/Button";
+import React, {useState} from "react";
+import { View } from "react-native";
+import AppTextInput from "./LoginTextInput";
+import AppButton from "../Button";
+import {useLogin} from "@/hooks/auth/useLogin";
 import PopUpNotification from "@/components/PopUpNotification";
-import requestApiHandler from "@/utility/requestApiHandler";
-import {loginCredentialsStatusErrorHandler , loginCredentialsCheckErrorHandler} from "@/utility/loginCredentialsErrorHandler";
-import {saveToken} from "@/redux/slices/tokenSlice";
-import {useDispatch} from "react-redux";
-import {useRouter} from "expo-router";
-import tw from "@/utility/tw";
+import {
+   loginCredentialsCheckErrorHandler,
+} from "@/utility/loginCredentialsErrorHandler";
 
 const LoginCredentials = () => {
-
-   const dispatch = useDispatch();
-
-   const router = useRouter();
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
-   const [error, setError] = useState<string | null>(null);
 
-   const handleLogin = async () => {
-      setError(null);
+   const { handleLogin } = useLogin();
+   const [customError, setCustomError] = useState<string | null>(null);
+
+   const handleSubmit = async () => {
+      setCustomError(null);
       await new Promise(resolve => setTimeout(resolve, 0));
       const credentialsCheck = loginCredentialsCheckErrorHandler(username, password);
       if (credentialsCheck) {
-         setError(credentialsCheck);
+         setCustomError(credentialsCheck);
       } else {
-         try {
-            const response = await requestApiHandler({
-               endpoint: "/api/v1/users/login/",
-               method: "POST",
-               data: {
-                  username: username,
-                  password: password,
-               },
-            });
-            dispatch(saveToken(response.token));
-            router.push("/home-feed");
-         } catch (err: any) {
-            setError(loginCredentialsStatusErrorHandler(err));
-         }
+         await handleLogin({username, password}).catch(err => {
+            setCustomError(err.data.error);
+         });
       }
    };
 
    return (
-      <View style={tw`w-full`}>
-         <View style={tw`w-full max-w-sm mx-auto flex flex-col items-center`}>
-            <View style={tw`mt-4 w-full flex flex-col items-stretch`}>
+      <View className="w-full">
+         <View className="w-full max-w-sm mx-auto flex flex-col items-center">
+            <View className="mt-4 w-full flex flex-col items-stretch">
                <AppTextInput
                   label="Username"
                   placeholder="Enter your username"
@@ -64,14 +49,17 @@ const LoginCredentials = () => {
                   autoCapitalize="none"
                   autoCorrect={false}
                />
-               {error && (
-                  <PopUpNotification text={error} type={"error"} />
+               {customError && (
+                  <PopUpNotification text={customError} type={"error"} />
                )}
-               <View style={tw`items-center`}>
-                  <Button variant={"primary"} size={"large"} style={tw`w-82 h-14`} onPress={handleLogin}>
-                     <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
-                  </Button>
-               </View>
+               <AppButton
+                  title="Log In"
+                  onPress={async () => {
+                     await handleSubmit();
+                  }}
+                  className="rounded-full bg-secondary-300 text-white px-8 py-3 text-lg
+                  font-vegur-bold items-center shadow-md"
+               />
             </View>
          </View>
       </View>

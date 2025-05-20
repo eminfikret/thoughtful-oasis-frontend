@@ -28,19 +28,19 @@ export const ProfileHeader = ({
 
          <View style={tw`flex flex-1 flex-col gap-1`}>
             <View style={tw`flex flex-row items-baseline gap-1`}>
-               <Text style={tw`text-2xl font-bold text-secondary-300`}>{name}</Text>
-               <Text style={tw`text-lg font-light text-secondary-300`}>{username}</Text>
+               <Text style={tw`font-vegur-bold text-2xl text-secondary-300`}>{name}</Text>
+               <Text style={tw`font-vegur-light text-lg text-secondary-300`}>{username}</Text>
             </View>
 
             {bio && (
-               <Text style={tw`text-lg text-wrap text-secondary-300 w-56 ml-4`}>
+               <Text style={tw`font-vegur text-lg text-wrap text-secondary-300 w-56 ml-4`}>
                   {bio}
                </Text>
             )}
 
             {showEditButton && (
                <Button variant={"secondary"} size={"small"} style={tw`w-20 h-9`} onPress={onEditPress}>
-                  <Text style={tw`text-base text-primary-100`}>Edit</Text>
+                  <Text style={tw`font-vegur text-lg text-primary-100`}>Edit</Text>
                   <EditIcon width={14} height={14} fill={tw.color("text-primary-100")} />
                </Button>
             )}

@@ -1,25 +1,22 @@
-import React, {useState, useRef} from "react";
-import {View, Animated, Text} from "react-native";
-import AppTextInput from "../LoginTextInput/LoginTextInput";
-import {Button} from "@/components/Button/Button";
+import { useState, useRef } from "react";
+import { View, Animated } from "react-native";
+import AppTextInput from "./LoginTextInput";
+import AppButton from "../Button";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    stepOneErrorHandler,
    stepTwoErrorHandler,
    stepThreeErrorHandler,
-   registrationCredentialsStatusErrorHandler,
-   checkUsernameAndEmailExistence
 } from "@/utility/registerCredentialsErrorHandler";
-import requestApiHandler from "@/utility/requestApiHandler";
-import {saveToken} from "@/redux/slices/tokenSlice";
-import {useDispatch} from "react-redux";
-import {router} from "expo-router";
-import tw from "@/utility/tw";
+import { useLogin } from "@/hooks/auth/useLogin";
+import {useRegistration} from "@/hooks/auth/useRegistration";
 
 const RegistrationCredentials = () => {
    const [step, setStep] = useState(1);
    const [error, setError] = useState<string | null>(null);
-   const dispatch = useDispatch();
+
+   const { handleLogin } = useLogin();
+   const { handleRegister } = useRegistration();
 
    // Input states
    const [firstName, setFirstName] = useState("");
@@ -56,60 +53,43 @@ const RegistrationCredentials = () => {
    };
 
    const onNextStepTwo = async () => {
-      await stepTwoErrorHandler(username, email, setError, async (validStep) => {
-         setError(null);
-         await new Promise((resolve) => setTimeout(resolve, 0));
-         try {
-            const query = new URLSearchParams({
-               username,
-               email,
-            }).toString();
-
-            const responseUsernameEmailCheck = await requestApiHandler({
-               endpoint: `/api/v1/users/check-availability/?${query}`,
-               method: "GET",
-            });
-
-            await checkUsernameAndEmailExistence(responseUsernameEmailCheck.username_exists,
-               responseUsernameEmailCheck.email_exists, setError, validStep, animateStepChange);
-
-         } catch (err: any) {
-            setError(registrationCredentialsStatusErrorHandler(err));
-         }
+      await stepTwoErrorHandler(username, email, setError, (validStep) => {
+         animateStepChange(validStep);
       });
    };
 
 
-   const handleRegister = async () => {
+   const handleSubmit = async () => {
       setError(null);
       await new Promise((resolve) => setTimeout(resolve, 0));
+
       try {
-         const responseRegister = await requestApiHandler({
-            endpoint: "/api/v1/users/register/",
-            method: "POST",
-            data: {
-               username: username,
-               password: password,
-               password2: password2,
-               email: email,
-               firstName: firstName,
-               lastName: lastName,
-            },
+         await handleRegister({
+            username,
+            password,
+            password2,
+            email,
+            firstName,
+            lastName,
          });
-         if (responseRegister.status !== 400) {
-            const responseLogin = await requestApiHandler({
-               endpoint: "/api/v1/users/login/",
-               method: "POST",
-               data: {
-                  username: username,
-                  password: password,
-               },
-            });
-            dispatch(saveToken(responseLogin.token));
-            router.push("/home-feed");
-         }
+         await handleLogin({ username, password });
       } catch (err: any) {
-         setError(registrationCredentialsStatusErrorHandler(err));
+         const fallbackError =
+             err?.data?.error ??
+             (() => {
+                const errorData = err?.data;
+                if (errorData && typeof errorData === "object") {
+                   const firstField = Object.keys(errorData)[0];
+                   const fieldErrors = errorData[firstField];
+
+                   if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
+                      return fieldErrors[0];
+                   }
+                }
+                return "An unexpected error occurred.";
+             })();
+
+         setError(fallbackError);
       }
    };
 
@@ -120,12 +100,12 @@ const RegistrationCredentials = () => {
          username,
          email,
          setError,
-         handleRegister
+         handleSubmit
       );
    };
 
    return (
-      <View style={tw`flex-row gap-x-4 mt-4 items-center justify-center self-center`}>
+      <View className="mt-4 w-full max-w-sm mx-auto flex flex-col items-center">
          <Animated.View
             style={{
                opacity: animation,
@@ -158,11 +138,12 @@ const RegistrationCredentials = () => {
                      autoCapitalize="words"
                      autoCorrect={false}
                   />
-                  <View style={tw`items-center`}>
-                     <Button variant={"primary"} style={tw`w-82 h-14`} onPress={onNextStepOne}>
-                        <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Next</Text>
-                     </Button>
-                  </View>
+                  <AppButton
+                     title="Next"
+                     onPress={onNextStepOne}
+                     className="rounded-full bg-secondary-300 text-white px-8
+                  py-3 mt-4 font-vegur-bold shadow-md items-center"
+                  />
                </>
             )}
 
@@ -184,13 +165,19 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
-                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => animateStepChange(1)}>
-                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
-                     </Button>
-                     <Button variant={"primary"} style={tw`w-28 h-12`} onPress={() => onNextStepTwo()}>
-                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Next</Text>
-                     </Button>
+                  <View className="flex-row gap-x-4 mt-4">
+                     <AppButton
+                        title="Back"
+                        onPress={() => animateStepChange(1)}
+                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
+                     font-vegur-bold shadow-md items-center"
+                     />
+                     <AppButton
+                        title="Next"
+                        onPress={onNextStepTwo}
+                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
+                     font-vegur-bold shadow-md items-center"
+                     />
                   </View>
                </>
             )}
@@ -215,17 +202,23 @@ const RegistrationCredentials = () => {
                      autoCapitalize="none"
                      autoCorrect={false}
                   />
-                  <View style={tw`flex-row gap-x-4 mt-2 items-center justify-center self-center`}>
-                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => animateStepChange(2)}>
-                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Back</Text>
-                     </Button>
-                     <Button variant={"primary"} size={"medium"} style={tw`w-28 h-12`} onPress={() => onRegister()}>
-                        <Text style={tw`text-lg text-primary-100 font-vegur-bold`}>Register</Text>
-                     </Button>
+                  <View className="flex-row gap-x-4 mt-4">
+                     <AppButton
+                        title="Back"
+                        onPress={() => animateStepChange(2)}
+                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
+                     font-vegur-bold shadow-md items-center"
+                     />
+                     <AppButton
+                        title="Register"
+                        onPress={onRegister}
+                        className="flex-1 rounded-full bg-secondary-300 text-white py-3
+                     font-vegur-bold shadow-md items-center"
+                     />
                   </View>
                </>
             )}
-            {error && <PopUpNotification text={error} type="error"/>}
+            {error && <PopUpNotification text={error} type="error" />}
          </Animated.View>
       </View>
    );
