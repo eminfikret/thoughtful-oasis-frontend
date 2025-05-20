@@ -1,15 +1,10 @@
 import { FC } from "react";
 import Svg, { SvgProps, Path } from "react-native-svg";
 
-interface CrossIconProps extends SvgProps {
-   size?: number;
-}
 
-const SvgComponent: FC<CrossIconProps> = ({ size = 24, ...props }) => (
+const SvgComponent: FC<SvgProps> = ({ ...props }) => (
    <Svg
       {...props}
-      width={size}
-      height={size}
       viewBox="0 0 25 25"
    >
       <Path

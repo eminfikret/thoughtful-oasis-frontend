@@ -1,12 +1,15 @@
 const { defineConfig } = require("eslint/config");
-const expoConfig = require("eslint-config-expo/flat");
-const typescriptEslint = require("@typescript-eslint/eslint-plugin");
+
+const expo = require("eslint-config-expo/flat");
+const typescript = require("@typescript-eslint/eslint-plugin");
+const storybook = require("eslint-plugin-storybook");
 
 module.exports = defineConfig([
-   expoConfig,
+   ...storybook.configs["flat/recommended"],
+   expo,
    {
       plugins: {
-         "@typescript-eslint": typescriptEslint
+         "@typescript-eslint": typescript
       },
       ignores: ["dist/*", "!.storybook"],
       rules: {
@@ -16,7 +19,7 @@ module.exports = defineConfig([
             argsIgnorePattern: "\^_",
             varsIgnorePattern: "\^_"
          }], // unused variables, allow ignored vars with _
-         "no-console": "warn", // :D
+         "no-console": ["warn", { "allow": ["warn", "error"] }], // :D
          "eqeqeq": ["error", "always"], // `===` instead of `==`, avoid type coercion issues
          // Style 
          "semi": ["error", "always"],
