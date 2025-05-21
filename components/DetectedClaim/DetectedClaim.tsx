@@ -32,7 +32,7 @@ export const DetectedClaim: FC<DetectedClaimProps> = ({
                {enumeration}.
             </Text>
             <View style={tw`flex flex-col flex-1 items-start`}>
-               <Text style={tw`text-secondary-300 pt-1 mb-1`}>{content}</Text>
+               <Text style={tw`text-secondary-300 pt-1 mb-1 pr-1`}>{content}</Text>
                <View style={tw`flex flex-row`}>
                   <Text style={tw`font-vegur-medium text-xl text-secondary-300`}>Verdict: </Text>
                   <Text style={tw.style(

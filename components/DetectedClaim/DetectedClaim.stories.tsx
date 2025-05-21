@@ -15,7 +15,7 @@ const Inherit: Story = {
          <div style={{
             display: "flex",
             flex: "1 1 0%",
-            width: "300px",
+            width: "400px",
          }}>
             <Story />
          </div>
