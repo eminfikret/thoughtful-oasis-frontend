@@ -1,10 +1,10 @@
 import { router } from "expo-router";
 
-import { AppRoutes } from "@/constants/routes";
+import { AppRoute } from "@/constants/routes";
 import { useLoginMutation } from "@/redux/api/authApi";
 import { saveSession } from "@/redux/slices/authSlice";
-import { LoginRequestDto } from "@/types/auth";
 import {useAppDispatch} from "@/redux/hooks";
+import {LoginRequest} from "@/schemas/authSchema";
 
 export const useLogin = () => {
    const dispatch = useAppDispatch();
@@ -13,13 +13,13 @@ export const useLogin = () => {
    const handleLogin = async ({
       username,
       password
-   }: LoginRequestDto) => {
+   }: LoginRequest) => {
       await login({
          username,
          password
       }).unwrap().then(res => {
          dispatch(saveSession(res));
-         router.push(AppRoutes.Home);
+         router.push(AppRoute.Home);
       });
    };
 
