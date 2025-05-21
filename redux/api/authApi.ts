@@ -1,17 +1,22 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { HttpMethod } from "@/types/http";
-import type {
-   LoginRequestDto,
-   RegisterRequestDto,
-   LoginResponse,
-   RegisterResponse,
-   RefreshTokenDto,
-   AccessTokenResponse,
-   CheckAvailabilityResponse,
-} from "@/types/auth";
+import { HttpMethod } from "@/constants/http";
 import type { RootState } from "@/redux/store";
 import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
+import {
+   AccessTokenResponse,
+   accessTokenResponseSchema,
+   CheckAvailabilityRequest,
+   CheckAvailabilityResponse,
+   checkAvailabilityResponseSchema,
+   LoginRequest,
+   LoginResponse,
+   loginResponseSchema,
+   RefreshTokenRequest,
+   RegisterRequest,
+   RegisterResponse,
+   registerResponseSchema
+} from "@/schemas/authSchema";
 
 export const authApi = createApi({
    reducerPath: "authApi",
@@ -24,38 +29,49 @@ export const authApi = createApi({
       },
    }),
    endpoints: (builder) => ({
-      login: builder.mutation<LoginResponse, LoginRequestDto>({
+      login: builder.mutation<LoginResponse, LoginRequest>({
          query: (body) => ({
             url: "/api/v1/users/login/",
             method: HttpMethod.POST,
-            body: decamelize<LoginRequestDto>(body),
+            body: decamelize<LoginRequest>(body),
          }),
-         transformResponse: (res) => camelize<LoginResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<LoginResponse>(res);
+            return loginResponseSchema.parse(camelized);
+         },
       }),
-      register: builder.mutation<RegisterResponse, RegisterRequestDto> ({
+      register: builder.mutation<RegisterResponse, RegisterRequest> ({
          query: (body) => ({
             url: "/api/v1/users/register/",
             method: HttpMethod.POST,
-            body: decamelize<RegisterRequestDto>(body)
+            body: decamelize<RegisterRequest>(body)
          }),
-         transformResponse: (res) => camelize<RegisterResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<RegisterResponse>(res);
+            return registerResponseSchema.parse(camelized);
+         },
       }),
-      refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenDto> ({
+      refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenRequest> ({
          query: (body) => ({
             url: "/api/v1/users/tokenRefresh/",
             method: HttpMethod.POST,
-            body: decamelize<RefreshTokenDto>(body),
+            body: decamelize<RefreshTokenRequest>(body),
          }),
-         transformResponse: (res) => camelize<AccessTokenResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<AccessTokenResponse>(res);
+            return accessTokenResponseSchema.parse(camelized);
+         },
       }),
-      checkAvailability: builder.query<CheckAvailabilityResponse, { username: string; email: string }>({
+      checkAvailability: builder.query<CheckAvailabilityResponse, CheckAvailabilityRequest>({
          query: ({ username, email }) => ({
             url: `/api/v1/users/check-availability/?username=${username}&email=${email}`,
             method: HttpMethod.GET,
          }),
-         transformResponse: (res) => camelize<CheckAvailabilityResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<CheckAvailabilityResponse>(res);
+            return checkAvailabilityResponseSchema.parse(camelized);
+         },
       }),
-
    }),
 });
 
