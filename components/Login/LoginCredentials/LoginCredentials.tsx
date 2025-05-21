@@ -1,18 +1,19 @@
 import React, {useState} from "react";
-import { View } from "react-native";
-import AppTextInput from "./LoginTextInput";
-import AppButton from "../Button";
+import {View, Text} from "react-native";
+import AppTextInput from "@/components/Login/LoginTextInput/LoginTextInput";
+import {Button} from "@/components/Button/Button";
 import {useLogin} from "@/hooks/auth/useLogin";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    loginCredentialsCheckErrorHandler,
 } from "@/utility/loginCredentialsErrorHandler";
+import tw from "@/utility/tw";
 
 const LoginCredentials = () => {
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
 
-   const { handleLogin } = useLogin();
+   const {handleLogin} = useLogin();
    const [customError, setCustomError] = useState<string | null>(null);
 
    const handleSubmit = async () => {
@@ -29,9 +30,9 @@ const LoginCredentials = () => {
    };
 
    return (
-      <View className="w-full">
-         <View className="w-full max-w-sm mx-auto flex flex-col items-center">
-            <View className="mt-4 w-full flex flex-col items-stretch">
+      <View style={tw`w-full`}>
+         <View style={tw`w-full max-w-sm mx-auto flex flex-col items-center`}>
+            <View style={tw`mt-4 w-full flex flex-col items-stretch`}>
                <AppTextInput
                   label="Username"
                   placeholder="Enter your username"
@@ -50,16 +51,14 @@ const LoginCredentials = () => {
                   autoCorrect={false}
                />
                {customError && (
-                  <PopUpNotification text={customError} type={"error"} />
+                  <PopUpNotification text={customError} type={"error"}/>
                )}
-               <AppButton
-                  title="Log In"
-                  onPress={async () => {
-                     await handleSubmit();
-                  }}
-                  className="rounded-full bg-secondary-300 text-white px-8 py-3 text-lg
-                  font-vegur-bold items-center shadow-md"
-               />
+               <View style={tw`items-center`}>
+                  <Button variant={"primary"} size={"large"} style={tw`w-82 h-14`} onPress={
+                     async () => {await handleSubmit();}}>
+                     <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
+                  </Button>
+               </View>
             </View>
          </View>
       </View>
