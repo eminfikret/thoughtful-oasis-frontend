@@ -26,10 +26,10 @@ export default function ProfileScreen() {
                </View>
 
                <ProfileHeader
-                  name={user?.firstName + " " + user?.lastName}
-                  username={"@" + user?.username}
-                  bio={user?.profile?.bio}
-                  avatarUri={user?.profile?.profilePicture}
+                  name={user.firstName + " " + user.lastName}
+                  username={"@" + user.username}
+                  bio={user.profile.bio}
+                  avatarUri={user.profile.profilePicture}
                />
             </View>
          </View>
