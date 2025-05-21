@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type UserId = number;
+export type UserId = number & { readonly __brand: unique symbol };
 
 export const profileSchema = z.object({
    bio: z.string().nullable().optional().transform((val) => val ?? undefined),
