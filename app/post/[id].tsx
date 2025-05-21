@@ -1,12 +1,37 @@
-import { Text, SafeAreaView } from "react-native";
+import { Text, SafeAreaView, KeyboardAvoidingView, Platform, FlatList } from "react-native";
+import { CommentInputBar } from "@/components/CommentInput/CommentInputBar";
+import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay";
 import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import tw from "@/utility/tw";
 
 export default function Index() {
-   const { id } = useLocalSearchParams();
+   const { _id } = useLocalSearchParams();
+   const [overlayVisible, setOverlayVisible] = useState(false);
+   const [commentText, setCommentText] = useState("");
 
    return (
-      <SafeAreaView className="flex flex-1 bg-secondary-100">
-         <Text className="color-slate-900 font-vegur">Post {id}</Text>
-      </SafeAreaView>
+      <KeyboardAvoidingView
+         behavior={Platform.OS === "ios" ? "padding" : undefined}
+         style={tw`flex-1`}
+      >
+         <SafeAreaView style={tw`flex-1 relative bg-primary-100`}>
+
+            <FlatList
+               data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}
+               renderItem={(payload) => (<Text style={tw`mb-5`}>{payload.item}</Text>)}
+            />
+
+            <CommentInputBar onPress={() => setOverlayVisible(true)} />
+
+            <CommentInputOverlay
+               visible={overlayVisible}
+               onDismiss={() => setOverlayVisible(false)}
+               value={commentText}
+               onChange={setCommentText}
+            />
+
+         </SafeAreaView>
+      </KeyboardAvoidingView>
    );
 }
