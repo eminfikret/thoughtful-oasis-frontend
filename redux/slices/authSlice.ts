@@ -1,6 +1,6 @@
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
-import {AuthTokens} from "@/types/auth";
-import {User} from "@/types/users";
+import {User} from "@/schemas/userSchema";
+import {AuthTokens} from "@/schemas/authSchema";
 
 export interface AuthSession extends AuthTokens {
     user: User;
@@ -21,7 +21,6 @@ const authSlice = createSlice({
          delete state.session;
       },
    },
-
 });
 
 export const { saveSession, clearSession } = authSlice.actions;
