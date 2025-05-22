@@ -1,6 +1,6 @@
 import z3 from "zod";
 
-export type UserId = number & { readonly __brand: unique symbol };
+export type UserId = number;
 
 export const profileSchema = z3.object({
    bio: z3.string().nullable().optional().transform((val) => val ?? undefined),

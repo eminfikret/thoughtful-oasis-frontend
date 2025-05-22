@@ -1,6 +1,6 @@
 import z3 from "zod";
 
-export type PostId = number & { readonly __brand: unique symbol };
+export type PostId = number;
 
 export const postStatusSchema = z3.enum(
    ["supported", "contradicted", "not_found"]
