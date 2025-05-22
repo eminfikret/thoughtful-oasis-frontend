@@ -4,6 +4,7 @@ import { View, Text } from "react-native";
 import { Button } from "./Button";
 import EditIcon from "@/assets/icons/EditIcon";
 import tw from "@/utility/tw";
+import ReplyIcon from "@/assets/icons/ReplyIcon";
 
 const meta: Meta<typeof Button> = {
    title: "Components/Button",
@@ -22,6 +23,7 @@ export const LogInOrNext: Story = {
       variant: "primary",
    },
 };
+
 
 export const NextOrBackOrRegister: Story = {
    args: {
@@ -91,4 +93,20 @@ const DualButtonComponent = () => {
 export const DualButton: Story = {
    render: () => <DualButtonComponent />,
 };
+
+export const Reply: Story = {
+   args: {
+      children: (
+         <>
+            <View style={tw`flex-row items-center space-x-4`}>
+               <Text style={tw`font-vegur-bold text-lg text-secondary-200`}>Reply</Text>
+               <ReplyIcon style= {tw`ml-2`} fill={tw.color("text-secondary-200")} />
+            </View>
+         </>
+      ),
+      variant: "secondary",
+      size: "medium",
+      style: tw`w-20 h-9 bg-transparent`
+   },
+}
 
