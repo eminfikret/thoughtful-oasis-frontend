@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import tw from "@/utility/tw";
 
 type CommentInputBarProps = {
