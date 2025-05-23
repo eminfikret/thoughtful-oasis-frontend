@@ -1,5 +1,5 @@
 import { FC, useEffect, useRef, useState } from "react";
-import { TextInput, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Animated, ScrollView } from "react-native";
+import { TextInput, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Animated, ScrollView, View } from "react-native";
 import tw from "@/utility/tw";
 import { Button } from "../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
@@ -65,30 +65,33 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             <TouchableWithoutFeedback>
                <KeyboardAvoidingView
                   behavior={Platform.OS === "ios" ? "padding" : "height"}
-                  style={tw`flex-row absolute bottom-0 left-0 right-0 bg-primary-100 px-4 py-3`}
+                  style={tw`absolute bottom-0 left-0 right-0 bg-primary-100 px-4 pt-3 pb-5`}
                >
-                  <ScrollView
-                     contentContainerStyle={tw`max-h-24`}
-                     keyboardShouldPersistTaps="handled"
-                  >
-                     <TextInput
-                        style={tw`bg-primary-300 px-4 py-2 mb-2 mr-2 rounded-xl text-primary-100`}
-                        placeholderTextColor={tw.color("text-secondary-300")}
-                        multiline
-                        ref={inputRef}
-                        value={value}
-                        placeholder={placeholder}
-                        onChangeText={(text) => {
-                           onChange(text);
-                        }}
-                     />
-                  </ScrollView>
-                  <Button
-                     style={tw`px-2 mb-2 shadow-none`}
-                     onPress={() => onSubmit(value)}
-                  >
-                     <SendIcon stroke={tw.color("bg-secondary-100")} />
-                  </Button>
+                  <View style={tw`flex-row items-end mb-3`}>
+                     <ScrollView
+                        contentContainerStyle={tw`max-h-24`}
+                        keyboardShouldPersistTaps="handled"
+                        style={tw`flex-1`}
+                     >
+                        <TextInput
+                           style={tw`bg-primary-300 px-4 py-2 mr-2 rounded-xl text-primary-100`}
+                           placeholderTextColor={tw.color("text-secondary-300")}
+                           multiline
+                           ref={inputRef}
+                           value={value}
+                           placeholder={placeholder}
+                           onChangeText={(text) => {
+                              onChange(text);
+                           }}
+                        />
+                     </ScrollView>
+                     <Button
+                        style={tw`shadow-none max-h-10 max-w-10`}
+                        onPress={() => onSubmit(value)}
+                     >
+                        <SendIcon stroke={tw.color("bg-secondary-100")} />
+                     </Button>
+                  </View>
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>
