@@ -1,7 +1,7 @@
 import { FC, useEffect, useRef, useState } from "react";
 import { TextInput, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Animated, ScrollView, View } from "react-native";
 import tw from "@/utility/tw";
-import { Button } from "../Button/Button";
+import { Button } from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
 
 type CommentInputOverlayProps = {
@@ -74,7 +74,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                         style={tw`flex-1`}
                      >
                         <TextInput
-                           style={tw`bg-primary-300 px-4 py-2 mr-2 rounded-xl text-primary-100`}
+                           style={tw`bg-primary-300 px-4 py-2 mr-2 rounded-xl text-primary-100 outline-none`}
                            placeholderTextColor={tw.color("text-secondary-300")}
                            multiline
                            ref={inputRef}

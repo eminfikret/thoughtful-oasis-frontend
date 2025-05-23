@@ -1,6 +1,6 @@
 import { Text, SafeAreaView, KeyboardAvoidingView, Platform, FlatList } from "react-native";
-import { CommentInputBar } from "@/components/CommentInput/CommentInputBar";
-import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay";
+import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
+import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import tw from "@/utility/tw";
