@@ -18,7 +18,6 @@ export const CommentInputBar: FC<CommentInputBarProps> = ({
          <View style={tw`bg-primary-300 px-4 py-2 rounded-xl justify-center max-h-20`}>
             <ScrollView
                showsVerticalScrollIndicator={false}
-               contentContainerStyle={tw``}
                horizontal={false}
                nestedScrollEnabled
             >
