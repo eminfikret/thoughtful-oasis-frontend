@@ -22,13 +22,17 @@ export default function Index() {
                renderItem={(payload) => (<Text style={tw`mb-5`}>{payload.item}</Text>)}
             />
 
-            <CommentInputBar onPress={() => setOverlayVisible(true)} />
+            <CommentInputBar
+               value={commentText}
+               onPress={() => setOverlayVisible(true)}
+            />
 
             <CommentInputOverlay
                visible={overlayVisible}
-               onDismiss={() => setOverlayVisible(false)}
                value={commentText}
                onChange={setCommentText}
+               onDismiss={() => setOverlayVisible(false)}
+               onSubmit={(text) => console.log(text)}
             />
 
          </SafeAreaView>
