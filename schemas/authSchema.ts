@@ -1,55 +1,55 @@
-import { z } from "zod";
+import z3 from "zod";
 import { userSchema } from "@/schemas/userSchema";
 
-export const authTokenValueSchema = z.string();
-export const refreshTokenValueSchema = z.string();
-export const authTokensSchema = z.object({
+export const authTokenValueSchema = z3.string();
+export const refreshTokenValueSchema = z3.string();
+export const authTokensSchema = z3.object({
    token: authTokenValueSchema,
    refreshToken: refreshTokenValueSchema,
 });
-export type AuthTokens = z.infer<typeof authTokensSchema>;
+export type AuthTokens = z3.infer<typeof authTokensSchema>;
 
-export const loginRequestSchema = z.object({
-   username: z.string(),
-   password: z.string(),
+export const loginRequestSchema = z3.object({
+   username: z3.string(),
+   password: z3.string(),
 });
-export type LoginRequest = z.infer<typeof loginRequestSchema>;
+export type LoginRequest = z3.infer<typeof loginRequestSchema>;
 
 export const loginResponseSchema = authTokensSchema.extend({
    user: userSchema,
 });
-export type LoginResponse = z.infer<typeof loginResponseSchema>;
+export type LoginResponse = z3.infer<typeof loginResponseSchema>;
 
 export const registerRequestSchema = loginRequestSchema.extend({
-   password: z.string(),
-   password2: z.string(),
-   email: z.string().email(),
-   firstName: z.string().optional(),
-   lastName: z.string().optional(),
+   password: z3.string(),
+   password2: z3.string(),
+   email: z3.string().email(),
+   firstName: z3.string().optional(),
+   lastName: z3.string().optional(),
 });
-export type RegisterRequest = z.infer<typeof registerRequestSchema>;
+export type RegisterRequest = z3.infer<typeof registerRequestSchema>;
 
 export const registerResponseSchema = userSchema;
-export type RegisterResponse = z.infer<typeof registerResponseSchema>;
+export type RegisterResponse = z3.infer<typeof registerResponseSchema>;
 
-export const refreshTokenRequestSchema = z.object({
+export const refreshTokenRequestSchema = z3.object({
    refreshToken: refreshTokenValueSchema,
 });
-export type RefreshTokenRequest = z.infer<typeof refreshTokenRequestSchema>;
+export type RefreshTokenRequest = z3.infer<typeof refreshTokenRequestSchema>;
 
-export const accessTokenResponseSchema = z.object({
+export const accessTokenResponseSchema = z3.object({
    accessToken: authTokenValueSchema,
 });
-export type AccessTokenResponse = z.infer<typeof accessTokenResponseSchema>;
+export type AccessTokenResponse = z3.infer<typeof accessTokenResponseSchema>;
 
-export const checkAvailabilityResponseSchema = z.object({
-   emailExists: z.boolean(),
-   usernameExists: z.boolean(),
+export const checkAvailabilityResponseSchema = z3.object({
+   emailExists: z3.boolean(),
+   usernameExists: z3.boolean(),
 });
-export type CheckAvailabilityResponse = z.infer<typeof checkAvailabilityResponseSchema>;
+export type CheckAvailabilityResponse = z3.infer<typeof checkAvailabilityResponseSchema>;
 
-export const checkAvailabilityRequestSchema = z.object({
-   email: z.string(),
-   username: z.string(),
+export const checkAvailabilityRequestSchema = z3.object({
+   email: z3.string(),
+   username: z3.string(),
 });
-export type CheckAvailabilityRequest = z.infer<typeof checkAvailabilityRequestSchema>;
+export type CheckAvailabilityRequest = z3.infer<typeof checkAvailabilityRequestSchema>;
