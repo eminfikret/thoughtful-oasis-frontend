@@ -108,5 +108,5 @@ export const Reply: Story = {
       size: "medium",
       style: tw`w-20 h-9 bg-transparent`
    },
-}
+};
 
