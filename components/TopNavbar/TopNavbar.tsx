@@ -12,8 +12,8 @@ import { Avatar } from "../User/Avatar/Avatar";
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
    profilePictureUrl?: string,
-   showCreatePostIcon: boolean,
-   showSearchIcon: boolean
+   showCreatePostIcon?: boolean,
+   showSearchIcon?: boolean
 };
 
 export const TopNavbar: FC<TopNavbarProps> = ({
