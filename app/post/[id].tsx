@@ -5,6 +5,7 @@ import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverl
 import { useLocalSearchParams } from "expo-router";
 import React, { useRef, useState } from "react";
 import tw from "@/utility/tw";
+import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
 
 const postResponse = {
    title: "A really important study on ducks",
@@ -17,12 +18,114 @@ const postResponse = {
       username: "jhondoe",
       id: "1"
    },
+   upvotes: 4,
+   downvotes: 2,
+   isUpvote: true,
+   isDownvote: false,
    content: [
       { text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec lorem et dui condimentum faucibus id et lorem. Nunc eu mattis mauris. Nullam vestibulum metus nibh, at hendrerit sapien sagittis at. Maecenas nisi velit, interdum id dolor sit amet, ullamcorper tempus tortor. Nam imperdiet libero nec ullamcorper condimentum. Nam quis nulla sit amet dolor lacinia viverra sit amet a risus. Aenean ut enim vitae nisl aliquam egestas sit amet et ex. Sed vehicula mi non orci hendrerit dignissim. Cras dapibus condimentum est, non porta nibh vulputate nec. " },
-      { link: { id: "ref1", text: "citation" } },
-      { text: " Nam fermentum elit sed odio volutpat, non viverra ante faucibus. Nulla efficitur, orci non feugiat interdum, dui turpis commodo metus, pharetra hendrerit magna urna sed nunc. Quisque vel lacinia orci, id cursus augue. Donec purus libero, pharetra non malesuada quis, gravida nec est. Maecenas vel tempor leo. Ut ultrices nibh ac justo pharetra convallis. Suspendisse iaculis est vitae leo consectetur lacinia. Mauris cursus luctus diam. In vehicula consequat massa sed imperdiet. In ultricies placerat est, ut bibendum leo vulputate ut. Fusce accumsan felis vitae mauris blandit maximus. Aliquam lacinia urna et ex condimentum consectetur. Donec facilisis porta auctor. " }
+      { link: { id: "ref2", text: "citation" } },
+      { text: " Nam fermentum elit sed odio volutpat, non viverra ante faucibus. Nulla efficitur, orci non feugiat interdum, dui turpis commodo metus, pharetra hendrerit magna urna sed nunc. Quisque vel lacinia orci, id cursus augue. Donec purus libero, " },
+      { link: { id: "ref6", text: "pharetra non malesuada quis," } },
+      { text: "gravida nec est.Maecenas vel tempor leo. Ut ultrices nibh ac justo pharetra convallis.Suspendisse iaculis est vitae leo consectetur lacinia.Mauris cursus luctus diam.In vehicula consequat massa sed imperdiet.In ultricies placerat est, ut bibendum leo vulputate ut.Fusce accumsan felis vitae mauris blandit maximus.Aliquam lacinia urna et ex condimentum consectetur.Donec facilisis porta auctor. " }
    ]
 };
+
+const claimsResponse = [
+   {
+      id: "ref1",
+      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
+      verdict: "supported",
+      sources: [
+         {
+            title: "Study on ducks",
+            url: "http://quack.com",
+            date: "20/05/2025"
+         },
+         {
+            title: "Aves, from back then to now",
+            url: "http://aves.com",
+            date: "20/05/2025"
+         },
+      ],
+   },{
+      id: "ref2",
+      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
+      verdict: "supported",
+      sources: [
+         {
+            title: "Study on ducks",
+            url: "http://quack.com",
+            date: "20/05/2025"
+         },
+         {
+            title: "Aves, from back then to now",
+            url: "http://aves.com",
+            date: "20/05/2025"
+         },
+      ],
+   },{
+      id: "ref3",
+      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
+      verdict: "supported",
+      sources: [
+         {
+            title: "Study on ducks",
+            url: "http://quack.com",
+            date: "20/05/2025"
+         },
+         {
+            title: "Aves, from back then to now",
+            url: "http://aves.com",
+            date: "20/05/2025"
+         },
+      ],
+   },{
+      id: "ref4",
+      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
+      verdict: "supported",
+      sources: [
+         {
+            title: "Study on ducks",
+            url: "http://quack.com",
+            date: "20/05/2025"
+         },
+         {
+            title: "Aves, from back then to now",
+            url: "http://aves.com",
+            date: "20/05/2025"
+         },
+      ],
+   },{
+      id: "ref5",
+      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
+      verdict: "supported",
+      sources: [
+         {
+            title: "Study on ducks",
+            url: "http://quack.com",
+            date: "20/05/2025"
+         },
+         {
+            title: "Aves, from back then to now",
+            url: "http://aves.com",
+            date: "20/05/2025"
+         },
+      ],
+   },
+   {
+      id: "ref6",
+      content: "OOOOOOOOOOOOOOO YA TAK HRESHCHATYK LYUBLYU",
+      verdict: "contradicted",
+      sources: [
+         {
+            title: "NA NA NANA NA NA NA NANA NA NA",
+            url: "http://kyiv.ua",
+            date: "11/01/2025"
+         },
+      ],
+   }
+];
 
 export default function Index() {
    const { _id } = useLocalSearchParams();
@@ -34,15 +137,14 @@ export default function Index() {
 
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
-   const blockRefs = useRef<Record<string, View | null>>({}); // another for the claims blocks
+   const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
 
    const scrollToId = (id: string) => {
       const target = blockRefs.current[id];
-      const scrollNode = scrollRef.current;
-      if (target && scrollNode) {
-         target.measure((_x, _y, _width, _height, _pageX, pageY) => {
-            // ScrollView.scrollTo uses content coordinates, so we subtract scrollView's offset
-            scrollNode.scrollTo({ y: pageY, animated: true });
+      if (target && scrollRef.current) {
+         target.measure((_x, _y, _w, _h, _px, pageY) => {
+            scrollRef.current?.scrollTo({ y: pageY - 150, animated: true });
+            target.animateHighlight();
          });
       }
    };
@@ -121,14 +223,26 @@ export default function Index() {
                   })}
                </Text>
 
-               <View
-                  ref={(ref) => {
-                     blockRefs.current["ref1"] = ref;
-                  }}
-                  style={tw`mt-[1000px] mb-[500px] p-4 bg-gray-200`}
-               >
-                  <Text>Content block for citation 1</Text>
-               </View>
+               {/* ----------- Detected claims block */}
+               {/* ----------- Divider and text */}
+               <View style={tw`mt-10 w-full h-[0.3rem] bg-secondary-100`} />
+               <Text
+                  style={tw`text-blue-500 underline`}
+               ></Text>
+
+               {/* ----------- Claims */}
+               {claimsResponse.map((item, index) => {
+                  return (
+                     <DetectedClaim
+                        key={index}
+                        ref={(ref) => void (blockRefs.current[item.id] = ref)}
+                        enumeration={index + 1}
+                        verdict={toVerdict(item.verdict)}
+                        content={item.content}
+                        sources={item.sources}
+                     />
+                  );
+               })}
             </ScrollView>
 
             <CommentInputBar
