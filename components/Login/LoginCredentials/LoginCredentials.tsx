@@ -23,7 +23,7 @@ const LoginCredentials = () => {
       if (credentialsCheck) {
          setCustomError(credentialsCheck);
       } else {
-         await handleLogin({username, password}).catch(err => {
+         await handleLogin({ username, password }).catch(err => {
             setCustomError(err.data.error);
          });
       }

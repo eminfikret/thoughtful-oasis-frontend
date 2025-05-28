@@ -5,9 +5,10 @@ export default function Index() {
    return (
       <SafeAreaView className="flex flex-1 bg-primary-100">
          <TopNavbar
+            topLeftItem="logo"
             showCreatePostIcon={true}
             showSearchIcon={true}
-            topLeftItem="cross" />
+         />
       </SafeAreaView>
    );
 }

@@ -1,4 +1,3 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { HttpMethod } from "@/types/http";
 import type {
    LoginRequestDto,
@@ -9,24 +8,15 @@ import type {
    AccessTokenResponse,
    CheckAvailabilityResponse,
 } from "@/types/auth";
-import type { RootState } from "@/redux/store";
 import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
+import { api } from "./api";
 
-export const authApi = createApi({
-   reducerPath: "authApi",
-   baseQuery: fetchBaseQuery({
-      baseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
-      prepareHeaders: (headers, { getState }) => {
-         const token = (getState() as RootState).auth.session?.token;
-         if (token) headers.set("Authorization", `Bearer ${token}`);
-         return headers;
-      },
-   }),
+export const authApi = api.injectEndpoints({
    endpoints: (builder) => ({
       login: builder.mutation<LoginResponse, LoginRequestDto>({
          query: (body) => ({
-            url: "/api/v1/users/login/",
+            url: "/users/login/",
             method: HttpMethod.POST,
             body: decamelize<LoginRequestDto>(body),
          }),
@@ -34,7 +24,7 @@ export const authApi = createApi({
       }),
       register: builder.mutation<RegisterResponse, RegisterRequestDto> ({
          query: (body) => ({
-            url: "/api/v1/users/register/",
+            url: "/users/register/",
             method: HttpMethod.POST,
             body: decamelize<RegisterRequestDto>(body)
          }),
@@ -42,7 +32,7 @@ export const authApi = createApi({
       }),
       refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenDto> ({
          query: (body) => ({
-            url: "/api/v1/users/tokenRefresh/",
+            url: "/users/tokenRefresh/",
             method: HttpMethod.POST,
             body: decamelize<RefreshTokenDto>(body),
          }),
@@ -50,7 +40,7 @@ export const authApi = createApi({
       }),
       checkAvailability: builder.query<CheckAvailabilityResponse, { username: string; email: string }>({
          query: ({ username, email }) => ({
-            url: `/api/v1/users/check-availability/?username=${username}&email=${email}`,
+            url: `/users/check-availability/?username=${username}&email=${email}`,
             method: HttpMethod.GET,
          }),
          transformResponse: (res) => camelize<CheckAvailabilityResponse>(res),
