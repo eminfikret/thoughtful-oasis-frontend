@@ -34,8 +34,8 @@ export const ThreadUpvoteAndDownvote = ({
                   )}
                >
                   <CrossIcon
-                     width={15}
-                     height={15}
+                     width={20}
+                     height={20}
                      fill={tw.color(
                         vote === "disagree" ? "secondary-200" : "primary-300"
                      )}
@@ -54,8 +54,8 @@ export const ThreadUpvoteAndDownvote = ({
                   )}
                >
                   <CheckIcon
-                     width={15}
-                     height={15}
+                     width={24}
+                     height={24}
                      fill={tw.color(vote === "agree" ? "secondary-200" : "primary-300")}
                   />
                   <Text style={tw.style(`font-vegur-bold text-lg`,
