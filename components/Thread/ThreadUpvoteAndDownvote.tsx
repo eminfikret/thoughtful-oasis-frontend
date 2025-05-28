@@ -1,0 +1,69 @@
+import CrossIcon from "@/assets/icons/CrossIcon";
+import CheckIcon from "@/assets/icons/CheckIcon";
+import { Button } from "@/components/Button/Button";
+import React from "react";
+import { View, Text } from "react-native";
+import tw from "@/utility/tw";
+import {VoteType} from "@/schemas/postSchema";
+
+interface PostCardActionsProps {
+   agrees: number;
+   disagrees: number;
+   onAgree: () => void;
+   onDisagree: () => void;
+   vote?: VoteType;
+}
+
+export const ThreadUpvoteAndDownvote = ({
+   agrees,
+   disagrees,
+   onAgree,
+   onDisagree,
+   vote,
+}: PostCardActionsProps) => {
+   return (
+      <View style={tw`flex-row items-center justify-between`}>
+         <View style={tw`flex-row items-center justify-between gap-2`}>
+            <View style={tw`flex-row items-center bg-transparent rounded-full h-9`}>
+               <Button
+                  variant="secondary"
+                  size="small"
+                  onPress={onDisagree}
+                  style={tw.style(
+                     "bg-transparent",
+                  )}
+               >
+                  <CrossIcon
+                     width={15}
+                     height={15}
+                     fill={tw.color(
+                        vote === "disagree" ? "secondary-200" : "primary-300"
+                     )}
+                  />
+                  <Text style={tw.style(`font-vegur-bold text-lg`,
+                     { color: tw.color(vote === "disagree" ? "secondary-200" : "primary-300") }
+                  )}>{disagrees}</Text>
+               </Button>
+
+               <Button
+                  variant="secondary"
+                  size="small"
+                  onPress={onAgree}
+                  style={tw.style(
+                     "bg-transparent",
+                  )}
+               >
+                  <CheckIcon
+                     width={15}
+                     height={15}
+                     fill={tw.color(vote === "agree" ? "secondary-200" : "primary-300")}
+                  />
+                  <Text style={tw.style(`font-vegur-bold text-lg`,
+                    { color: tw.color(vote === "agree" ? "secondary-200" : "primary-300") }
+                  )}>{agrees}</Text>
+               </Button>
+            </View>
+         </View>
+      </View>
+   );
+}
