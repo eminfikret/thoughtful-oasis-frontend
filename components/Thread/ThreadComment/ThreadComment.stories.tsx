@@ -16,6 +16,7 @@ const defaultCommentArgs = {
   commentText: "This is a sample comment for demonstration purposes.",
   agrees: 3,
   disagrees: 1,
+  isProfileScreen: false,
   vote: undefined as VoteType | undefined,
 };
 
@@ -33,7 +34,7 @@ function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof Co
             vote={vote}
             agrees={agrees}
             disagrees={disagrees}
-            onReplyClick={() => alert("Reply clicked")}
+            onAdditionalButtonClick={() => alert("Additional button clicked!")}
             onAgree={() => {
               if (vote === "agree") {
                 setVote(undefined);
@@ -73,4 +74,10 @@ export const LongTextComment = createCommentStory({
      "However, this time, the comment text is significantly longer to test how the component handles long text. " +
      "It should wrap correctly and allow users to expand it if necessary. " +
      "The goal is to ensure that the UI remains user-friendly even with lengthy comments.",
+});
+
+export const ProfileFeedComment = createCommentStory({
+  ...defaultCommentArgs,
+  isProfileScreen: true,
+
 });

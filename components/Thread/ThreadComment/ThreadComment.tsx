@@ -3,6 +3,7 @@ import {Text, View} from "react-native";
 import tw from "@/utility/tw";
 import {ThreadUpvoteAndDownvote} from "@/components/Thread/ThreadUpvoteAndDownvote";
 import ReplyButton from "@/components/Thread/ThreadReplyButton";
+import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import {VoteType} from "@/schemas/postSchema";
 
 
@@ -12,22 +13,25 @@ interface CommentItemProps {
    commentText: string;
    agrees: number;
    disagrees: number;
-   onReplyClick: () => void;
+   onAdditionalButtonClick: () => void;
    onAgree: () => void;
    onDisagree: () => void;
+   isProfileScreen?: boolean;
    vote?: VoteType;
 }
 
 export const CommentItem: FC<CommentItemProps> = ({
-                                              username,
-                                              date,
-                                              commentText,
-                                              agrees,
-                                              disagrees,
-                                              onReplyClick,
-                                              onAgree,
-                                              onDisagree, vote
-                                           }) => {
+                                                     username,
+                                                     date,
+                                                     commentText,
+                                                     agrees,
+                                                     disagrees,
+                                                     onAdditionalButtonClick,
+                                                     onAgree,
+                                                     onDisagree,
+                                                     vote,
+                                                     isProfileScreen
+                                                  }) => {
 
    const [expanded, setExpanded] = useState(false);
    const [showMore, setShowMore] = useState(false);
@@ -36,7 +40,7 @@ export const CommentItem: FC<CommentItemProps> = ({
 
 
    return (
-      <View style={tw`bg-primary-100 p-3 mb-2 rounded-lg border border-gray-200`}>
+      <View style={tw`bg-primary-100 p-2 mb-2 rounded-lg border border-gray-200`}>
 
          <View style={tw`flex-row justify-between items-center`}>
             <Text style={tw`font-vegur-bold text-base text-gray-700`}>
@@ -45,7 +49,7 @@ export const CommentItem: FC<CommentItemProps> = ({
          </View>
 
          <Text
-            style={tw`text-sm font-vegur text-gray-800 leading-snug mb-3 mt-2`}
+            style={tw`text-sm font-vegur text-gray-800 leading-snug mt-1`}
             numberOfLines={numberOfLines}
             suppressHighlighting={true}
             onTextLayout={e => {
@@ -55,24 +59,31 @@ export const CommentItem: FC<CommentItemProps> = ({
                   setShowMore(false);
                }
             }}
-            onPress={!expanded && showMore ? () => setExpanded(true) : undefined}
+            onPress={
+               isProfileScreen
+                  ? onAdditionalButtonClick
+                  : (!expanded && showMore ? () => setExpanded(true) : undefined)
+            }
          >
             {commentText}
          </Text>
-         {!expanded && showMore && (
+         {!expanded && showMore && !isProfileScreen && (
             <Text
                style={tw`text-secondary-200 font-vegur-bold mt-1`}
                suppressHighlighting={true}
                onPress={() => setExpanded(true)}
-            >
-               more
+            > more
             </Text>
          )}
 
          <View style={tw`flex-row items-center justify-between`}>
-           <ThreadUpvoteAndDownvote agrees={agrees} disagrees={disagrees} onAgree={onAgree}
-                                    onDisagree={onDisagree} vote = {vote}/>
-           <ReplyButton onClick={onReplyClick}/>
+            <ThreadUpvoteAndDownvote agrees={agrees} disagrees={disagrees} onAgree={onAgree}
+                                     onDisagree={onDisagree} vote={vote}/>
+            {isProfileScreen ? (
+               <ThreadButton onClick={onAdditionalButtonClick}/>
+            ) : (
+               <ReplyButton onClick={onAdditionalButtonClick}/>
+            )}
          </View>
       </View>
    );
