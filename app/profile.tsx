@@ -1,14 +1,16 @@
-import { View, SafeAreaView, Text } from "react-native";
+import {View, SafeAreaView, Text} from "react-native";
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
-import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
+import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {router} from "expo-router";
 import React, {useState} from "react";
-import { Button } from "@/components/Button/Button";
+import {Button} from "@/components/Button/Button";
 import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/PostCardList";
 import {Post, postSchema} from "@/schemas/postSchema";
+import {Comment, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
+import ThreadCommentSection from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
 export default function ProfileScreen() {
    const user = useUser();
@@ -50,6 +52,91 @@ export default function ProfileScreen() {
    ];
    const typedMockPosts: Post[] = z3.array(postSchema).parse(MOCK_POSTS);
 
+   const MOCK_COMMENTS = [
+      {
+         id: 1,
+         author: "janedoe",
+         date: new Date ("2025-05-05T12:00:00Z"),
+         commentText: "This is a sample comment for demonstration purposes. " +
+            "However, this time, the comment text is significantly longer to test how the component handles long text. " +
+            "It should wrap correctly and allow users to expand it if necessary. " +
+            "The goal is to ensure that the UI remains user-friendly even with lengthy comments.",
+         upvotes: 1,
+         downvotes: 0,
+         vote: undefined,
+      },
+      {
+         id: 2,
+         author: "johndoe",
+         date: new Date ("2025-05-05T12:00:00Z"),
+         commentText: "This is a great point! I completely agree with your perspective.",
+         upvotes: 5,
+         downvotes: 0,
+         vote: undefined,
+      },
+      {
+         id: 3,
+         author: "alice_smith",
+         date: new Date ("2025-05-05T12:00:00Z"),
+         commentText: "I have a different view on this. Perhaps consider X, Y, and Z?",
+         upvotes: 2,
+         downvotes: 1,
+         vote: undefined,
+      },
+   ];
+   const typedMockComments: Comment[] = z3.array(commentSchema).parse(MOCK_COMMENTS);
+
+   const [comments, setComments] = useState(typedMockComments);
+
+   const handleUpvote = (id: number) => {
+      setComments((prev) =>
+         prev.map((comment) => {
+            if (comment.id !== id) return comment;
+            if (comment.vote === "agree") {
+               return {
+                  ...comment,
+                  vote: undefined,
+                  upvotes: comment.upvotes - 1,
+               };
+            } else {
+               return {
+                  ...comment,
+                  vote: "agree",
+                  upvotes: comment.upvotes + 1,
+                  downvotes:
+                     comment.vote === "disagree"
+                        ? comment.downvotes - 1
+                        : comment.downvotes,
+               };
+            }
+         })
+      );
+   };
+
+   const handleDownvote = (id: number) => {
+      setComments((prev) =>
+         prev.map((comment) => {
+            if (comment.id !== id) return comment;
+            if (comment.vote === "disagree") {
+               return {
+                  ...comment,
+                  vote: undefined,
+                  downvotes: comment.downvotes - 1,
+               };
+            } else {
+               return {
+                  ...comment,
+                  vote: "disagree",
+                  downvotes: comment.downvotes + 1,
+                  upvotes:
+                     comment.vote === "agree"
+                        ? comment.upvotes - 1
+                        : comment.upvotes,
+               };
+            }
+         })
+      );
+   };
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
@@ -62,7 +149,7 @@ export default function ProfileScreen() {
                      <ArrowLeftIcon
                         width={43}
                         height={34}
-                        fill={tw.color("bg-secondary-300")} />
+                        fill={tw.color("bg-secondary-300")}/>
                   </Button>
                </View>
 
@@ -76,7 +163,7 @@ export default function ProfileScreen() {
          </View>
 
          <View style={tw`items-center`}>
-            <View style={tw`w-36 h-1 bg-secondary-200`} />
+            <View style={tw`w-36 h-1 bg-secondary-200`}/>
          </View>
 
          <View style={tw`flex-row items-center justify-between p-4`}>
@@ -118,12 +205,19 @@ export default function ProfileScreen() {
                (
                   <PostCardList
                      posts={typedMockPosts}
-                     onView={() => {}}
+                     onView={() => {
+                     }}
                   />
                ) :
-               <Text>
-                  Comments are not yet implemented.
-               </Text>
+               <ThreadCommentSection
+                  comments={comments}
+                  isProfileScreen={true}
+                  onUpvote={handleUpvote}
+                  onDownvote={handleDownvote}
+                  onAuthorClick={() => {
+                     console.warn("Should lead to the profile of the user who posted the comment");
+                  }}
+                  onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}/>
             }
          </View>
       </SafeAreaView>

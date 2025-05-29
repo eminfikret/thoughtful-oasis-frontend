@@ -7,14 +7,16 @@ import tw from "@/utility/tw";
 import {VoteType} from "@/schemas/postSchema";
 
 interface PostCardActionsProps {
+   id: number;
    agrees: number;
    disagrees: number;
-   onAgree: () => void;
-   onDisagree: () => void;
+   onAgree: (id: number) => void;
+   onDisagree: (id: number) => void;
    vote?: VoteType;
 }
 
 export const ThreadUpvoteAndDownvote = ({
+   id,
    agrees,
    disagrees,
    onAgree,
@@ -28,7 +30,7 @@ export const ThreadUpvoteAndDownvote = ({
                <Button
                   variant="secondary"
                   size="small"
-                  onPress={onDisagree}
+                  onPress={() =>onDisagree(id)}
                   style={tw.style(
                      "bg-transparent",
                   )}
@@ -48,7 +50,7 @@ export const ThreadUpvoteAndDownvote = ({
                <Button
                   variant="secondary"
                   size="small"
-                  onPress={onAgree}
+                  onPress={() => {onAgree(id)}}
                   style={tw.style(
                      "bg-transparent",
                   )}
