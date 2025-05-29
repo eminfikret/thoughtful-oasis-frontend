@@ -7,28 +7,28 @@ import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import {VoteType} from "@/schemas/postSchema";
 
 
-interface CommentItemProps {
+interface CommentProps {
    username: string;
    date: string;
    commentText: string;
    agrees: number;
    disagrees: number;
    onAdditionalButtonClick: () => void;
-   onAgree: () => void;
-   onDisagree: () => void;
+   onUpvote: () => void;
+   onDownvote: () => void;
    isProfileScreen?: boolean;
    vote?: VoteType;
 }
 
-export const CommentItem: FC<CommentItemProps> = ({
+export const Comment: FC<CommentProps> = ({
                                                      username,
                                                      date,
                                                      commentText,
                                                      agrees,
                                                      disagrees,
                                                      onAdditionalButtonClick,
-                                                     onAgree,
-                                                     onDisagree,
+                                                     onUpvote,
+                                                     onDownvote,
                                                      vote,
                                                      isProfileScreen
                                                   }) => {
@@ -77,8 +77,8 @@ export const CommentItem: FC<CommentItemProps> = ({
          )}
 
          <View style={tw`flex-row items-center justify-between`}>
-            <ThreadUpvoteAndDownvote agrees={agrees} disagrees={disagrees} onAgree={onAgree}
-                                     onDisagree={onDisagree} vote={vote}/>
+            <ThreadUpvoteAndDownvote agrees={agrees} disagrees={disagrees} onAgree={onUpvote}
+                                     onDisagree={onDownvote} vote={vote}/>
             {isProfileScreen ? (
                <ThreadButton onClick={onAdditionalButtonClick}/>
             ) : (

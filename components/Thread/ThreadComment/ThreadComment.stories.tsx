@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { CommentItem } from "./ThreadComment";
+import { Comment } from "./ThreadComment";
 import { VoteType } from "@/schemas/postSchema";
 import React from "react";
 
-const meta: Meta<typeof CommentItem> = {
+const meta: Meta<typeof Comment> = {
   title: "Components/Thread/CommentItem",
-  component: CommentItem,
+  component: Comment,
 };
 
 export default meta;
@@ -20,7 +20,7 @@ const defaultCommentArgs = {
   vote: undefined as VoteType | undefined,
 };
 
-function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof CommentItem> {
+function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof Comment> {
   return {
     args,
     render: (storyArgs) => {
@@ -29,13 +29,13 @@ function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof Co
       const [disagrees, setDisagrees] = React.useState(storyArgs.disagrees);
 
       return (
-         <CommentItem
+         <Comment
             {...storyArgs}
             vote={vote}
             agrees={agrees}
             disagrees={disagrees}
             onAdditionalButtonClick={() => alert("Additional button clicked!")}
-            onAgree={() => {
+            onUpvote={() => {
               if (vote === "agree") {
                 setVote(undefined);
                 setAgrees(agrees - 1);
@@ -47,7 +47,7 @@ function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof Co
                 }
               }
             }}
-            onDisagree={() => {
+            onDownvote={() => {
               if (vote === "disagree") {
                 setVote(undefined);
                 setDisagrees(disagrees - 1);
