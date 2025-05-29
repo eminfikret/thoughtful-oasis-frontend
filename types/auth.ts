@@ -1,5 +1,7 @@
 import {User} from "@/types/users";
 
+// Autorization API Types
+
 export type AuthToken = string;
 export type RefreshToken = string;
 
@@ -11,7 +13,6 @@ export interface AuthTokens {
 export interface AccessTokenResponse  {
     accessToken: AuthToken;
 }
-
 export interface RefreshTokenDto  {
     refreshToken: RefreshToken;
 }
@@ -19,7 +20,6 @@ export interface RefreshTokenDto  {
 export interface LoginResponse extends AuthTokens {
     user: User;
 }
-
 export interface LoginRequestDto {
     username: string;
     password: string;

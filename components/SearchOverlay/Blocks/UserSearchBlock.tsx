@@ -2,22 +2,23 @@ import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SearchBlockProps } from "../SearchOverlay";
 import tw from "@/utility/tw";
+import { UserShort } from "@/types/users";
 
-const dummyUsers = [
-   { id: "1", name: "Alice Anderson" },
-   { id: "2", name: "Bob Brown" },
-   { id: "3", name: "Charlie Clark" },
+const dummyUsers: UserShort[] = [
+   { id: 1, username: "jhondoe", firstName: "Jhon", lastName: "Doe"},
+   { id: 2, username: "janedoe", firstName: "Jane", lastName: "Doe"},
+   { id: 3, username: "hideok", firstName: "Hideo", lastName: "Kojima"}
 ];
 
 export function UserSearchBlock({ query, onLoadingChange }: SearchBlockProps) {
-   const [results, setResults] = useState<typeof dummyUsers>([]);
+   const [results, setResults] = useState<UserShort[]>([]);
 
    useEffect(() => {
       onLoadingChange(true);
 
       const timeout = setTimeout(() => {
          const filtered = dummyUsers.filter((u) =>
-            u.name.toLowerCase().includes(query.toLowerCase())
+            u.username.toLowerCase().includes(query.toLowerCase())
          );
          setResults(filtered);
          onLoadingChange(false);
@@ -40,7 +41,7 @@ export function UserSearchBlock({ query, onLoadingChange }: SearchBlockProps) {
                style={tw`p-3 border-b border-primary-300`}
                onPress={() => console.log("User selected:", user)}
             >
-               <Text>{user.name}</Text>
+               <Text>{user.username}</Text>
             </TouchableOpacity>
          ))}
       </View>

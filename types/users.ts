@@ -1,6 +1,13 @@
 export type UserId = number;
 
-export interface User {
+export type UserShort = { // For global search previews
+    id: UserId,
+    username: string
+    firstName: string;
+    lastName: string;
+}
+
+export type User = {
     id: UserId;
     username: string;
     email: string;
@@ -11,7 +18,7 @@ export interface User {
     isActive: boolean;
 }
 
-export interface Profile {
+export type Profile = {
     bio?: string;
     profilePicture?: string;
     website?: string;
