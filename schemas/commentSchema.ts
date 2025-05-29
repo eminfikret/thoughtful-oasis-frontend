@@ -5,6 +5,7 @@ export type CommentId = number;
 
 export const commentSchema = z3.object({
    id: z3.number().brand<CommentId>(),
+   parentId: z3.number().nullable().optional(),
    commentText: z3.string(),
    author: z3.string(),
    upvotes: z3.number().default(0),
