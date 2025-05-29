@@ -12,10 +12,11 @@ export default meta;
 
 const defaultCommentArgs = {
   username: "janedoe",
-  date: "05/05/2025",
+  parent: null,
+  date: new Date("2025-05-05T12:00:00Z"),
   commentText: "This is a sample comment for demonstration purposes.",
-  agrees: 3,
-  disagrees: 1,
+  upvotes: 3,
+  downvotes: 1,
   isProfileScreen: false,
   vote: undefined as VoteType | undefined,
 };
@@ -25,37 +26,38 @@ function createCommentStory(args: typeof defaultCommentArgs): StoryObj<typeof Co
     args,
     render: (storyArgs) => {
       const [vote, setVote] = React.useState<VoteType | undefined>(storyArgs.vote);
-      const [agrees, setAgrees] = React.useState(storyArgs.agrees);
-      const [disagrees, setDisagrees] = React.useState(storyArgs.disagrees);
+      const [upvotes, setUpvotes] = React.useState(storyArgs.upvotes);
+      const [downvotes, setDownvotes] = React.useState(storyArgs.downvotes);
 
       return (
          <Comment
             {...storyArgs}
             vote={vote}
-            agrees={agrees}
-            disagrees={disagrees}
+            upvotes={upvotes}
+            downvotes={downvotes}
             onAdditionalButtonClick={() => alert("Additional button clicked!")}
+            onAuthorClick={() => alert(`Clicked on username: ${storyArgs.username}`)}
             onUpvote={() => {
               if (vote === "agree") {
                 setVote(undefined);
-                setAgrees(agrees - 1);
+                setUpvotes(upvotes - 1);
               } else {
                 setVote("agree");
-                setAgrees(agrees + 1);
+                setUpvotes(upvotes + 1);
                 if (vote === "disagree") {
-                  setDisagrees(disagrees - 1);
+                  setDownvotes(downvotes - 1);
                 }
               }
             }}
             onDownvote={() => {
               if (vote === "disagree") {
                 setVote(undefined);
-                setDisagrees(disagrees - 1);
+                setDownvotes(downvotes - 1);
               } else {
                 setVote("disagree");
-                setDisagrees(disagrees + 1);
+                setDownvotes(downvotes + 1);
                 if (vote === "agree") {
-                  setAgrees(agrees - 1);
+                  setUpvotes(upvotes - 1);
                 }
               }
             }}
