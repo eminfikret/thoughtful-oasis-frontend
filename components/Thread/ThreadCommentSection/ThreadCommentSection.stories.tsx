@@ -1,13 +1,14 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
-import App from "./ThreadCommentSection";
+import ThreadCommentSection from "./ThreadCommentSection";
 import {Comment, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
 import {useState} from "react";
+import {type} from "doctrine";
 
-const meta: Meta<typeof App> = {
+const meta: Meta<typeof ThreadCommentSection> = {
    title: "Components/Thread/ThreadCommentSection",
-   component: App,
+   component: ThreadCommentSection,
 };
 
 const MOCK_COMMENTS = [
@@ -44,77 +45,91 @@ const MOCK_COMMENTS = [
 ];
 const typedMockComments: Comment[] = z3.array(commentSchema).parse(MOCK_COMMENTS);
 
-export default meta;
-type Story = StoryObj<typeof App>;
-
-export const InteractiveThreadCommentSectionOnProfile: Story = {
-   render: (args) => {
-      const [comments, setComments] = useState(typedMockComments);
-
-      const handleUpvote = (id: number) => {
-         setComments((prev) =>
-            prev.map((comment) => {
-               if (comment.id !== id) return comment;
-               if (comment.vote === "agree") {
-                  return {
-                     ...comment,
-                     vote: undefined,
-                     upvotes: comment.upvotes - 1,
-                  };
-               } else {
-                  return {
-                     ...comment,
-                     vote: "agree",
-                     upvotes: comment.upvotes + 1,
-                     downvotes:
-                        comment.vote === "disagree"
-                           ? comment.downvotes - 1
-                           : comment.downvotes,
-                  };
-               }
-            })
-         );
-      };
-
-      const handleDownvote = (id: number) => {
-         setComments((prev) =>
-            prev.map((comment) => {
-               if (comment.id !== id) return comment;
-               if (comment.vote === "disagree") {
-                  return {
-                     ...comment,
-                     vote: undefined,
-                     downvotes: comment.downvotes - 1,
-                  };
-               } else {
-                  return {
-                     ...comment,
-                     vote: "disagree",
-                     downvotes: comment.downvotes + 1,
-                     upvotes:
-                        comment.vote === "agree"
-                           ? comment.upvotes - 1
-                           : comment.upvotes,
-                  };
-               }
-            })
-         );
-      };
-
-      return (
-         <App
-            {...args}
-            isProfileScreen={true}
-            comments={comments}
-            onUpvote={handleUpvote}
-            onDownvote={handleDownvote}
-            onAdditionalButton={() => alert("Additional button clicked!")}
-            onAuthorClick={() => alert("Username clicked!")}
-         />
-      );
-   },
-};
-
-export const InteractiveThreadCommentSectionOnThread: Story = {
-
+const defaultArgs = {
+   comments: typedMockComments,
+   isProfileScreen: true,
+   onAdditionalButton: () => alert("Additional button clicked!"),
+   onAuthorClick: () => alert("Username clicked!"),
 }
+
+export default meta;
+
+function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof ThreadCommentSection> {
+   return {
+      args,
+      render: (storyArgs) => {
+         const [comments, setComments] = useState(storyArgs.comments);
+
+         const handleUpvote = (id: number) => {
+            setComments((prev) =>
+               prev.map((comment) => {
+                  if (comment.id !== id) return comment;
+                  if (comment.vote === "agree") {
+                     return {
+                        ...comment,
+                        vote: undefined,
+                        upvotes: comment.upvotes - 1,
+                     };
+                  } else {
+                     return {
+                        ...comment,
+                        vote: "agree",
+                        upvotes: comment.upvotes + 1,
+                        downvotes:
+                           comment.vote === "disagree"
+                              ? comment.downvotes - 1
+                              : comment.downvotes,
+                     };
+                  }
+               })
+            );
+         };
+
+         const handleDownvote = (id: number) => {
+            setComments((prev) =>
+               prev.map((comment) => {
+                  if (comment.id !== id) return comment;
+                  if (comment.vote === "disagree") {
+                     return {
+                        ...comment,
+                        vote: undefined,
+                        downvotes: comment.downvotes - 1,
+                     };
+                  } else {
+                     return {
+                        ...comment,
+                        vote: "disagree",
+                        downvotes: comment.downvotes + 1,
+                        upvotes:
+                           comment.vote === "agree"
+                              ? comment.upvotes - 1
+                              : comment.upvotes,
+                     };
+                  }
+               })
+            );
+         };
+
+         return (
+            <ThreadCommentSection
+               {...storyArgs}
+               comments={comments}
+               onUpvote={handleUpvote}
+               onDownvote={handleDownvote}
+               onAdditionalButton={() => alert("Additional button clicked!")}
+               onAuthorClick={() => alert("Username clicked!")}
+            />
+         );
+      },
+   };
+}
+
+export const CommentSectionOnProfile = createCommentSectionStory({
+   ...defaultArgs,
+   isProfileScreen: true,
+});
+
+export const CommentSectionWithPost = createCommentSectionStory({
+   ...defaultArgs,
+   isProfileScreen: false,
+});
