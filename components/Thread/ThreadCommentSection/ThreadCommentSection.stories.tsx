@@ -1,10 +1,9 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
 import ThreadCommentSection from "./ThreadCommentSection";
-import {Comment, commentSchema} from "@/schemas/commentSchema";
+import {Comment, CommentId, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
 import {useState} from "react";
-import {type} from "doctrine";
 
 const meta: Meta<typeof ThreadCommentSection> = {
    title: "Components/Thread/ThreadCommentSection",
@@ -48,6 +47,7 @@ const typedMockComments: Comment[] = z3.array(commentSchema).parse(MOCK_COMMENTS
 const defaultArgs = {
    comments: typedMockComments,
    isProfileScreen: true,
+   onPostComment: (newCommentText: string) => alert(`New comment posted: ${newCommentText}`),
    onAdditionalButton: () => alert("Additional button clicked!"),
    onAuthorClick: () => alert("Username clicked!"),
 }
@@ -132,4 +132,18 @@ export const CommentSectionOnProfile = createCommentSectionStory({
 export const CommentSectionWithPost = createCommentSectionStory({
    ...defaultArgs,
    isProfileScreen: false,
+   onPostComment: (newCommentText: string) => {
+
+      const newComment = {
+         id: Date.now() as CommentId,
+         commentText: newCommentText,
+         author: "new_user",
+         date: new Date(),
+         upvotes: 0,
+         downvotes: 0,
+         vote: undefined
+      }
+
+      defaultArgs.comments.push(commentSchema.parse(newComment));
+   },
 });

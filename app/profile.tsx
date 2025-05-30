@@ -1,4 +1,4 @@
-import {View, SafeAreaView, Text} from "react-native";
+import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
@@ -8,7 +8,7 @@ import {Button} from "@/components/Button/Button";
 import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/PostCardList";
 import {Post, postSchema} from "@/schemas/postSchema";
-import {Comment, commentSchema} from "@/schemas/commentSchema";
+import {Comment, CommentId, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
 import ThreadCommentSection from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
       {
          id: 1,
          author: "janedoe",
-         date: new Date ("2025-05-05T12:00:00Z"),
+         date: new Date("2025-05-05T12:00:00Z"),
          commentText: "This is a sample comment for demonstration purposes. " +
             "However, this time, the comment text is significantly longer to test how the component handles long text. " +
             "It should wrap correctly and allow users to expand it if necessary. " +
@@ -68,7 +68,7 @@ export default function ProfileScreen() {
       {
          id: 2,
          author: "johndoe",
-         date: new Date ("2025-05-05T12:00:00Z"),
+         date: new Date("2025-05-05T12:00:00Z"),
          commentText: "This is a great point! I completely agree with your perspective.",
          upvotes: 5,
          downvotes: 0,
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
       {
          id: 3,
          author: "alice_smith",
-         date: new Date ("2025-05-05T12:00:00Z"),
+         date: new Date("2025-05-05T12:00:00Z"),
          commentText: "I have a different view on this. Perhaps consider X, Y, and Z?",
          upvotes: 2,
          downvotes: 1,
@@ -138,88 +138,109 @@ export default function ProfileScreen() {
       );
    };
 
+   const handlePostComment = (newCommentText: string) => {
+      const newComment = {
+         id: Date.now() as CommentId,
+         commentText: newCommentText,
+         author: "new_user",
+         date: new Date(),
+         upvotes: 0,
+         downvotes: 0,
+         vote: undefined
+      }
+
+      setComments(prevComments => [...prevComments, commentSchema.parse(newComment)]);
+   }
+
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
-         <View style={tw`bg-[#D9D9D9]`}>
-            <View style={tw`flex flex-col gap-4 p-4`}>
-               <View style={tw`flex flex-row items-center justify-between`}>
-                  <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
-                     <ArrowLeftIcon
-                        width={43}
-                        height={34}
-                        fill={tw.color("bg-secondary-300")}/>
+         <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            keyboardVerticalOffset={80}
+            style={tw`flex-1 bg-transparent`}>
+
+            <View style={tw`bg-[#D9D9D9]`}>
+               <View style={tw`flex flex-col gap-4 p-4`}>
+                  <View style={tw`flex flex-row items-center justify-between`}>
+                     <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
+                        <ArrowLeftIcon
+                           width={43}
+                           height={34}
+                           fill={tw.color("bg-secondary-300")}/>
+                     </Button>
+                  </View>
+
+                  <ProfileHeader
+                     name={user.firstName + " " + user.lastName}
+                     username={"@" + user.username}
+                     bio={user.profile.bio}
+                     avatarUri={user.profile.profilePicture}
+                  />
+               </View>
+            </View>
+
+            <View style={tw`items-center`}>
+               <View style={tw`w-36 h-1 bg-secondary-200`}/>
+            </View>
+
+            <View style={tw`flex-row items-center justify-between p-4`}>
+               <View style={tw`flex-row items-center justify-center rounded-full`}>
+                  <Button
+                     variant="secondary"
+                     size="small"
+                     onPress={() => setSelectedTab("posts")}
+                     style={tw.style(
+                        "rounded-r-none rounded-l-full",
+                        selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
+                     )}
+                  >
+                     <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
+                  </Button>
+                  <Button
+                     variant="secondary"
+                     size="small"
+                     onPress={() => setSelectedTab("comments")}
+                     style={tw.style(
+                        "rounded-l-none rounded-r-full",
+                        selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
+                     )}
+                  >
+                     <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
                   </Button>
                </View>
 
-               <ProfileHeader
-                  name={user.firstName + " " + user.lastName}
-                  username={"@" + user.username}
-                  bio={user.profile.bio}
-                  avatarUri={user.profile.profilePicture}
-               />
-            </View>
-         </View>
-
-         <View style={tw`items-center`}>
-            <View style={tw`w-36 h-1 bg-secondary-200`}/>
-         </View>
-
-         <View style={tw`flex-row items-center justify-between p-4`}>
-            <View style={tw`flex-row items-center justify-center rounded-full`}>
                <Button
-                  variant="secondary"
-                  size="small"
-                  onPress={() => setSelectedTab("posts")}
-                  style={tw.style(
-                     "rounded-r-none rounded-l-full",
-                     selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
-                  )}
+                  variant={"secondary"}
+                  size={"small"}
                >
-                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
-               </Button>
-               <Button
-                  variant="secondary"
-                  size="small"
-                  onPress={() => setSelectedTab("comments")}
-                  style={tw.style(
-                     "rounded-l-none rounded-r-full",
-                     selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
-                  )}
-               >
-                  <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
+                  <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
                </Button>
             </View>
 
-            <Button
-               variant={"secondary"}
-               size={"small"}
-            >
-               <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
-            </Button>
-         </View>
-
-         <View style={tw`flex-1 px-4`}>
-            {selectedTab === "posts" ?
-               (
-                  <PostCardList
-                     posts={typedMockPosts}
-                     onView={() => {
+            <View style={tw`flex-1 px-4`}>
+               {selectedTab === "posts" ?
+                  (
+                     <PostCardList
+                        posts={typedMockPosts}
+                        onView={() => {
+                        }}
+                     />
+                  ) :
+                  <ThreadCommentSection
+                     comments={comments}
+                     isProfileScreen={false}
+                     onUpvote={handleUpvote}
+                     onDownvote={handleDownvote}
+                     onAuthorClick={() => {
+                        console.warn("Should lead to the profile of the user who posted the comment");
                      }}
-                  />
-               ) :
-               <ThreadCommentSection
-                  comments={comments}
-                  isProfileScreen={true}
-                  onUpvote={handleUpvote}
-                  onDownvote={handleDownvote}
-                  onAuthorClick={() => {
-                     console.warn("Should lead to the profile of the user who posted the comment");
-                  }}
-                  onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}/>
-            }
-         </View>
+                     onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
+                     onPostComment={handlePostComment}/>
+               }
+            </View>
+         </KeyboardAvoidingView>
       </SafeAreaView>
    );
 };

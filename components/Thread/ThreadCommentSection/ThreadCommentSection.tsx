@@ -1,5 +1,5 @@
 import {FC} from "react";
-import {View, ScrollView} from "react-native";
+import {View, ScrollView, Platform, KeyboardAvoidingView} from "react-native";
 import tw from "@/utility/tw";
 import {Comment} from "@/components/Thread/ThreadComment/ThreadComment";
 import {JoinDiscussion} from "@/components/Thread/ThreadJoinDiscussion";
@@ -36,9 +36,9 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                                                               }) => {
 
    return (
-      <View style={tw`flex-1 bg-transparent `}>
 
-         <ScrollView style={tw`flex-1`}>
+      <View style={tw`flex-1 bg-transparent `}>
+         <ScrollView style={tw`flex-1`} showsVerticalScrollIndicator={false}>
             {comments.map((comment) => (
                <Comment
                   id={comment.id}
@@ -57,9 +57,9 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                />
             ))}
          </ScrollView>
-         {!isProfileScreen && onPostComment &&
-            (<JoinDiscussion onPost={() => onPostComment}/>
-            )}
+         {!isProfileScreen && onPostComment && (
+            <JoinDiscussion onPost={onPostComment}/>
+         )}
       </View>
    );
 };
