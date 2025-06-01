@@ -1,56 +1,19 @@
+import { router } from "expo-router";
+
+import React, { useState } from "react";
 import { View, SafeAreaView, Text } from "react-native";
+
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
+import { typedMockPosts } from "@/mocks/mockPosts";
+import { useUser } from "@/hooks/user/useUser";
+
+import { PostCardList } from "@/components/Post/Card/List/PostCardList";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
-import {router} from "expo-router";
-import React, {useState} from "react";
 import { Button } from "@/components/Button/Button";
-import {useUser} from "@/hooks/user/useUser";
-import {PostCardList} from "@/components/Post/PostCardList";
-import {Post, postSchema} from "@/schemas/postSchema";
-import z3 from "zod";
 
 export default function ProfileScreen() {
    const user = useUser();
-
-   const MOCK_POSTS = [
-      {
-         id: 1,
-         status: "supported",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "johndoe",
-         topic: "!Forensics",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 12,
-         disagrees: 1,
-         vote: "agree"
-      },
-      {
-         id: 2,
-         status: "contradicted",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "janedoe",
-         topic: "!Biology",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 1,
-         disagrees: -4,
-         vote: "disagree"
-      },
-      {
-         id: 3,
-         status: "not_found",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "bobsmith",
-         topic: "!History",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 12,
-         disagrees: -10,
-         vote: "agree"
-      },
-   ];
-   const typedMockPosts: Post[] = z3.array(postSchema).parse(MOCK_POSTS);
-
-
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    return (
