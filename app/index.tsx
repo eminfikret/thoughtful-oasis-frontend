@@ -13,5 +13,5 @@ export default function Index() {
    if (!_fontsLoaded) {
       return <LogoSplashScreen />;
    }
-   return <Redirect href="/login" />;
+   return <Redirect href="/post/1" />;
 }
