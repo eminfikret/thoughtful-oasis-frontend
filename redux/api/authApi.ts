@@ -5,17 +5,17 @@ import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
 import {
    AccessTokenResponse,
-   accessTokenResponseSchema,
+   AccessTokenResponseSchema,
    CheckAvailabilityRequest,
    CheckAvailabilityResponse,
-   checkAvailabilityResponseSchema,
+   CheckAvailabilityResponseSchema,
    LoginRequest,
    LoginResponse,
-   loginResponseSchema,
+   LoginResponseSchema,
    RefreshTokenRequest,
    RegisterRequest,
    RegisterResponse,
-   registerResponseSchema
+   RegisterResponseSchema
 } from "@/schemas/authSchema";
 
 export const authApi = createApi({
@@ -37,7 +37,7 @@ export const authApi = createApi({
          }),
          transformResponse: (res) => {
             const camelized = camelize<LoginResponse>(res);
-            return loginResponseSchema.parse(camelized);
+            return LoginResponseSchema.parse(camelized);
          },
       }),
       register: builder.mutation<RegisterResponse, RegisterRequest> ({
@@ -48,7 +48,7 @@ export const authApi = createApi({
          }),
          transformResponse: (res) => {
             const camelized = camelize<RegisterResponse>(res);
-            return registerResponseSchema.parse(camelized);
+            return RegisterResponseSchema.parse(camelized);
          },
       }),
       refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenRequest> ({
@@ -59,7 +59,7 @@ export const authApi = createApi({
          }),
          transformResponse: (res) => {
             const camelized = camelize<AccessTokenResponse>(res);
-            return accessTokenResponseSchema.parse(camelized);
+            return AccessTokenResponseSchema.parse(camelized);
          },
       }),
       checkAvailability: builder.query<CheckAvailabilityResponse, CheckAvailabilityRequest>({
@@ -69,7 +69,7 @@ export const authApi = createApi({
          }),
          transformResponse: (res) => {
             const camelized = camelize<CheckAvailabilityResponse>(res);
-            return checkAvailabilityResponseSchema.parse(camelized);
+            return CheckAvailabilityResponseSchema.parse(camelized);
          },
       }),
    }),
