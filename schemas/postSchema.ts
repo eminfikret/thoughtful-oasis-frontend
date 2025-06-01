@@ -1,26 +1,32 @@
 import z3 from "zod";
 
+import { VoteSchema } from "@/schemas/voteSchema";
+import { UserSchema } from "@/schemas/userSchema";
+import { ChannelSchema } from "@/schemas/channelSchema";
+import { ClaimWithFactCheckSchema } from "@/schemas/claimSchema";
+
 export type PostId = number;
 
-export const postStatusSchema = z3.enum(
-   ["supported", "contradicted", "not_found"]
-);
-export type PostStatus = z3.infer<typeof postStatusSchema>;
-
-export const voteSchema = z3.enum(
-   ["agree", "disagree"]
-);
-export type VoteType = z3.infer<typeof voteSchema>;
-
-export const postSchema = z3.object({
-   id: z3.number().brand<PostId>(),
-   status: postStatusSchema,
-   content: z3.string(),
-   author: z3.string(),
-   topic: z3.string(),
-   agrees: z3.number().default(0),
-   disagrees: z3.number().default(0),
-   vote: voteSchema.nullable().optional().transform((val) => val ?? undefined),
-   date: z3.coerce.date(),
+export const PostVotesSchema = z3.object({
+   upvotes: z3.number().default(0),
+   downvotes: z3.number().default(0),
+   score: z3.number().default(0),
 });
-export type Post = z3.infer<typeof postSchema>;
+
+export const PostSchema = z3.object({
+   id: z3.number().brand<PostId>(),
+   title: z3.string(),
+   content: z3.string(),
+   channel: ChannelSchema.pick({ id: true, name: true }),
+   author: UserSchema.pick({ id: true, username: true }),
+   votes: PostVotesSchema,
+   userVote: VoteSchema.nullable().optional().transform(
+      (val) => {
+         return val ?? undefined;
+      }
+   ),
+   claims: z3.array(ClaimWithFactCheckSchema).optional().default([]),
+   createdAt: z3.coerce.date(),
+   updatedAt: z3.coerce.date(),
+});
+export type Post = z3.infer<typeof PostSchema>;
