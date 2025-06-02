@@ -42,7 +42,7 @@ export const ThreadUpvoteAndDownvote = ({
                         vote === "disagree" ? "secondary-200" : "primary-300"
                      )}
                   />
-                  <Text style={tw.style(`font-vegur-bold text-lg`,
+                  <Text style={tw.style("font-vegur-bold text-lg",
                      { color: tw.color(vote === "disagree" ? "secondary-200" : "primary-300") }
                   )}>{disagrees}</Text>
                </Button>
@@ -50,7 +50,7 @@ export const ThreadUpvoteAndDownvote = ({
                <Button
                   variant="secondary"
                   size="small"
-                  onPress={() => {onAgree(id)}}
+                  onPress={() => {onAgree(id);}}
                   style={tw.style(
                      "bg-transparent",
                   )}
@@ -60,12 +60,12 @@ export const ThreadUpvoteAndDownvote = ({
                      height={24}
                      fill={tw.color(vote === "agree" ? "secondary-200" : "primary-300")}
                   />
-                  <Text style={tw.style(`font-vegur-bold text-lg`,
-                    { color: tw.color(vote === "agree" ? "secondary-200" : "primary-300") }
+                  <Text style={tw.style("font-vegur-bold text-lg",
+                     { color: tw.color(vote === "agree" ? "secondary-200" : "primary-300") }
                   )}>{agrees}</Text>
                </Button>
             </View>
          </View>
       </View>
    );
-}
+};

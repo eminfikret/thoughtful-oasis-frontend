@@ -81,7 +81,7 @@ const defaultArgs = {
       alert(`New comment posted: ${newCommentText} & ${parentId}`),
    onAdditionalButton: () => alert("Additional button clicked!"),
    onAuthorClick: () => alert("Username clicked!"),
-}
+};
 
 export default meta;
 
@@ -174,7 +174,7 @@ export const CommentSectionWithPost = createCommentSectionStory({
          downvotes: 0,
          vote: undefined,
          parentId: parentId,
-      }
+      };
 
       defaultArgs.comments.push(commentSchema.parse(newComment));
    },

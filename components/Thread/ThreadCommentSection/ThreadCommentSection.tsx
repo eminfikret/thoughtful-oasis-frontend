@@ -30,14 +30,14 @@ interface CommentSectionProps {
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
-                                                                 comments,
-                                                                 isProfileScreen,
-                                                                 onPostComment,
-                                                                 onAdditionalButton,
-                                                                 onUpvote,
-                                                                 onDownvote,
-                                                                 onAuthorClick,
-                                                              }) => {
+   comments,
+   isProfileScreen,
+   onPostComment,
+   onAdditionalButton,
+   onUpvote,
+   onDownvote,
+   onAuthorClick,
+}) => {
 
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
@@ -54,7 +54,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
          setOverlayVisible(false);
          setReplyingToId(null);
       }
-   }
+   };
 
    const handleReplyClick = (parentId: number) => {
       setReplyingToId(parentId);

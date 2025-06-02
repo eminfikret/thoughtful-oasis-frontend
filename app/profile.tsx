@@ -10,7 +10,7 @@ import {PostCardList} from "@/components/Post/PostCardList";
 import {Post, postSchema} from "@/schemas/postSchema";
 import {CommentId, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
-import ThreadCommentSection, {FlatComment} from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
+import Thread, {FlatComment} from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
 export default function ProfileScreen() {
    const user = useUser();
@@ -179,10 +179,10 @@ export default function ProfileScreen() {
          downvotes: 0,
          vote: undefined,
          parentId: parentId
-      }
+      };
 
       setComments(prevComments => [...prevComments, commentSchema.parse(newComment)]);
-   }
+   };
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
@@ -259,9 +259,9 @@ export default function ProfileScreen() {
                         }}
                      />
                   ) :
-                  <ThreadCommentSection
+                  <Thread
                      comments={comments}
-                     isProfileScreen={false}
+                     isProfileScreen={true}
                      onUpvote={handleUpvote}
                      onDownvote={handleDownvote}
                      onAuthorClick={() => {

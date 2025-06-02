@@ -19,16 +19,16 @@ interface CommentProps {
 }
 
 export const Comment: FC<CommentProps> = ({
-                                             currentComment,
-                                             allComments,
-                                             depth,
-                                             onAdditionalButtonClick,
-                                             onUpvote,
-                                             onDownvote,
-                                             onAuthorClick,
-                                             isProfileScreen,
-                                             onReplyClick,
-                                          }) => {
+   currentComment,
+   allComments,
+   depth,
+   onAdditionalButtonClick,
+   onUpvote,
+   onDownvote,
+   onAuthorClick,
+   isProfileScreen,
+   onReplyClick,
+}) => {
    const { id, author, date, commentText, upvotes, downvotes, vote } = currentComment;
    const [expandedText, setExpandedText] = useState(false);
    const MIN_LINES_FOR_COLLAPSE = 4;
