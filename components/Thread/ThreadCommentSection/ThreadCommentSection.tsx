@@ -43,11 +43,12 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
 
-   const topLevelComments = comments.filter(comment => comment.parentId === null || comment.parentId === undefined);
+   const topLevelComments = isProfileScreen ? comments :
+      comments.filter(comment => comment.parentId === null || comment.parentId === undefined);
 
    const postComment = (text: string) => {
       if (onPostComment) {
-         onPostComment(text, replyingToId); //TODO make method accept replyingToId
+         onPostComment(text, replyingToId);
          setCommentText("");
          setOverlayVisible(false);
          setReplyingToId(null);

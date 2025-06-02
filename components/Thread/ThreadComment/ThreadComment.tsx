@@ -107,7 +107,7 @@ export const Comment: FC<CommentProps> = ({
             </View>
          </View>
 
-         {immediateReplies.length > 0 && (depth < 2 || showAllReplies) && (
+         {!isProfileScreen && immediateReplies.length > 0 && (depth < 2 || showAllReplies) && (
             <View style={tw`mt-2`}>
                {immediateReplies.map(reply => (
                   <Comment
