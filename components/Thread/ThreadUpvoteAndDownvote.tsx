@@ -4,7 +4,7 @@ import { Button } from "@/components/Button/Button";
 import React from "react";
 import { View, Text } from "react-native";
 import tw from "@/utility/tw";
-import {VoteType} from "@/schemas/postSchema";
+import {VoteType} from "@/schemas/voteSchema";
 
 interface PostCardActionsProps {
    id: number;
@@ -39,11 +39,11 @@ export const ThreadUpvoteAndDownvote = ({
                      width={20}
                      height={20}
                      fill={tw.color(
-                        vote === "disagree" ? "secondary-200" : "primary-300"
+                        vote === "downvote" ? "secondary-200" : "primary-300"
                      )}
                   />
                   <Text style={tw.style("font-vegur-bold text-lg",
-                     { color: tw.color(vote === "disagree" ? "secondary-200" : "primary-300") }
+                     { color: tw.color(vote === "downvote" ? "secondary-200" : "primary-300") }
                   )}>{disagrees}</Text>
                </Button>
 
@@ -58,10 +58,10 @@ export const ThreadUpvoteAndDownvote = ({
                   <CheckIcon
                      width={24}
                      height={24}
-                     fill={tw.color(vote === "agree" ? "secondary-200" : "primary-300")}
+                     fill={tw.color(vote === "upvote" ? "secondary-200" : "primary-300")}
                   />
                   <Text style={tw.style("font-vegur-bold text-lg",
-                     { color: tw.color(vote === "agree" ? "secondary-200" : "primary-300") }
+                     { color: tw.color(vote === "upvote" ? "secondary-200" : "primary-300") }
                   )}>{agrees}</Text>
                </Button>
             </View>

@@ -1,13 +1,13 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
-import ThreadCommentSection, {FlatComment} from "./ThreadCommentSection";
+import Thread, {FlatComment} from "./ThreadCommentSection";
 import { CommentId, commentSchema } from "@/schemas/commentSchema";
 import z3 from "zod";
 import { useState } from "react";
 
-const meta: Meta<typeof ThreadCommentSection> = {
+const meta: Meta<typeof Thread> = {
    title: "Components/Thread/ThreadCommentSection",
-   component: ThreadCommentSection,
+   component: Thread,
 };
 
 const MOCK_COMMENTS = [
@@ -85,7 +85,7 @@ const defaultArgs = {
 
 export default meta;
 
-function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof ThreadCommentSection> {
+function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Thread> {
    return {
       args,
       render: (storyArgs) => {
@@ -97,7 +97,7 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
                setComments((prev) =>
                   prev.map((comment) => {
                      if (comment.id !== id) return comment;
-                     if (comment.vote === "agree") {
+                     if (comment.vote === "upvote") {
                         return {
                            ...comment,
                            vote: undefined,
@@ -106,10 +106,10 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
                      } else {
                         return {
                            ...comment,
-                           vote: "agree",
+                           vote: "upvote",
                            upvotes: comment.upvotes + 1,
                            downvotes:
-                              comment.vote === "disagree"
+                              comment.vote === "downvote"
                                  ? comment.downvotes - 1
                                  : comment.downvotes,
                         };
@@ -122,7 +122,7 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
                setComments((prev) =>
                   prev.map((comment) => {
                      if (comment.id !== id) return comment;
-                     if (comment.vote === "disagree") {
+                     if (comment.vote === "downvote") {
                         return {
                            ...comment,
                            vote: undefined,
@@ -131,10 +131,10 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
                      } else {
                         return {
                            ...comment,
-                           vote: "disagree",
+                           vote: "upvote",
                            downvotes: comment.downvotes + 1,
                            upvotes:
-                              comment.vote === "agree"
+                              comment.vote === "upvote"
                                  ? comment.upvotes - 1
                                  : comment.upvotes,
                         };
@@ -144,7 +144,7 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
             };
 
             return (
-               <ThreadCommentSection
+               <Thread
                   {...storyArgs}
                   comments={comments}
                   onUpvote={handleUpvote}

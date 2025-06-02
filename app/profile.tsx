@@ -1,125 +1,19 @@
-import { router } from "expo-router";
-
-import React, { useState } from "react";
+import {router} from "expo-router";
+import React, {useState} from "react";
 import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
-import { typedMockPosts } from "@/mocks/mockPosts";
-import { useUser } from "@/hooks/user/useUser";
-
-import { PostCardList } from "@/components/Post/Card/List/PostCardList";
-import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
-import { Button } from "@/components/Button/Button";
-import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
-import {router} from "expo-router";
-import React, {useState} from "react";
-import {Button} from "@/components/Button/Button";
 import {useUser} from "@/hooks/user/useUser";
+import {PostCardList} from "@/components/Post/Card/List/PostCardList";
+import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
+import {Button} from "@/components/Button/Button";
+import {typedMockComments} from "@/mocks/mockComments";
+import {typedMockPosts} from "@/mocks/mockPosts";
+import {CommentId, commentSchema} from "@/schemas/commentSchema";
+import Thread from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
 export default function ProfileScreen() {
    const user = useUser();
-
-   const MOCK_POSTS = [
-      {
-         id: 1,
-         status: "supported",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "johndoe",
-         topic: "!Forensics",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 12,
-         disagrees: 1,
-         vote: "agree"
-      },
-      {
-         id: 2,
-         status: "contradicted",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "janedoe",
-         topic: "!Biology",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 1,
-         disagrees: -4,
-         vote: "disagree"
-      },
-      {
-         id: 3,
-         status: "not_found",
-         content: "Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.Mitochondrial DNA (mtDNA) analysis is particularly useful in forensic cases involving degraded biological samples or when only hair shafts or bones are available, because mtDNA is more abundant in cells than nuclear DNA.",
-         author: "bobsmith",
-         topic: "!History",
-         date: "2025-05-12T18:15:56.033666Z",
-         agrees: 12,
-         disagrees: -10,
-         vote: "agree"
-      },
-   ];
-   const typedMockPosts: Post[] = z3.array(postSchema).parse(MOCK_POSTS);
-
-   const MOCK_COMMENTS = [
-      {
-         id: 1,
-         author: "janedoe",
-         date: new Date("2025-05-05T12:00:00Z"),
-         commentText: "This is a sample comment for demonstration purposes. " +
-            "However, this time, the comment text is significantly longer to test how the component handles long text. " +
-            "It should wrap correctly and allow users to expand it if necessary. " +
-            "The goal is to ensure that the UI remains user-friendly even with lengthy comments.",
-         upvotes: 1,
-         downvotes: 0,
-         vote: undefined,
-      },
-      {
-         id: 2,
-         author: "johndoe",
-         date: new Date("2025-05-05T12:00:00Z"),
-         commentText: "This is a great point! I completely agree with your perspective.",
-         upvotes: 5,
-         downvotes: 0,
-         vote: undefined,
-      },
-      {
-         id: 30,
-         author: "alice_smith",
-         date: new Date("2025-05-05T12:00:00Z"),
-         commentText: "I have a different view on this. Perhaps consider X, Y, and Z?",
-         upvotes: 2,
-         downvotes: 1,
-         vote: undefined,
-      },
-      {
-         id: 31,
-         parentId: 1,
-         author: "alice_smith",
-         date: new Date("2025-05-05T12:00:00Z"),
-         commentText: "This comment is a reply to the first comment. ",
-         upvotes: 2,
-         downvotes: 1,
-         vote: undefined,
-      },
-      {
-         id: 32,
-         parentId: 31,
-         author: "bob_reply",
-         date: new Date("2025-05-05T12:05:00Z"),
-         commentText: "Indeed, I think so too! This is a grandchild comment.",
-         upvotes: 1,
-         downvotes: 0,
-         vote: undefined,
-      },
-      {
-         id: 33,
-         parentId: 32,
-         author: "charlie_reply",
-         date: new Date("2025-05-05T12:10:00Z"),
-         commentText: "I'm a great-grandchild! You should see a 'more replies' button for my parent.",
-         upvotes: 0,
-         downvotes: 0,
-         vote: undefined,
-      },
-   ];
-
-   const typedMockComments: FlatComment[] = z3.array(commentSchema).parse(MOCK_COMMENTS);
 
    const [comments, setComments] = useState(typedMockComments);
 
@@ -127,7 +21,7 @@ export default function ProfileScreen() {
       setComments((prev) =>
          prev.map((comment) => {
             if (comment.id !== id) return comment;
-            if (comment.vote === "agree") {
+            if (comment.vote === "upvote") {
                return {
                   ...comment,
                   vote: undefined,
@@ -136,10 +30,10 @@ export default function ProfileScreen() {
             } else {
                return {
                   ...comment,
-                  vote: "agree",
+                  vote: "upvote",
                   upvotes: comment.upvotes + 1,
                   downvotes:
-                     comment.vote === "disagree"
+                     comment.vote === "downvote"
                         ? comment.downvotes - 1
                         : comment.downvotes,
                };
@@ -152,7 +46,7 @@ export default function ProfileScreen() {
       setComments((prev) =>
          prev.map((comment) => {
             if (comment.id !== id) return comment;
-            if (comment.vote === "disagree") {
+            if (comment.vote === "downvote") {
                return {
                   ...comment,
                   vote: undefined,
@@ -161,10 +55,10 @@ export default function ProfileScreen() {
             } else {
                return {
                   ...comment,
-                  vote: "disagree",
+                  vote: "downvote",
                   downvotes: comment.downvotes + 1,
                   upvotes:
-                     comment.vote === "agree"
+                     comment.vote === "upvote"
                         ? comment.upvotes - 1
                         : comment.upvotes,
                };
@@ -207,14 +101,14 @@ export default function ProfileScreen() {
                      </Button>
                   </View>
 
-               <ProfileHeader
-                  name={user.firstName + " " + user.lastName}
-                  username={"@" + user.username}
-                  bio={user.profile.bio}
-                  avatarUri={user.profile.profilePicture}
-               />
+                  <ProfileHeader
+                     name={user.firstName + " " + user.lastName}
+                     username={"@" + user.username}
+                     bio={user.profile.bio}
+                     avatarUri={user.profile.profilePicture}
+                  />
+               </View>
             </View>
-         </View>
 
             <View style={tw`items-center`}>
                <View style={tw`w-36 h-1 bg-secondary-200`}/>
@@ -265,7 +159,7 @@ export default function ProfileScreen() {
                   ) :
                   <Thread
                      comments={comments}
-                     isProfileScreen={true}
+                     isProfileScreen={false}
                      onUpvote={handleUpvote}
                      onDownvote={handleDownvote}
                      onAuthorClick={() => {

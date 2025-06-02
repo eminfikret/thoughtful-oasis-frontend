@@ -4,7 +4,7 @@ import tw from "@/utility/tw";
 import {Comment} from "@/components/Thread/ThreadComment/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
-import {VoteType} from "@/schemas/postSchema";
+import {VoteType} from "@/schemas/voteSchema";
 
 
 export interface FlatComment {

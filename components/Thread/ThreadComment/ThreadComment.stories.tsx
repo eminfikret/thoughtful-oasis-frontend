@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Comment } from "./ThreadComment";
-import { VoteType } from "@/schemas/postSchema";
+import { VoteType } from "@/schemas/voteSchema";
 import React from "react";
 
 const meta: Meta<typeof Comment> = {
@@ -46,25 +46,25 @@ function createCommentStory(args: typeof defaultArgs): StoryObj<typeof Comment> 
                   onAdditionalButtonClick={() => alert("Additional button clicked!")}
                   onAuthorClick={() => alert(`Clicked on username: ${storyArgs.currentComment.author}`)}
                   onUpvote={() => {
-                     if (vote === "agree") {
+                     if (vote === "upvote") {
                         setVote(undefined);
                         setUpvotes(upvotes - 1);
                      } else {
-                        setVote("agree");
+                        setVote("upvote");
                         setUpvotes(upvotes + 1);
-                        if (vote === "disagree") {
+                        if (vote === "downvote") {
                            setDownvotes(downvotes - 1);
                         }
                      }
                   }}
                   onDownvote={() => {
-                     if (vote === "disagree") {
+                     if (vote === "downvote") {
                         setVote(undefined);
                         setDownvotes(downvotes - 1);
                      } else {
-                        setVote("disagree");
+                        setVote("downvote");
                         setDownvotes(downvotes + 1);
-                        if (vote === "agree") {
+                        if (vote === "upvote") {
                            setUpvotes(upvotes - 1);
                         }
                      }
