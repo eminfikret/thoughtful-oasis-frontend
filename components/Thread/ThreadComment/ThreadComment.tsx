@@ -1,5 +1,5 @@
 import React, { FC, useState, useCallback } from "react";
-import { Text, TouchableOpacity, View, TouchableWithoutFeedback } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import tw from "@/utility/tw";
 import { ThreadUpvoteAndDownvote } from "@/components/Thread/ThreadUpvoteAndDownvote";
 import ReplyButton from "@/components/Thread/ThreadReplyButton";

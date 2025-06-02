@@ -9,7 +9,7 @@ import {VoteType} from "@/schemas/postSchema";
 
 export interface FlatComment {
    id: number;
-   parentId?: number | null; // `number` as per your existing code
+   parentId?: number | null;
    author: string;
    date: Date;
    commentText: string;
@@ -43,7 +43,8 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
 
-   const topLevelComments = isProfileScreen ? comments :
+   const topLevelComments = isProfileScreen
+      ? comments :
       comments.filter(comment => comment.parentId === null || comment.parentId === undefined);
 
    const postComment = (text: string) => {
@@ -63,7 +64,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
 
    return (
       <View style={tw`flex-1 bg-transparent `}>
-         <ScrollView style={tw`flex-1`} showsVerticalScrollIndicator={false}>
+         <ScrollView style={tw`flex-1 mb-10`} showsVerticalScrollIndicator={false}>
             {topLevelComments.map((comment) => (
                <Comment
                   key={comment.id}

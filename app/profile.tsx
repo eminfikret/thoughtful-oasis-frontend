@@ -8,7 +8,7 @@ import {Button} from "@/components/Button/Button";
 import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/PostCardList";
 import {Post, postSchema} from "@/schemas/postSchema";
-import {Comment, CommentId, commentSchema} from "@/schemas/commentSchema";
+import {CommentId, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
 import ThreadCommentSection, {FlatComment} from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 

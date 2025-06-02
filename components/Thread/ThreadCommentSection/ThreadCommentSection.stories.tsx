@@ -1,9 +1,9 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
 import ThreadCommentSection, {FlatComment} from "./ThreadCommentSection";
-import {Comment, CommentId, commentSchema} from "@/schemas/commentSchema";
+import { CommentId, commentSchema } from "@/schemas/commentSchema";
 import z3 from "zod";
-import {useState} from "react";
+import { useState } from "react";
 
 const meta: Meta<typeof ThreadCommentSection> = {
    title: "Components/Thread/ThreadCommentSection",
@@ -77,7 +77,8 @@ const typedMockComments: FlatComment[] = z3.array(commentSchema).parse(MOCK_COMM
 const defaultArgs = {
    comments: typedMockComments,
    isProfileScreen: true,
-   onPostComment: (newCommentText: string, parentId: number | null) => alert(`New comment posted: ${newCommentText}`),
+   onPostComment: (newCommentText: string, parentId: number | null) =>
+      alert(`New comment posted: ${newCommentText} & ${parentId}`),
    onAdditionalButton: () => alert("Additional button clicked!"),
    onAuthorClick: () => alert("Username clicked!"),
 }
