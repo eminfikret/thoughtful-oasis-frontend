@@ -1,12 +1,45 @@
 export type PostDto = {
     id: number,
-    name: string,
-    description: string,
-    slug: string,
-    owner_id: number,
-    numb_of_subscribers: number,
-    created_at: string,
-    updated_at: string
+    title: string,
+    content: string
+    channelId: number,
+    authorId: number,
+    createdAt: string,
+    updatedAt: string,
+    votes: {
+        upvotes: number,
+        downvotes: number,
+        score: number
+    },
+    claims: AnalysisDto[]
+}
+
+export type AnalysisDto = {
+    claim: ClaimDto,
+    factCheck: FactCheckDto
+}
+
+export type ClaimDto = {
+    id: number,
+    extractedClaim: string,
+    sourceType: string,
+    createdAt: string,
+    claimIndex: number
+}
+
+export type FactCheckDto = {
+    id: number,
+    verdict: "contradicted" | "not found" | "supported",
+    summary: string,
+    createdAt: string,
+    sources: SourceDto[]
+}
+
+export type SourceDto = {
+    id: number,
+    url: string,
+    title: string,
+    description: string
 }
 
 export type PostResponse = {
@@ -18,23 +51,4 @@ export type PostShort = { // For global search previewsw
     title: string,
     date: Date,
     channel: string
-}
-
-export type Post = {
-    id: number,
-    title: string,
-    date: Date,
-    channel: {
-        id: string
-        name: string,
-    },
-    user: {
-        id: string
-        username: string,
-    },
-    upvotes: number,
-    downvotes: number,
-    isUpvote: boolean,
-    isDownvote: boolean,
-    content: { text: string } | { link: { text: string, id: string } }[]
 }

@@ -6,126 +6,160 @@ import { useLocalSearchParams } from "expo-router";
 import React, { useRef, useState } from "react";
 import tw from "@/utility/tw";
 import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
+import { AnalysisDto, PostDto } from "@/types/posts";
+import { normalize } from "@/utility/normalize";
 
-const postResponse = {
-   title: "A really important study on ducks",
-   date: "01/01/2025",
-   channel: {
-      name: "Biology",
-      id: 1
+const MOCK_POST: PostDto = {
+   
+   "id": 1,
+   "title": "Brocolli is a fruit",
+   "channelId": 1,
+   "content": "Broccoli is a fruit. I really like the weather lately. The weather is great. I don't know what else to say. Also, lemons are citrus fruits. I think that we should all go to the beach.",
+   "authorId": 1,
+   "createdAt": "2025-06-02T16:07:08.961613Z",
+   "updatedAt": "2025-06-02T16:07:08.961613Z",
+   "votes": {
+      "upvotes": 0,
+      "downvotes": 0,
+      "score": 0
    },
-   user: {
-      username: "jhondoe",
-      id: "1"
-   },
-   upvotes: 4,
-   downvotes: 2,
-   isUpvote: true,
-   isDownvote: false,
-   content: [
-      { text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec lorem et dui condimentum faucibus id et lorem. Nunc eu mattis mauris. Nullam vestibulum metus nibh, at hendrerit sapien sagittis at. Maecenas nisi velit, interdum id dolor sit amet, ullamcorper tempus tortor. Nam imperdiet libero nec ullamcorper condimentum. Nam quis nulla sit amet dolor lacinia viverra sit amet a risus. Aenean ut enim vitae nisl aliquam egestas sit amet et ex. Sed vehicula mi non orci hendrerit dignissim. Cras dapibus condimentum est, non porta nibh vulputate nec. " },
-      { link: { id: "ref2", text: "citation" } },
-      { text: " Nam fermentum elit sed odio volutpat, non viverra ante faucibus. Nulla efficitur, orci non feugiat interdum, dui turpis commodo metus, pharetra hendrerit magna urna sed nunc. Quisque vel lacinia orci, id cursus augue. Donec purus libero, " },
-      { link: { id: "ref6", text: "pharetra non malesuada quis," } },
-      { text: "gravida nec est.Maecenas vel tempor leo. Ut ultrices nibh ac justo pharetra convallis.Suspendisse iaculis est vitae leo consectetur lacinia.Mauris cursus luctus diam.In vehicula consequat massa sed imperdiet.In ultricies placerat est, ut bibendum leo vulputate ut.Fusce accumsan felis vitae mauris blandit maximus.Aliquam lacinia urna et ex condimentum consectetur.Donec facilisis porta auctor. " }
+   "claims": [
+      {
+         "claim": {
+            "id": 5,
+            "extractedClaim": "Broccoli is a fruit.",
+            "sourceType": "comment",
+            "createdAt": "2025-06-02T16:07:09.446969Z",
+            "claimIndex": 1
+         },
+         "factCheck": {
+            "id": 5,
+            "verdict": "contradicted",
+            "summary": "The claim that broccoli is a fruit is contradicted by the available evidence. The Wikipedia article on Broccoli states, \"Broccoli (Brassica oleracea var. italica) is an edible green plant in the cabbage family... whose large flowering head, stalk and small associated leaves are eaten as a vegetable.\" The evidence specifically states that Broccoli is eaten as a \"vegetable\".",
+            "createdAt": "2025-06-02T16:07:10.567530Z",
+            "sources": [
+               {
+                  "id": 13,
+                  "url": "https://en.wikipedia.org/wiki/Broccoli",
+                  "title": "Broccoli",
+                  "description": "Broccoli (Brassica oleracea var. italica) is an edible green plant in the cabbage family (family Brassicaceae, genus Brassica) whose large flowering head, stalk and small associated leaves are eaten as a vegetable. Broccoli is classified in the Italica cultivar group of the species Brassica oleracea. Broccoli has large flower heads, or florets, usually dark green, arranged in a tree-like structure branching out from a thick stalk, which is usually light green. The mass of flower heads is surrounded by leaves. Broccoli resembles cauliflower, which is a different but closely related cultivar group of the same Brassica species."
+               },
+               {
+                  "id": 14,
+                  "url": "https://en.wikipedia.org/wiki/Broccolini",
+                  "title": "Broccolini",
+                  "description": "The entire vegetable (leaves, young stems, unopened flower shoots, and flowers) is edible. Its flavor is sweet, with notes of both broccoli and asparagus, although it is not closely related to the latter."
+               },
+               {
+                  "id": 15,
+                  "url": "https://en.wikipedia.org/wiki/Broccoli",
+                  "title": "Broccoli",
+                  "description": "Broccoli is very similar to cauliflower, but unlike it, its floral buds are well-formed and clearly visible. The inflorescence grows at the end of a central, thick stem and is dark green. Violet, yellow or even white heads have been created, but these varieties are rare. The flowers are yellow with four petals."
+               }
+            ]
+         }
+      },
+      {
+         "claim": {
+            "id": 6,
+            "extractedClaim": "Lemons are citrus fruits.",
+            "sourceType": "comment",
+            "createdAt": "2025-06-02T16:07:10.569769Z",
+            "claimIndex": 2
+         },
+         "factCheck": {
+            "id": 6,
+            "verdict": "supported",
+            "summary": "The claim that lemons are citrus fruits is supported by the available evidence. The Wikipedia article on \"Citrus\" states, \"More acidic citrus, such as lemons and limes, are generally not eaten on their own.\" This directly identifies lemons as a type of citrus fruit.",
+            "createdAt": "2025-06-02T16:07:11.581969Z",
+            "sources": [
+               {
+                  "id": 16,
+                  "url": "https://en.wikipedia.org/wiki/Lime%20%28fruit%29",
+                  "title": "Lime (fruit)",
+                  "description": "A lime is a citrus fruit, which is typically round, green in color,  in diameter, and contains acidic juice vesicles."
+               },
+               {
+                  "id": 17,
+                  "url": "https://en.wikipedia.org/wiki/Lime%20%28fruit%29",
+                  "title": "Lime (fruit)",
+                  "description": "There are several species of citrus trees whose fruits are called limes, including the Key lime (Citrus aurantiifolia), Persian lime, Makrut lime, calamansi limes, finger limes, blood limes, limequats, and desert lime. Limes are a rich source of vitamin C, are sour, and are often used to accent the flavours of foods and beverages. They are grown year-round. Plants with fruit called \"limes\" have diverse genetic origins; limes do not form a monophyletic group. The term lime originated in other languages (from French lime, from Arabic līma, from Persian līmū, \"lemon\")."
+               },
+               {
+                  "id": 18,
+                  "url": "https://en.wikipedia.org/wiki/Citrus",
+                  "title": "Citrus",
+                  "description": "Many citrus fruits, such as oranges, tangerines, grapefruits, and clementines, are generally eaten fresh. They are typically peeled and can be easily split into segments. Grapefruit is more commonly halved and eaten out of the skin with a spoon. Special spoons (grapefruit spoons) with serrated tips are designed for this purpose. Orange and grapefruit juices are also popular breakfast beverages. More acidic citrus, such as lemons and limes, are generally not eaten on their own. Meyer lemons can be eaten out of hand with the fragrant skin; they are both sweet and sour. Lemonade or limeade are popular beverages prepared by diluting the juices of these fruits and adding sugar. Lemons and limes are also used in cooked dishes, or sliced and used as garnishes. Their juice is used as an ingredient in a variety of dishes; it can commonly be found in salad dressings and squeezed over cooked fish, meat, or vegetables."
+               }
+            ]
+         }
+      }
    ]
 };
 
-const claimsResponse = [
-   {
-      id: "ref1",
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
-   },{
-      id: "ref2",
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
-   },{
-      id: "ref3",
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
-   },{
-      id: "ref4",
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
-   },{
-      id: "ref5",
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
-   },
-   {
-      id: "ref6",
-      content: "OOOOOOOOOOOOOOO YA TAK HRESHCHATYK LYUBLYU",
-      verdict: "contradicted",
-      sources: [
-         {
-            title: "NA NA NANA NA NA NA NANA NA NA",
-            url: "http://kyiv.ua",
-            date: "11/01/2025"
-         },
-      ],
+type ParsedContent =
+   | { text: string }
+   | { link: { id: number; text: string } };
+
+const findMatchInContent = (content: string, normalizedClaim: string): { start: number; end: number } | null => {
+   for (let i = 0; i < content.length; i++) {
+      for (let len = 1; len <= content.length - i; len++) {
+         const slice = content.slice(i, i + len);
+         if (normalize(slice) === normalizedClaim) {
+            return { start: i, end: i + len };
+         }
+      }
    }
-];
+   return null;
+};
+
+const buildRenderableContent = (content: string, analysis: AnalysisDto[]): ParsedContent[] => {
+   const matches: {
+      start: number;
+      end: number;
+      id: number;
+      text: string;
+   }[] = [];
+
+   // where does each claim appear (first time)
+   for (const current of analysis) {
+      const { id, extractedClaim } = current.claim;
+      const normalizedClaim = normalize(extractedClaim);
+
+      const match = findMatchInContent(content, normalizedClaim);
+      if (match) {
+         matches.push({
+            ...match,
+            id,
+            text: content.slice(match.start, match.end),
+         });
+      } else {
+         console.warn(`Could not locate match for claim "${extractedClaim}"`);
+      }
+   }
+
+   // sort matches by appearance in text (to preserve order)
+   matches.sort((a, b) => a.start - b.start);
+
+   // the interleaved output
+   const segments: ParsedContent[] = [];
+   let cursor = 0;
+
+   for (const match of matches) {
+      if (cursor < match.start) {
+         segments.push({ text: content.slice(cursor, match.start) });
+      }
+      segments.push({ link: { id: match.id, text: match.text } });
+      cursor = match.end;
+   }
+
+   // push remaining text, taking into account position
+   if (cursor < content.length) {
+      segments.push({ text: content.slice(cursor) });
+   }
+
+   return segments;
+};
 
 export default function Index() {
    const { _id } = useLocalSearchParams();
@@ -139,7 +173,7 @@ export default function Index() {
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
 
-   const scrollToId = (id: string) => {
+   const scrollToId = (id: number) => {
       const target = blockRefs.current[id];
       if (target && scrollRef.current) {
          target.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -148,6 +182,9 @@ export default function Index() {
          });
       }
    };
+
+   const segments = buildRenderableContent(MOCK_POST.content, MOCK_POST.claims);
+   const postDate: Date = new Date(MOCK_POST.createdAt);
 
    return (
       <KeyboardAvoidingView
@@ -164,7 +201,7 @@ export default function Index() {
                {/* ----------- Title */}
                <Text
                   style={tw`font-vegur-bold text-3xl`}
-               >{postResponse.title}</Text>
+               >{MOCK_POST.title}</Text>
 
                {/* ----------- Posted on & Author */}
                <View style={tw`flex-row`} >
@@ -179,10 +216,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("Channel Id: " + postResponse.channel.id);
+                           console.log("Channel Id: " + MOCK_POST.channelId);
                            // router.push(`/profile/${id}`)
                         }}
-                     > !{postResponse.channel.name}</Text>
+                     > !{MOCK_POST.channelId}</Text>
                      <Text
                         style={tw`font-vegur-medium`}
                      > by
@@ -190,21 +227,21 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("User Id: " + postResponse.channel.id);
+                           console.log("User Id: " + MOCK_POST.channelId);
                            // router.push(`/profile/${id}`)
                         }}
-                     > @{postResponse.user.username}</Text>
+                     > @{MOCK_POST.channelId}</Text>
                   </Text>
                </View>
 
                {/* ----------- Date */}
                <Text
                   style={tw`font-vegur-light text-xs mb-5`}
-               >{postResponse.date}</Text>
+               >{postDate.getDay()}/{postDate.getMonth()}/{postDate.getFullYear()}</Text>
 
                {/* ----------- Post content */}
                <Text style={tw`flex-row flex-wrap`}>
-                  {postResponse.content.map((item, index) => {
+                  {segments.map((item, index) => {
                      if ("text" in item) {
                         return <Text key={index}>{item.text}</Text>;
                      }
@@ -231,15 +268,16 @@ export default function Index() {
                ></Text>
 
                {/* ----------- Claims */}
-               {claimsResponse.map((item, index) => {
+               {MOCK_POST.claims.map((item, index) => {
+                  const { factCheck } = item;
                   return (
                      <DetectedClaim
                         key={index}
-                        ref={(ref) => void (blockRefs.current[item.id] = ref)}
+                        ref={(ref) => void (blockRefs.current[factCheck.id] = ref)}
                         enumeration={index + 1}
-                        verdict={toVerdict(item.verdict)}
-                        content={item.content}
-                        sources={item.sources}
+                        verdict={toVerdict(factCheck.verdict)}
+                        summary={factCheck.summary}
+                        sources={factCheck.sources}
                      />
                   );
                })}

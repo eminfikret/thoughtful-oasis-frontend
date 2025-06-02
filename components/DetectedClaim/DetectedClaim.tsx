@@ -1,22 +1,17 @@
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { forwardRef, useImperativeHandle, useRef } from "react";
-import { View, Text, FlatList, Pressable, Animated, findNodeHandle } from "react-native";
+import { View, Text, Pressable, Animated, findNodeHandle } from "react-native";
 import * as Linking from "expo-linking";
-import tw from "@/utility/tw";   
+import tw from "@/utility/tw";
+import { SourceDto } from "@/types/posts";
 
 type Verdict = "supported" | "contradicted" | "not found" | "invalid verdict type";
 
-type Source = {
-   url: string;
-   title: string,
-   date: string
-}
-
 type DetectedClaimProps = {
    enumeration: number,
-   content: string,
+   summary: string,
    verdict: Verdict,
-   sources: Source[]
+   sources: SourceDto[]
 };
 
 export type DetectedClaimRef = {
@@ -37,7 +32,7 @@ export const toVerdict = (input: string): Verdict => {
 };
 
 export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
-   ({ enumeration, verdict, content, sources }, ref) => {
+   ({ enumeration, verdict, summary, sources }, ref) => {
       const bgAnim = useRef(new Animated.Value(0)).current;
       const localRef = useRef<View>(null);
 
@@ -74,7 +69,7 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
                   {enumeration}.
                </Text>
                <View style={tw`flex flex-col flex-1 items-start`}>
-                  <Text style={tw`text-secondary-300 pt-1 mb-1 pr-1`}>{content}</Text>
+                  <Text style={tw`text-secondary-300 pt-1 mb-1 pr-1`}>{summary}</Text>
                   <View style={tw`flex flex-row`}>
                      <Text style={tw`font-vegur-medium text-xl text-secondary-300`}>Verdict: </Text>
                      <Text
@@ -91,15 +86,14 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
                </View>
             </View>
             <View style={tw`flex flex-col gap-1`}>
-               {sources.map((item) => (
+               {sources.map((item, index) => (
                   <Pressable
-                     key={item.url}
+                     key={item.id + "" + index}
                      style={tw`flex flex-row bg-primary-200 rounded-lg p-2 mb-1 justify-between`}
                      onPress={() => Linking.openURL(item.url)}
                   >
                      <Text style={tw`flex-shrink`}>
                         <Text style={tw`font-vegur-medium`}>{item.title}</Text>
-                        <Text>{" " + item.date}</Text>
                      </Text>
                      <ArrowLeftIcon
                         width={ARROW_SIZE}
