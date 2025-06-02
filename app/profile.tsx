@@ -1,15 +1,19 @@
+import { router } from "expo-router";
+
+import React, { useState } from "react";
 import { View, SafeAreaView, Text } from "react-native";
+
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
+import { typedMockPosts } from "@/mocks/mockPosts";
+import { useUser } from "@/hooks/user/useUser";
+
+import { PostCardList } from "@/components/Post/Card/List/PostCardList";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
-import {router} from "expo-router";
-import React, {useState} from "react";
 import { Button } from "@/components/Button/Button";
-import {useUser} from "@/hooks/user/useUser";
 
 export default function ProfileScreen() {
    const user = useUser();
-
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    return (
@@ -26,10 +30,10 @@ export default function ProfileScreen() {
                </View>
 
                <ProfileHeader
-                  name={user?.firstName + " " + user?.lastName}
-                  username={"@" + user?.username}
-                  bio={user?.profile?.bio}
-                  avatarUri={user?.profile?.profilePicture}
+                  name={user.firstName + " " + user.lastName}
+                  username={"@" + user.username}
+                  bio={user.profile.bio}
+                  avatarUri={user.profile.profilePicture}
                />
             </View>
          </View>
@@ -74,11 +78,14 @@ export default function ProfileScreen() {
 
          <View style={tw`flex-1 px-4`}>
             {selectedTab === "posts" ?
+               (
+                  <PostCardList
+                     posts={typedMockPosts}
+                     onView={() => {}}
+                  />
+               ) :
                <Text>
-                    Posts
-               </Text> :
-               <Text>
-                    Comments
+                  Comments are not yet implemented.
                </Text>
             }
          </View>

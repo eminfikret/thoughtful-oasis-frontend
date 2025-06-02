@@ -1,5 +1,5 @@
-import {RegisterRequestDto} from "@/types/auth";
 import {useRegisterMutation} from "@/redux/api/authApi";
+import {RegisterRequest} from "@/schemas/authSchema";
 
 export const useRegistration = () => {
    const [register, state] = useRegisterMutation();
@@ -11,7 +11,7 @@ export const useRegistration = () => {
       email,
       firstName,
       lastName,
-   }: RegisterRequestDto) => {
+   }: RegisterRequest) => {
       return await register({
          username,
          password,
