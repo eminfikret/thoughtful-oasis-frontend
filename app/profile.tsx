@@ -10,7 +10,7 @@ import {PostCardList} from "@/components/Post/PostCardList";
 import {Post, postSchema} from "@/schemas/postSchema";
 import {Comment, CommentId, commentSchema} from "@/schemas/commentSchema";
 import z3 from "zod";
-import ThreadCommentSection from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
+import ThreadCommentSection, {FlatComment} from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
 export default function ProfileScreen() {
    const user = useUser();
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
          vote: undefined,
       },
       {
-         id: 3,
+         id: 30,
          author: "alice_smith",
          date: new Date("2025-05-05T12:00:00Z"),
          commentText: "I have a different view on this. Perhaps consider X, Y, and Z?",
@@ -83,8 +83,39 @@ export default function ProfileScreen() {
          downvotes: 1,
          vote: undefined,
       },
+      {
+         id: 31,
+         parentId: 1,
+         author: "alice_smith",
+         date: new Date("2025-05-05T12:00:00Z"),
+         commentText: "This comment is a reply to the first comment. ",
+         upvotes: 2,
+         downvotes: 1,
+         vote: undefined,
+      },
+      {
+         id: 32,
+         parentId: 31,
+         author: "bob_reply",
+         date: new Date("2025-05-05T12:05:00Z"),
+         commentText: "Indeed, I think so too! This is a grandchild comment.",
+         upvotes: 1,
+         downvotes: 0,
+         vote: undefined,
+      },
+      {
+         id: 33,
+         parentId: 32,
+         author: "charlie_reply",
+         date: new Date("2025-05-05T12:10:00Z"),
+         commentText: "I'm a great-grandchild! You should see a 'more replies' button for my parent.",
+         upvotes: 0,
+         downvotes: 0,
+         vote: undefined,
+      },
    ];
-   const typedMockComments: Comment[] = z3.array(commentSchema).parse(MOCK_COMMENTS);
+
+   const typedMockComments: FlatComment[] = z3.array(commentSchema).parse(MOCK_COMMENTS);
 
    const [comments, setComments] = useState(typedMockComments);
 
@@ -138,7 +169,7 @@ export default function ProfileScreen() {
       );
    };
 
-   const handlePostComment = (newCommentText: string) => {
+   const handlePostComment = (newCommentText: string, parentId: number | null) => {
       const newComment = {
          id: Date.now() as CommentId,
          commentText: newCommentText,
@@ -146,11 +177,11 @@ export default function ProfileScreen() {
          date: new Date(),
          upvotes: 0,
          downvotes: 0,
-         vote: undefined
+         vote: undefined,
+         parentId: parentId
       }
 
       setComments(prevComments => [...prevComments, commentSchema.parse(newComment)]);
-
    }
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
@@ -237,7 +268,8 @@ export default function ProfileScreen() {
                         console.warn("Should lead to the profile of the user who posted the comment");
                      }}
                      onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
-                     onPostComment={handlePostComment}/>
+                     onPostComment={handlePostComment}
+                  />
                }
             </View>
          </KeyboardAvoidingView>

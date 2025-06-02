@@ -14,7 +14,7 @@ export const CommentInputBar: FC<CommentInputBarProps> = ({
    placeholder = "Add a comment..."
 }) => {
    return (
-      <View style={tw`absolute bottom-5 left-0 right-0 bg-primary-100 px-4 py-2`}>
+      <View style={tw`absolute bottom-5 left-0 right-0 bg-primary-100 px-4`}>
          <View style={tw`bg-primary-300 px-4 py-2 rounded-xl justify-center max-h-20`}>
             <ScrollView
                showsVerticalScrollIndicator={false}
