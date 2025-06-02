@@ -1,8 +1,9 @@
-import {FC} from "react";
-import {View, ScrollView, Platform, KeyboardAvoidingView} from "react-native";
+import {FC, useState} from "react";
+import {View, ScrollView} from "react-native";
 import tw from "@/utility/tw";
 import {Comment} from "@/components/Thread/ThreadComment/ThreadComment";
-import {JoinDiscussion} from "@/components/Thread/ThreadJoinDiscussion";
+import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
+import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 
 
 interface CommentSectionProps {
@@ -35,6 +36,18 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                                                                  onAuthorClick,
                                                               }) => {
 
+   const [isOverlayVisible, setOverlayVisible] = useState(false);
+   const [commentText, setCommentText] = useState("");
+
+   const postComment = (text: string) => {
+      if (onPostComment) {
+         onPostComment(text);
+         setCommentText("");
+         setOverlayVisible(false);
+      }
+   }
+
+
    return (
 
       <View style={tw`flex-1 bg-transparent `}>
@@ -57,8 +70,21 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                />
             ))}
          </ScrollView>
+
          {!isProfileScreen && onPostComment && (
-            <JoinDiscussion onPost={onPostComment}/>
+            <>
+               <CommentInputBar
+                  value={commentText}
+                  onPress={() => setOverlayVisible(true)}
+               />
+               <CommentInputOverlay
+                  visible={isOverlayVisible}
+                  value={commentText}
+                  onChange={setCommentText}
+                  onDismiss={() => setOverlayVisible(false)}
+                  onSubmit={() => postComment(commentText)}
+               />
+            </>
          )}
       </View>
    );

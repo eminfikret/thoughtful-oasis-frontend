@@ -150,6 +150,7 @@ export default function ProfileScreen() {
       }
 
       setComments(prevComments => [...prevComments, commentSchema.parse(newComment)]);
+
    }
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
@@ -158,10 +159,9 @@ export default function ProfileScreen() {
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
-            keyboardVerticalOffset={80}
             style={tw`flex-1 bg-transparent`}>
 
-            <View style={tw`bg-[#D9D9D9]`}>
+            <View style={tw` relative bg-[#D9D9D9]`}>
                <View style={tw`flex flex-col gap-4 p-4`}>
                   <View style={tw`flex flex-row items-center justify-between`}>
                      <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
@@ -219,7 +219,7 @@ export default function ProfileScreen() {
                </Button>
             </View>
 
-            <View style={tw`flex-1 px-4`}>
+            <View style={tw`flex-1 px-2`}>
                {selectedTab === "posts" ?
                   (
                      <PostCardList
