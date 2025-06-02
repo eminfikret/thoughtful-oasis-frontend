@@ -47,6 +47,8 @@ export default function LoginBackground({width, height}: LoginBackgroundProps) {
                ) : (
                   <CrossIcon
                      key={item.id}
+                     width={55}
+                     height={55}
                      fill="#2FA1FF"
                      style={{margin: 6, opacity: 0.5, width: ICON_SIZE, height: ICON_SIZE}}
                   />

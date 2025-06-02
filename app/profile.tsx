@@ -1,16 +1,20 @@
+import { router } from "expo-router";
+
+import React, { useState } from "react";
 import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
 import tw from "@/utility/tw";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
+import { typedMockPosts } from "@/mocks/mockPosts";
+import { useUser } from "@/hooks/user/useUser";
+
+import { PostCardList } from "@/components/Post/Card/List/PostCardList";
+import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
+import { Button } from "@/components/Button/Button";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {router} from "expo-router";
 import React, {useState} from "react";
 import {Button} from "@/components/Button/Button";
 import {useUser} from "@/hooks/user/useUser";
-import {PostCardList} from "@/components/Post/PostCardList";
-import {Post, postSchema} from "@/schemas/postSchema";
-import {CommentId, commentSchema} from "@/schemas/commentSchema";
-import z3 from "zod";
-import Thread, {FlatComment} from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
 export default function ProfileScreen() {
    const user = useUser();
@@ -203,14 +207,14 @@ export default function ProfileScreen() {
                      </Button>
                   </View>
 
-                  <ProfileHeader
-                     name={user.firstName + " " + user.lastName}
-                     username={"@" + user.username}
-                     bio={user.profile.bio}
-                     avatarUri={user.profile.profilePicture}
-                  />
-               </View>
+               <ProfileHeader
+                  name={user.firstName + " " + user.lastName}
+                  username={"@" + user.username}
+                  bio={user.profile.bio}
+                  avatarUri={user.profile.profilePicture}
+               />
             </View>
+         </View>
 
             <View style={tw`items-center`}>
                <View style={tw`w-36 h-1 bg-secondary-200`}/>

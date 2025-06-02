@@ -1,9 +1,11 @@
 import React from "react";
 import { View, Text } from "react-native";
+
+import tw from "@/utility/tw";
 import EditIcon from "@/assets/icons/EditIcon";
+
 import { Avatar } from "@/components/User/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
-import tw from "@/utility/tw";
 
 type ProfileHeaderProps = {
     name: string;
@@ -27,7 +29,7 @@ export const ProfileHeader = ({
          <Avatar size="lg"  uri={avatarUri ? { uri: avatarUri } : undefined}/>
 
          <View style={tw`flex flex-1 flex-col gap-1`}>
-            <View style={tw`flex flex-row items-baseline gap-1`}>
+            <View style={tw`flex flex-row flex-wrap items-baseline gap-1`}>
                <Text style={tw`font-vegur-bold text-2xl text-secondary-300`}>{name}</Text>
                <Text style={tw`font-vegur-light text-lg text-secondary-300`}>{username}</Text>
             </View>

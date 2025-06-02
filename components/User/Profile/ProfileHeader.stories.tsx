@@ -1,9 +1,25 @@
+import {View} from "react-native";
+
 import type { Meta, StoryObj } from "@storybook/react";
-import { ProfileHeader } from "./ProfileHeader";
+import { action } from "@storybook/addon-actions";
+
+import tw from "@/utility/tw";
+
+import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
 
 const meta: Meta<typeof ProfileHeader> = {
-   title: "Screens/ProfileHeader",
+   title: "Components/User/Profile/ProfileHeader",
    component: ProfileHeader,
+   decorators: [
+      (Story) => (
+         <View style={tw`w-96`}>
+            <Story />
+         </View>
+      )
+   ],
+   args: {
+      onEditPress: action("onEditPress"),
+   },
 };
 
 export default meta;
@@ -15,7 +31,6 @@ export const Default: Story = {
       username: "@johndoe",
       bio: "Researcher at Hogeschool Saxion",
       avatarUri: "https://i.pravatar.cc/150",
-      onEditPress: () => alert("Edit profile"),
    },
 };
 
