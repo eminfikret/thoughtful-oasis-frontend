@@ -89,68 +89,72 @@ function createCommentSectionStory(args: typeof defaultArgs): StoryObj<typeof Th
    return {
       args,
       render: (storyArgs) => {
-         const [comments, setComments] = useState(storyArgs.comments);
+         // Move hooks into a component
+         function Wrapper() {
+            const [comments, setComments] = useState(storyArgs.comments);
 
-         const handleUpvote = (id: number) => {
-            setComments((prev) =>
-               prev.map((comment) => {
-                  if (comment.id !== id) return comment;
-                  if (comment.vote === "agree") {
-                     return {
-                        ...comment,
-                        vote: undefined,
-                        upvotes: comment.upvotes - 1,
-                     };
-                  } else {
-                     return {
-                        ...comment,
-                        vote: "agree",
-                        upvotes: comment.upvotes + 1,
-                        downvotes:
-                           comment.vote === "disagree"
-                              ? comment.downvotes - 1
-                              : comment.downvotes,
-                     };
-                  }
-               })
+            const handleUpvote = (id: number) => {
+               setComments((prev) =>
+                  prev.map((comment) => {
+                     if (comment.id !== id) return comment;
+                     if (comment.vote === "agree") {
+                        return {
+                           ...comment,
+                           vote: undefined,
+                           upvotes: comment.upvotes - 1,
+                        };
+                     } else {
+                        return {
+                           ...comment,
+                           vote: "agree",
+                           upvotes: comment.upvotes + 1,
+                           downvotes:
+                              comment.vote === "disagree"
+                                 ? comment.downvotes - 1
+                                 : comment.downvotes,
+                        };
+                     }
+                  })
+               );
+            };
+
+            const handleDownvote = (id: number) => {
+               setComments((prev) =>
+                  prev.map((comment) => {
+                     if (comment.id !== id) return comment;
+                     if (comment.vote === "disagree") {
+                        return {
+                           ...comment,
+                           vote: undefined,
+                           downvotes: comment.downvotes - 1,
+                        };
+                     } else {
+                        return {
+                           ...comment,
+                           vote: "disagree",
+                           downvotes: comment.downvotes + 1,
+                           upvotes:
+                              comment.vote === "agree"
+                                 ? comment.upvotes - 1
+                                 : comment.upvotes,
+                        };
+                     }
+                  })
+               );
+            };
+
+            return (
+               <ThreadCommentSection
+                  {...storyArgs}
+                  comments={comments}
+                  onUpvote={handleUpvote}
+                  onDownvote={handleDownvote}
+                  onAdditionalButton={() => alert("Additional button clicked!")}
+                  onAuthorClick={() => alert("Username clicked!")}
+               />
             );
-         };
-
-         const handleDownvote = (id: number) => {
-            setComments((prev) =>
-               prev.map((comment) => {
-                  if (comment.id !== id) return comment;
-                  if (comment.vote === "disagree") {
-                     return {
-                        ...comment,
-                        vote: undefined,
-                        downvotes: comment.downvotes - 1,
-                     };
-                  } else {
-                     return {
-                        ...comment,
-                        vote: "disagree",
-                        downvotes: comment.downvotes + 1,
-                        upvotes:
-                           comment.vote === "agree"
-                              ? comment.upvotes - 1
-                              : comment.upvotes,
-                     };
-                  }
-               })
-            );
-         };
-
-         return (
-            <ThreadCommentSection
-               {...storyArgs}
-               comments={comments}
-               onUpvote={handleUpvote}
-               onDownvote={handleDownvote}
-               onAdditionalButton={() => alert("Additional button clicked!")}
-               onAuthorClick={() => alert("Username clicked!")}
-            />
-         );
+         }
+         return <Wrapper />;
       },
    };
 }
