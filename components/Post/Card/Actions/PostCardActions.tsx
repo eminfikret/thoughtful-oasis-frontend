@@ -13,21 +13,21 @@ import { VoteToggle } from "@/components/Vote/Toggle/VoteToggle";
 interface PostCardActionsProps {
     upvotes: number;
     downvotes: number;
+    userVote?: VoteType;
     onUpvote: () => void;
     onDownvote: () => void;
     onComment: () => void;
     onMore: () => void;
-    userVote?: VoteType;
 }
 
 export const PostCardActions = ({
    upvotes = 0,
    downvotes = 0,
+   userVote,
    onUpvote,
    onDownvote,
    onComment,
    onMore,
-   userVote,
 }: PostCardActionsProps) => {
    return (
       <View style={tw`flex-row items-center justify-between`}>

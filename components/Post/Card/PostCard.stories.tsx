@@ -16,7 +16,7 @@ const meta: Meta<typeof PostCard> = {
    component: PostCard,
    args: {
       onOpenPost: action("onOpenPost"),
-      onViewStatus: action("onViewStatus"),
+      // onViewStatus: action("onViewStatus"),
    },
    decorators: [
       (Story) => (
