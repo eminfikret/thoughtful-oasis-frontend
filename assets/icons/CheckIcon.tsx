@@ -4,10 +4,10 @@ import Svg, { SvgProps, Path } from "react-native-svg";
 
 const SvgComponent = (props: SvgProps) => (
    <Svg
-      {...props}
       width={60}
       height={60}
       viewBox="9 -4 72 72"
+      {...props}
    >
       <Path
          transform="scale(1.30)"

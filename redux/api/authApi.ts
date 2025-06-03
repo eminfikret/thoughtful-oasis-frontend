@@ -1,51 +1,67 @@
-import { HttpMethod } from "@/types/http";
-import type {
-   LoginRequestDto,
-   RegisterRequestDto,
-   LoginResponse,
-   RegisterResponse,
-   RefreshTokenDto,
-   AccessTokenResponse,
-   CheckAvailabilityResponse,
-} from "@/types/auth";
+import { HttpMethod } from "@/constants/http";
 import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
+import {
+   AccessTokenResponse,
+   AccessTokenResponseSchema,
+   CheckAvailabilityRequest,
+   CheckAvailabilityResponse,
+   CheckAvailabilityResponseSchema,
+   LoginRequest,
+   LoginResponse,
+   LoginResponseSchema,
+   RefreshTokenRequest,
+   RegisterRequest,
+   RegisterResponse,
+   RegisterResponseSchema
+} from "@/schemas/authSchema";
 import { api } from "./api";
 
 export const authApi = api.injectEndpoints({
    endpoints: (builder) => ({
-      login: builder.mutation<LoginResponse, LoginRequestDto>({
+      login: builder.mutation<LoginResponse, LoginRequest>({
          query: (body) => ({
             url: "/users/login/",
             method: HttpMethod.POST,
-            body: decamelize<LoginRequestDto>(body),
+            body: decamelize<LoginRequest>(body),
          }),
-         transformResponse: (res) => camelize<LoginResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<LoginResponse>(res);
+            return LoginResponseSchema.parse(camelized);
+         },
       }),
-      register: builder.mutation<RegisterResponse, RegisterRequestDto> ({
+      register: builder.mutation<RegisterResponse, RegisterRequest> ({
          query: (body) => ({
             url: "/users/register/",
             method: HttpMethod.POST,
-            body: decamelize<RegisterRequestDto>(body)
+            body: decamelize<RegisterRequest>(body)
          }),
-         transformResponse: (res) => camelize<RegisterResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<RegisterResponse>(res);
+            return RegisterResponseSchema.parse(camelized);
+         },
       }),
-      refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenDto> ({
+      refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenRequest> ({
          query: (body) => ({
             url: "/users/tokenRefresh/",
             method: HttpMethod.POST,
-            body: decamelize<RefreshTokenDto>(body),
+            body: decamelize<RefreshTokenRequest>(body),
          }),
-         transformResponse: (res) => camelize<AccessTokenResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<AccessTokenResponse>(res);
+            return AccessTokenResponseSchema.parse(camelized);
+         },
       }),
-      checkAvailability: builder.query<CheckAvailabilityResponse, { username: string; email: string }>({
+      checkAvailability: builder.query<CheckAvailabilityResponse, CheckAvailabilityRequest>({
          query: ({ username, email }) => ({
             url: `/users/check-availability/?username=${username}&email=${email}`,
             method: HttpMethod.GET,
          }),
-         transformResponse: (res) => camelize<CheckAvailabilityResponse>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<CheckAvailabilityResponse>(res);
+            return CheckAvailabilityResponseSchema.parse(camelized);
+         },
       }),
-
    }),
 });
 

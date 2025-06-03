@@ -1,6 +1,6 @@
-export enum AppRoutes {
-    Login = "/login",
-    Home = "/home-feed",
-    Register = "/register",
-    Profile = "/profile",
-}
+export const AppRoute = {
+   Login: "/login",
+   Home: "/home-feed",
+   Register: "/register",
+   Profile: "/profile",
+} as const;
