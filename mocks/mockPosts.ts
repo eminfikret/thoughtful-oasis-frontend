@@ -13,8 +13,8 @@ const RAW_POSTS = [
          name: "!Biology"
       },
       author: {
-         id: 2,
-         username: "janedoe"
+         id: 1,
+         username: "admin"
       },
       votes: {
          upvotes: 0,
