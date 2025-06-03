@@ -5,15 +5,16 @@ const SvgComponent = (props: SvgProps) => (
    <Svg
       {...props}
       width={24}
-      height={24}
-      viewBox="0 0 24 24"
+      height={19}
+      viewBox="0 0 24 19"
    >
       <Path
-         stroke="#000"
+         d="M22 17V15.2C22 12.6797 22 11.4197 21.5913 10.457C21.2318 9.61025 20.6581 8.9219 19.9525 8.4905C19.1502 8 18.1002 8 16 8H2M2 8L7 2M2 8L7 14"
+         stroke="#0063B4"
+         strokeWidth="3"
          strokeLinecap="round"
          strokeLinejoin="round"
-         strokeWidth={2}
-         d="M20 17v-1.2c0-1.68 0-2.52-.327-3.162a3 3 0 0 0-1.311-1.311C17.72 11 16.88 11 15.2 11H4m0 0 4-4m-4 4 4 4"
+         fill="none"
       />
    </Svg>
 );

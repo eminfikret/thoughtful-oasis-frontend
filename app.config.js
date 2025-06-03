@@ -18,6 +18,7 @@ export default ({ config }) => ({
          foregroundImage: "./assets/images/logo_short.png",
          backgroundColor: "#ffffff",
       },
+      softwareKeyboardLayoutMode: "pan",
       package: "com.saxion.thoughtfuloasis"
    },
    web: {
