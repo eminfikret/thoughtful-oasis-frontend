@@ -16,6 +16,7 @@ export default function ProfileScreen() {
    const user = useUser();
 
    const [comments, setComments] = useState(typedMockComments);
+   const [posts, _setPosts] = useState(typedMockPosts);
 
    const handleUpvote = (id: number) => {
       setComments((prev) =>
@@ -152,9 +153,16 @@ export default function ProfileScreen() {
                {selectedTab === "posts" ?
                   (
                      <PostCardList
-                        posts={typedMockPosts}
-                        onView={() => {
-                        }}
+                        posts={posts}
+                        user={user}
+                        onView={(_postId) => {}}
+                        onUpvote={(_postId) => {}}
+                        onDownvote={(_postId) => {}}
+                        onComment={(_postId) => {}}
+                        onShare={(_postId) => {}}
+                        onEdit={(_postId) => {}}
+                        onBookmark={(_postId) => {}}
+                        onDelete={(_postId) => {}}
                      />
                   ) :
                   <Thread
