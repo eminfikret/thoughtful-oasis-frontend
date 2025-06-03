@@ -1,23 +1,44 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 
 import tw from "@/utility/tw";
 import { Post } from "@/schemas/postSchema";
+import { User } from "@/schemas/userSchema";
 
 // import { PostCardStatus } from "@/components/Post/Card/Status/PostCardStatus";
 import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
+import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
+
 
 interface PostCardProps {
     post: Post;
+    user: User;
     onOpenPost: () => void;
-    onViewStatus: () => void;
+    // onViewStatus: () => void;
+    onUpvote: () => void;
+    onDownvote: () => void;
+    onComment: () => void;
+    onDelete: () => void;
+    onEdit: () => void;
+    onShare: () => void;
+    onBookmark: () => void;
 }
 
 export const PostCard = ({
    post,
+   user,
    onOpenPost,
    // onViewStatus,
+   onUpvote,
+   onDownvote,
+   onComment,
+   onDelete,
+   onEdit,
+   onShare,
+   onBookmark
 }: PostCardProps) => {
+   const [menuVisible, setMenuVisible] = useState(false);
+    
    return (
       <View style={tw`gap-2`}>
          <TouchableOpacity onPress={onOpenPost}>
@@ -34,13 +55,24 @@ export const PostCard = ({
             upvotes={post.votes.upvotes}
             downvotes={post.votes.downvotes}
             userVote={post.userVote}
-            onUpvote={() => {}}
-            onDownvote={() => {}}
-            onComment={() => {}}
-            onMore={() => {}}
+            onUpvote={onUpvote}
+            onDownvote={onDownvote}
+            onComment={onComment}
+            onMore={() => setMenuVisible(true)}
          />
 
          {/*<PostCardStatus status={"contradicted"} onView={onViewStatus} />*/}
+
+         <PostMenuModal
+            isVisible={menuVisible}
+            post={post}
+            user={user}
+            onClose={() => setMenuVisible(false)}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onBookmark={onBookmark}
+            onShare={onShare}
+         />
       </View>
    );
 };
