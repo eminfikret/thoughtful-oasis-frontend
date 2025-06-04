@@ -1,11 +1,11 @@
 import React from "react";
 import { ScrollView, View } from "react-native";
 
-import tw from "@/utility/tw";
 import { Post, PostId } from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
 import { PostCard } from "@/components/Post/Card/PostCard";
+import tw from "@/utility/tw";
 
 interface PostCardListProps {
     posts: Post[];

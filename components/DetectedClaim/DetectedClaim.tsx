@@ -1,17 +1,15 @@
-import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { forwardRef, useImperativeHandle, useRef } from "react";
 import { View, Text, Pressable, Animated, findNodeHandle } from "react-native";
+import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
+import { FactCheckSource, FactStatus } from "@/schemas/factCheckSchema";
 import * as Linking from "expo-linking";
 import tw from "@/utility/tw";
-import { SourceDto } from "@/types/posts";
-
-type Verdict = "supported" | "contradicted" | "not found" | "invalid verdict type";
 
 type DetectedClaimProps = {
    enumeration: number,
    summary: string,
-   verdict: Verdict,
-   sources: SourceDto[]
+   verdict: FactStatus,
+   sources: FactCheckSource[]
 };
 
 export type DetectedClaimRef = {
@@ -22,13 +20,12 @@ export type DetectedClaimRef = {
 
 const ARROW_SIZE: number = 20;
 
-export const toVerdict = (input: string): Verdict => {
-   const validVerdicts: Verdict[] = ["supported", "contradicted", "not found"];
-   if (validVerdicts.includes(input as Verdict)) {
-      return input as Verdict;
+export const toVerdict = (input: string): FactStatus => {
+   const validVerdicts: FactStatus[] = ["supported", "contradicted", "not_found"];
+   if (validVerdicts.includes(input as FactStatus)) {
+      return input as FactStatus;
    }
-   // if this is returned, the backend call must be fixed
-   return "invalid verdict type";
+   return "not_found";
 };
 
 export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(

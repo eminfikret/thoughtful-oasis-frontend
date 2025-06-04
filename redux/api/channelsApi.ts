@@ -1,9 +1,8 @@
-import { HttpMethod } from "@/types/http";
-import type { Channel } from "@/types/channels";
-
+import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
-import { PostResponse } from "@/types/posts";
 import { camelize } from "@/utility/camelize";
+import { Channel } from "@/schemas/channelSchema";
+import { ListPayload } from "@/utility/listPlayload";
 
 type ChannelsQueryParams = {
    limit?: number,
@@ -13,7 +12,7 @@ type ChannelsQueryParams = {
 
 export const channelsApi = api.injectEndpoints({
    endpoints: (builder) => ({
-      getChannels: builder.query<PostResponse, ChannelsQueryParams>({
+      getChannels: builder.query<ListPayload<Channel>, ChannelsQueryParams>({
          query: (args) => {
             const { limit, offset, search } = args;
             let fullUrl = "/channels/?";
@@ -25,13 +24,14 @@ export const channelsApi = api.injectEndpoints({
                method: HttpMethod.GET
             };
          },
-         transformResponse: (res) => camelize<PostResponse>(res),
+         transformResponse: (res) => camelize<ListPayload<Channel>>(res),
       }),
       getChannel: builder.query<Channel, string>({
          query: (channelId) => ({
             url: `/channel/${channelId}/`,
             method: HttpMethod.GET,
          }),
+         transformResponse: (res) => camelize<Channel>(res),
       }),
    }),
 });

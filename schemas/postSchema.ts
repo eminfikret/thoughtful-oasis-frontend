@@ -30,3 +30,11 @@ export const PostSchema = z3.object({
    updatedAt: z3.coerce.date(),
 });
 export type Post = z3.infer<typeof PostSchema>;
+
+export const PostShortSchema = PostSchema.pick({
+   id: true,
+   title: true,
+   author: true,
+   channel: true
+});
+export type PostShort = z3.infer<typeof PostShortSchema>;

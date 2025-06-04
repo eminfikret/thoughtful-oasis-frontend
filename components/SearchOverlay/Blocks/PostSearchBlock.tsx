@@ -1,20 +1,14 @@
 import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SearchBlockProps } from "../SearchOverlay";
-import { PostShort } from "@/types/posts";
+import { PostShort, PostShortSchema } from "@/schemas/postSchema";
 import tw from "@/utility/tw";
 
-const dummyPosts: PostShort[] = [
-   {
-      title: "Ducks can't fly, bio",
-      channel: "Biology",
-      date: new Date(),
-   }, {
-      title: "Light isn't real, jhon",
-      channel: "Physics",
-      date: new Date(),
-   }
-];
+// TODO: replace with fetch
+import { typedMockPosts } from "@/mocks/mockPosts";
+const dummyPosts: PostShort[] = typedMockPosts.map(post =>
+   PostShortSchema.parse(post)
+);
 
 export const PostSearchBlock = ({
    query,

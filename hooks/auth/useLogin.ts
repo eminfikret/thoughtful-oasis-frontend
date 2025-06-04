@@ -19,7 +19,7 @@ export const useLogin = () => {
          password
       }).unwrap().then(res => {
          dispatch(saveSession(res));
-         router.push(AppRoute.Home);
+         router.replace(AppRoute.Home);
       });
    };
 

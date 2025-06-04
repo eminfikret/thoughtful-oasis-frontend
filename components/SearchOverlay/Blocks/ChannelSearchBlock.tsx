@@ -1,7 +1,9 @@
 import { View, Text, TouchableOpacity } from "react-native";
+import { useEffect } from "react";
 import { SearchBlockProps } from "../SearchOverlay";
 import { useGetChannelsQuery } from "@/redux/api/channelsApi";
 import tw from "@/utility/tw";
+import { Channel } from "@/schemas/channelSchema";
 
 interface ChannelSearchProps extends SearchBlockProps {
    onSelect?: (arg: string) => void
@@ -13,12 +15,21 @@ export const ChannelSearchBlock = ({
    onSelect = () => { }
 }: ChannelSearchProps) => {
    const { data, isSuccess, isError, isLoading } = useGetChannelsQuery({ search: query });
-   const posts = data?.results ?? [];
+   const channels = data?.results ?? [];
    let content;
 
+   useEffect(() => {
+      if (isSuccess || isError) {
+         onLoadingChange(false);
+      } else { 
+         onLoadingChange(true);
+      }
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [isSuccess, isError]);
+   
+
    if (isSuccess) {
-      onLoadingChange(false);
-      content = posts.map((channel) => (
+      content = channels.map((channel) => (
          <TouchableOpacity
             key={channel.id}
             style={tw`p-3 border-b border-primary-300`}
@@ -29,7 +40,6 @@ export const ChannelSearchBlock = ({
       ));
    }
    else if (isLoading) {
-      onLoadingChange(true);
       content = <Text>Loading. . .</Text>;
    }
    else if (isError) {
