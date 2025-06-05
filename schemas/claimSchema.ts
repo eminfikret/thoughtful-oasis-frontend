@@ -29,10 +29,10 @@ export const AnalyseClaimSchema = z3.object({
 
 export type AnalyseClaim = z3.infer<typeof AnalyseClaimSchema>;
 
-export const analyseClaimResponseSchema = z3.object({
+export const AnalyseClaimResponseSchema = z3.object({
    message: z3.string(),
    claimsCount: z3.number(),
    results: z3.array(ClaimWithFactCheckSchema),
 });
 
-export type AnalyseClaimResponse = z3.infer<typeof analyseClaimResponseSchema>;
+export type AnalyseClaimResponse = z3.infer<typeof AnalyseClaimResponseSchema>;
