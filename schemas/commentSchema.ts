@@ -1,16 +1,31 @@
 import z3 from "zod";
-import {VoteSchema} from "@/schemas/voteSchema";
+import {VotesSchema} from "@/schemas/voteSchema";
+import {UserSchema} from "@/schemas/userSchema";
+import {ClaimWithFactCheckSchema} from "@/schemas/claimSchema";
 
 export type CommentId = number;
 
-export const commentSchema = z3.object({
+export const CommentSchema = z3.object({
    id: z3.number().brand<CommentId>(),
+   postId: z3.number(),
+   content: z3.string(),
+   author: UserSchema.pick({ id: true, username: true }),
+   votes: VotesSchema,
    parentId: z3.number().nullable().optional(),
-   commentText: z3.string(),
-   author: z3.string(),
-   upvotes: z3.number().default(0),
-   downvotes: z3.number().default(0),
-   vote: VoteSchema.nullable().optional().transform((val) => val ?? undefined),
-   date: z3.coerce.date(),
+   replyCount: z3.number().default(0),
+   claims: z3.array(ClaimWithFactCheckSchema).optional().default([]),
+   createdAt: z3.coerce.date(),
+   updatedAt: z3.coerce.date(),
 });
-export type Comment = z3.infer<typeof commentSchema>;
+
+export const CreateCommentSchema = z3.object({
+   postId: z3.number(),
+   content: z3.string(),
+})
+
+export const ReplyToCommentSchema = z3.object({
+   parentCommentId: z3.number(),
+   content: z3.string(),
+})
+
+export type Comment = z3.infer<typeof CommentSchema>;

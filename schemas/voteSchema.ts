@@ -1,7 +1,22 @@
 import z3 from "zod";
 
-export const VoteSchema = z3.enum(
-   ["upvote", "downvote"]
-);
+export const VotesSchema = z3.object({
+   voted: z3.boolean(),
+   isUpvote: z3.boolean().optional(),
+   upvotes: z3.number().default(0),
+   downvotes: z3.number().default(0),
+   score: z3.number().default(0),
+});
 
-export type VoteType = z3.infer<typeof VoteSchema>;
+export const CommentVoteResponseSchema = z3.object({
+   commentId: z3.number(),
+   action: z3.enum(["added", "changed", "removed"]),
+   vote_type: z3.enum(["upvote", "downvote"]),
+   upvotes: z3.number(),
+   downvotes: z3.number(),
+   score: z3.number(),
+});
+
+
+
+
