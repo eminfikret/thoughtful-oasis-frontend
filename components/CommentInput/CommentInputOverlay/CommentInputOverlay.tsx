@@ -61,7 +61,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
       <TouchableWithoutFeedback onPress={() => {
          onDismiss();
       }}>
-         <Animated.View style={[tw`absolute inset-0 z-50`, { backgroundColor: "rgba(0,0,0,0.15)", opacity: fadeAnim }]}>
+         <Animated.View style={tw`absolute inset-0 z-50`}>
             <TouchableWithoutFeedback>
                <KeyboardAvoidingView
                   behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -74,7 +74,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                         style={tw`flex-1`}
                      >
                         <TextInput
-                           style={tw`bg-primary-300 px-4 py-2 mr-2 rounded-xl text-primary-100 outline-none`}
+                           style={tw`bg-primary-300 px-4 py-2 mr-2 rounded-xl text-primary-100`}
                            placeholderTextColor={tw.color("text-secondary-300")}
                            multiline
                            ref={inputRef}

@@ -1,23 +1,21 @@
 import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SearchBlockProps } from "../SearchOverlay";
+import { User } from "@/schemas/userSchema";
 import tw from "@/utility/tw";
 
-const dummyUsers = [
-   { id: "1", name: "Alice Anderson" },
-   { id: "2", name: "Bob Brown" },
-   { id: "3", name: "Charlie Clark" },
-];
+// TODO: change to fetch
+import { typedMockUsers } from "@/mocks/mockUsers";
 
 export function UserSearchBlock({ query, onLoadingChange }: SearchBlockProps) {
-   const [results, setResults] = useState<typeof dummyUsers>([]);
+   const [results, setResults] = useState<User[]>([]);
 
    useEffect(() => {
       onLoadingChange(true);
 
       const timeout = setTimeout(() => {
-         const filtered = dummyUsers.filter((u) =>
-            u.name.toLowerCase().includes(query.toLowerCase())
+         const filtered = typedMockUsers.filter(u =>
+            u.username.toLowerCase().includes(query.toLowerCase())
          );
          setResults(filtered);
          onLoadingChange(false);
@@ -40,7 +38,7 @@ export function UserSearchBlock({ query, onLoadingChange }: SearchBlockProps) {
                style={tw`p-3 border-b border-primary-300`}
                onPress={() => console.log("User selected:", user)}
             >
-               <Text>{user.name}</Text>
+               <Text>{user.username}</Text>
             </TouchableOpacity>
          ))}
       </View>

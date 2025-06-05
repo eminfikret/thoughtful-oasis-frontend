@@ -21,4 +21,5 @@ export const UserSchema = z3.object({
    dateJoined: z3.coerce.date(),
    isActive: z3.boolean(),
 });
+
 export type User = z3.infer<typeof UserSchema>;

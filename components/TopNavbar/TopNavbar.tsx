@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 import { View, Image, Text } from "react-native";
 import { Button } from "../Button/Button";
 import CrossIcon from "@/assets/icons/CrossIcon";
@@ -8,20 +8,27 @@ import PlusIcon from "@/assets/icons/PlusIcon";
 import { useRouter } from "expo-router";
 import tw from "@/utility/tw";
 import { Avatar } from "../User/Avatar/Avatar";
+import SearchOverlay from "../SearchOverlay/SearchOverlay";
+import { ChannelSearchBlock } from "../SearchOverlay/Blocks/ChannelSearchBlock";
+import { UserSearchBlock } from "../SearchOverlay/Blocks/UserSearchBlock";
+import { PostSearchBlock } from "../SearchOverlay/Blocks/PostSearchBlock";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
    profilePictureUrl?: string,
-   showCreatePostIcon: boolean,
-   showSearchIcon: boolean
+   showCreatePostIcon?: boolean,
+   showSearchIcon?: boolean,
+   showSearchOveraly?: boolean
 };
 
 export const TopNavbar: FC<TopNavbarProps> = ({
    topLeftItem,
    profilePictureUrl,
    showCreatePostIcon = false,
-   showSearchIcon = false }
-) => {
+   showSearchIcon = false,
+   showSearchOveraly = true
+}) => {
+   const [overlayVisible, setOverlayVisible] = useState(false);
    const router = useRouter();
 
    let TopLeftComponent = (<Text>Something went wrong</Text>);
@@ -61,32 +68,64 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    }
 
    return (
-      <View style={tw`flex flex-row w-full justify-between items-center py-2 px-3`}>
-         {TopLeftComponent}
-         <View style={tw`flex flex-row items-center gap-3`}>
-            {showCreatePostIcon &&
-               <Button
-                  onPress={() => router.push("/create-post")}
-                  style={tw`p-3`}
-               >
-                  <PlusIcon fill={tw.color("bg-primary-100")} />
-               </Button>}
+      <>
+         <View style={tw`flex flex-row w-full justify-between items-center py-2 px-3`}>
+            {TopLeftComponent}
+            <View style={tw`flex flex-row items-center gap-3`}>
+               {showCreatePostIcon &&
+                  <Button
+                     onPress={() => router.push("/create-post")}
+                     style={tw`p-3`}
+                  >
+                     <PlusIcon fill={tw.color("bg-primary-100")} />
+                  </Button>}
 
-            {showSearchIcon &&
-               <Button
-                  onPress={() => { }}
-                  style={tw`p-3`}
-               >
-                  <SearchIcon fill={tw.color("bg-primary-100")} />
-               </Button>
-            }
+               {showSearchIcon &&
+                  <Button
+                     onPress={() => setOverlayVisible(true)}
+                     style={tw`p-3`}
+                  >
+                     <SearchIcon fill={tw.color("bg-primary-100")} />
+                  </Button>
+               }
 
-            <Avatar
-               onPress = {() => router.push("/profile")}
-               uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
-               size="md"
+               <Avatar
+                  onPress={() => router.push("/profile")}
+                  uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
+                  size="md"
+               />
+            </View>
+         </View >
+         {showSearchOveraly &&
+            <SearchOverlay
+               visible={overlayVisible}
+               onClose={() => setOverlayVisible(false)}
+               blocks={[
+                  {
+                     key: "users",
+                     render: (query, onLoadingChange) => (
+                        <UserSearchBlock
+                           query={query}
+                           onLoadingChange={onLoadingChange}
+                        />)
+                  }, {
+                     key: "channels",
+                     render: (query, onLoadingChange) => (
+                        <ChannelSearchBlock
+                           query={query}
+                           onLoadingChange={onLoadingChange}
+                        />)
+                  }, {
+                     key: "posts",
+                     render: (query, onLoadingChange) => (
+                        <PostSearchBlock
+                           query={query}
+                           onLoadingChange={onLoadingChange}
+                        />)
+                  }
+               ]}
             />
-         </View>
-      </View >
+         }
+      </>
    );
 };

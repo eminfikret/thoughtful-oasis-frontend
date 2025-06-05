@@ -1,41 +1,219 @@
-import { Text, SafeAreaView, KeyboardAvoidingView, Platform, FlatList } from "react-native";
+import { useRef, useState } from "react";
+import { Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
+import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { normalize } from "@/utility/normalize";
+import { Post } from "@/schemas/postSchema";
 import tw from "@/utility/tw";
+
+// TODO: change to fetch
+import { typedMockPosts } from "@/mocks/mockPosts";
+const MOCK_POST = typedMockPosts[0];
+
+type ParsedContent =
+   | { text: string }
+   | { link: { id: number; text: string } };
+
+const findMatchInContent = (content: string, normalizedClaim: string): { start: number; end: number } | null => {
+   for (let i = 0; i < content.length; i++) {
+      for (let len = 1; len <= content.length - i; len++) {
+         const slice = content.slice(i, i + len);
+         if (normalize(slice) === normalizedClaim) {
+            return { start: i, end: i + len };
+         }
+      }
+   }
+   return null;
+};
+
+const buildRenderableContent = (post: Post): ParsedContent[] => {
+   const matches: {
+      start: number;
+      end: number;
+      id: number;
+      text: string;
+   }[] = [];
+   const content = post.content;
+
+   // where does each claim appear (first time)
+   for (const current of post.claims) {
+      const { id, extractedClaim } = current.claim;
+      const normalizedClaim = normalize(extractedClaim);
+
+      const match = findMatchInContent(content, normalizedClaim);
+      if (match) {
+         matches.push({
+            ...match,
+            id,
+            text: content.slice(match.start, match.end),
+         });
+      } else {
+         // This shouldn't technically happen...
+         console.warn(`Could not locate match for claim "${extractedClaim}"`);
+      }
+   }
+
+   // sort matches by appearance in text (to preserve order)
+   matches.sort((a, b) => a.start - b.start);
+
+   // the interleaved output
+   const segments: ParsedContent[] = [];
+   let cursor = 0;
+
+   for (const match of matches) {
+      if (cursor < match.start) {
+         segments.push({ text: content.slice(cursor, match.start) });
+      }
+      segments.push({ link: { id: match.id, text: match.text } });
+      cursor = match.end;
+   }
+
+   // push remaining text, taking into account position
+   if (cursor < content.length) {
+      segments.push({ text: content.slice(cursor) });
+   }
+
+   return segments;
+};
 
 export default function Index() {
    const { _id } = useLocalSearchParams();
+   // const router = useRouter();
+
+   // Comment field state
    const [overlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
 
-   return (
-      <KeyboardAvoidingView
-         behavior={Platform.OS === "ios" ? "padding" : undefined}
-         style={tw`flex-1`}
-      >
-         <SafeAreaView style={tw`flex-1 relative bg-primary-100`}>
+   // Refs to control scroll position
+   const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
+   const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
 
-            <FlatList
-               data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}
-               renderItem={(payload) => (<Text style={tw`mb-5`}>{payload.item}</Text>)}
+   const scrollToId = (id: number) => {
+      const target = blockRefs.current[id];
+      if (target && scrollRef.current) {
+         target.measure((_x, _y, _w, _h, _px, pageY) => {
+            scrollRef.current?.scrollTo({ y: pageY - 150, animated: true });
+            target.animateHighlight();
+         });
+      }
+   };
+
+   const segments = buildRenderableContent(MOCK_POST);
+   const postDate: Date = new Date(MOCK_POST.createdAt);
+
+   return (
+      <SafeAreaView style={tw`flex-1 bg-primary-100`}>
+         <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            style={tw`flex-1`}
+         >
+            {/* -------------- Navbar */}
+            <TopNavbar
+               topLeftItem={"back"}
+               showSearchIcon={true}
             />
+            <ScrollView ref={scrollRef} contentContainerStyle={tw`p-4`}>
+               {/* ----------- Title */}
+               <Text
+                  style={tw`font-vegur-bold text-3xl`}
+               >{MOCK_POST.title}</Text>
+
+               {/* ----------- Posted on & Author */}
+               <View style={tw`flex-row`} >
+                  <Text
+                     style={tw`font-vegur-light text-base`}
+                  >
+                     <Text
+                        style={tw`font-vegur-medium`}
+                     >
+                        Posted on
+                     </Text>
+                     <Text
+                        style={tw`font-vegur-bold text-secondary-200`}
+                        onPress={() => {
+                           console.log("Channel Id: " + MOCK_POST.author.id);
+                           // router.push(`/profile/${id}`)
+                        }}
+                     > !{MOCK_POST.author.username}</Text>
+                     <Text
+                        style={tw`font-vegur-medium`}
+                     > by
+                     </Text>
+                     <Text
+                        style={tw`font-vegur-bold text-secondary-200`}
+                        onPress={() => {
+                           console.log("User Id: " + MOCK_POST.channel.id);
+                           // router.push(`/profile/${id}`)
+                        }}
+                     > @{MOCK_POST.channel.name}</Text>
+                  </Text>
+               </View>
+
+               {/* ----------- Date */}
+               <Text
+                  style={tw`font-vegur-light text-xs mb-5`}
+               >{postDate.getDay()}/{postDate.getMonth()}/{postDate.getFullYear()}</Text>
+
+               {/* ----------- Post content */}
+               <Text style={tw`flex-row flex-wrap`}>
+                  {segments.map((item, index) => {
+                     if ("text" in item) {
+                        return <Text key={index}>{item.text}</Text>;
+                     }
+                     if ("link" in item) {
+                        return (
+                           <Text
+                              key={index}
+                              style={tw`text-blue-500 underline`}
+                              onPress={() => scrollToId(item.link.id)}
+                           >
+                              {item.link.text}
+                           </Text>
+                        );
+                     }
+                     return null;
+                  })}
+               </Text>
+
+               {/* ----------- Detected claims block */}
+               {/* ----------- Divider and text */}
+               <View style={tw`mt-10 w-full h-[0.3rem] bg-secondary-100`} />
+               <View style={tw`text-blue-500 underline`} />
+
+               {/* ----------- Claims */}
+               {MOCK_POST.claims.map((item, index) => {
+                  const { factCheck } = item;
+                  return (
+                     <DetectedClaim
+                        key={index}
+                        ref={(ref) => void (blockRefs.current[factCheck.id] = ref)}
+                        enumeration={index + 1}
+                        verdict={toVerdict(factCheck.verdict)}
+                        summary={factCheck.summary}
+                        sources={factCheck.sources}
+                     />
+                  );
+               })}
+            </ScrollView>
 
             <CommentInputBar
                value={commentText}
                onPress={() => setOverlayVisible(true)}
             />
 
-            <CommentInputOverlay
-               visible={overlayVisible}
-               value={commentText}
-               onChange={setCommentText}
-               onDismiss={() => setOverlayVisible(false)}
-               onSubmit={(text) => console.log(text)}
-            />
-
-         </SafeAreaView>
-      </KeyboardAvoidingView>
+            <View style={tw`flex-1`}>
+               <CommentInputOverlay
+                  visible={overlayVisible}
+                  value={commentText}
+                  onChange={setCommentText}
+                  onDismiss={() => setOverlayVisible(false)}
+                  onSubmit={(text) => console.log(text)}
+               />
+            </View>
+         </KeyboardAvoidingView>
+      </SafeAreaView>
    );
 }

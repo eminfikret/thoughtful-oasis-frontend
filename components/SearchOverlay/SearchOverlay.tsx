@@ -36,7 +36,7 @@ export default function SearchOverlay({ visible, onClose, blocks }: Props) {
       <Modal style={tw`px-5`} visible={visible} animationType="slide">
          <SafeAreaView style={tw`flex-1 bg-primary-100 px-10`}>
             <TextInput
-               style={tw`border border-primary-300 rounded px-3 py-2 m-4 outline-none`}
+               style={tw`border border-primary-300 rounded px-3 py-2 m-4`}
                placeholder="Search..."
                value={query}
                onChangeText={setQuery}

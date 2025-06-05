@@ -13,6 +13,7 @@ export const FactSourceSchema = z3.object({
    title: z3.string(),
    description: z3.string(),
 });
+export type FactCheckSource = z3.infer<typeof FactSourceSchema>;
 
 export type FactCheckId = number;
 

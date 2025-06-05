@@ -1,6 +1,4 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { HttpMethod } from "@/constants/http";
-import type { RootState } from "@/redux/store";
 import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
 import {
@@ -17,21 +15,13 @@ import {
    RegisterResponse,
    RegisterResponseSchema
 } from "@/schemas/authSchema";
+import { api } from "./api";
 
-export const authApi = createApi({
-   reducerPath: "authApi",
-   baseQuery: fetchBaseQuery({
-      baseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
-      prepareHeaders: (headers, { getState }) => {
-         const token = (getState() as RootState).auth.session?.token;
-         if (token) headers.set("Authorization", `Bearer ${token}`);
-         return headers;
-      },
-   }),
+export const authApi = api.injectEndpoints({
    endpoints: (builder) => ({
       login: builder.mutation<LoginResponse, LoginRequest>({
          query: (body) => ({
-            url: "/api/v1/users/login/",
+            url: "/users/login/",
             method: HttpMethod.POST,
             body: decamelize<LoginRequest>(body),
          }),
@@ -42,7 +32,7 @@ export const authApi = createApi({
       }),
       register: builder.mutation<RegisterResponse, RegisterRequest> ({
          query: (body) => ({
-            url: "/api/v1/users/register/",
+            url: "/users/register/",
             method: HttpMethod.POST,
             body: decamelize<RegisterRequest>(body)
          }),
@@ -53,7 +43,7 @@ export const authApi = createApi({
       }),
       refreshToken: builder.mutation<AccessTokenResponse, RefreshTokenRequest> ({
          query: (body) => ({
-            url: "/api/v1/users/tokenRefresh/",
+            url: "/users/tokenRefresh/",
             method: HttpMethod.POST,
             body: decamelize<RefreshTokenRequest>(body),
          }),
@@ -64,7 +54,7 @@ export const authApi = createApi({
       }),
       checkAvailability: builder.query<CheckAvailabilityResponse, CheckAvailabilityRequest>({
          query: ({ username, email }) => ({
-            url: `/api/v1/users/check-availability/?username=${username}&email=${email}`,
+            url: `/users/check-availability/?username=${username}&email=${email}`,
             method: HttpMethod.GET,
          }),
          transformResponse: (res) => {

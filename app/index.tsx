@@ -9,7 +9,6 @@ export default function Index() {
       "Vegur-Medium": require("@/assets/fonts/Vegur-Medium.otf"),
       "Vegur-Bold": require("@/assets/fonts/Vegur-Bold.otf")
    });
-
    if (!_fontsLoaded) {
       return <LogoSplashScreen />;
    }

@@ -1,10 +1,10 @@
-import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
+import { Text, SafeAreaView } from "react-native";
 import { Button } from "@/components/Button/Button";
 import SearchOverlay from "@/components/SearchOverlay/SearchOverlay";
-import tw from "@/utility/tw";
+import { ChannelSearchBlock } from "@/components/SearchOverlay/Blocks/ChannelSearchBlock";
 import { useState } from "react";
-import { Text, SafeAreaView } from "react-native";
-import { ChannelSearchBlock } from "../components/SearchOverlay/Blocks/ChannelSearchBlock";
+import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
+import tw from "@/utility/tw";
 
 export default function Index() {
    const [overlayVisible, setOverlayVisible] = useState(false);
