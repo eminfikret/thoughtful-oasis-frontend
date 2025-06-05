@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { SearchBlockProps } from "../SearchOverlay";
 import { useGetChannelsQuery } from "@/redux/api/channelsApi";
 import tw from "@/utility/tw";
-import { Channel } from "@/schemas/channelSchema";
 
 interface ChannelSearchProps extends SearchBlockProps {
    onSelect?: (arg: string) => void

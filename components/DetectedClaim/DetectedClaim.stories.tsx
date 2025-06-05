@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { DetectedClaim } from "./DetectedClaim";
 
+import { typedMockPosts } from "@/mocks/mockPosts";
+const { claims } = typedMockPosts[0];
+const claim = claims[0];
+
 const meta: Meta<typeof DetectedClaim> = {
    title: "Components/DetectedClaim",
    component: DetectedClaim,
@@ -27,19 +31,8 @@ export const Default: Story = {
    ...Inherit,
    args: {
       enumeration: 1,
-      content: "Ducks have waterproof feathers! A special gland near their tails produces oil, which they spread over their feathers when preening. This natural raincoat keeps them dry while they dabble, dive, and splash around.",
-      verdict: "supported",
-      sources: [
-         {
-            title: "Study on ducks",
-            url: "http://quack.com",
-            date: "20/05/2025"
-         },
-         {
-            title: "Aves, from back then to now",
-            url: "http://aves.com",
-            date: "20/05/2025"
-         },
-      ],
+      summary: claim.factCheck.summary,
+      sources: claim.factCheck.sources,
+      verdict: claim.factCheck.verdict,
    },
 };

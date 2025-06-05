@@ -74,7 +74,7 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
                            "text-xl font-vegur-bold uppercase",
                            verdict === "supported" ? "text-truthy" : "",
                            verdict === "contradicted" ? "text-falsey" : "",
-                           verdict === "not found" ? "text-grey-100" : ""
+                           verdict === "not_found" ? "text-grey-100" : ""
                         )}
                      >
                         {verdict}

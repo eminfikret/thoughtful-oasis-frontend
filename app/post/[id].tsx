@@ -134,10 +134,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("Channel Id: " + MOCK_POST.channelId);
+                           console.log("Channel Id: " + MOCK_POST.author.id);
                            // router.push(`/profile/${id}`)
                         }}
-                     > !{MOCK_POST.channelId}</Text>
+                     > !{MOCK_POST.author.username}</Text>
                      <Text
                         style={tw`font-vegur-medium`}
                      > by
@@ -145,10 +145,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("User Id: " + MOCK_POST.channelId);
+                           console.log("User Id: " + MOCK_POST.channel.id);
                            // router.push(`/profile/${id}`)
                         }}
-                     > @{MOCK_POST.channelId}</Text>
+                     > @{MOCK_POST.channel.name}</Text>
                   </Text>
                </View>
 
