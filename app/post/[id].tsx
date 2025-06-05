@@ -105,7 +105,7 @@ export default function Index() {
    const postDate: Date = new Date(MOCK_POST.createdAt);
 
    return (
-      <SafeAreaView style={tw`flex-1 relative bg-primary-100`}>
+      <SafeAreaView style={tw`flex-1 bg-primary-100`}>
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
             style={tw`flex-1`}
@@ -181,9 +181,7 @@ export default function Index() {
                {/* ----------- Detected claims block */}
                {/* ----------- Divider and text */}
                <View style={tw`mt-10 w-full h-[0.3rem] bg-secondary-100`} />
-               <Text
-                  style={tw`text-blue-500 underline`}
-               ></Text>
+               <View style={tw`text-blue-500 underline`} />
 
                {/* ----------- Claims */}
                {MOCK_POST.claims.map((item, index) => {
@@ -206,13 +204,15 @@ export default function Index() {
                onPress={() => setOverlayVisible(true)}
             />
 
-            <CommentInputOverlay
-               visible={overlayVisible}
-               value={commentText}
-               onChange={setCommentText}
-               onDismiss={() => setOverlayVisible(false)}
-               onSubmit={(text) => console.log(text)}
-            />
+            <View style={tw`flex-1`}>
+               <CommentInputOverlay
+                  visible={overlayVisible}
+                  value={commentText}
+                  onChange={setCommentText}
+                  onDismiss={() => setOverlayVisible(false)}
+                  onSubmit={(text) => console.log(text)}
+               />
+            </View>
          </KeyboardAvoidingView>
       </SafeAreaView>
    );

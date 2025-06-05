@@ -10,11 +10,13 @@ import { typedMockPosts } from "@/mocks/mockPosts";
 import { VoteSchema } from "@/schemas/voteSchema";
 
 import { PostCard } from "@/components/Post/Card/PostCard";
+import { typedMockUsers } from "@/mocks/mockUsers";
 
 const meta: Meta<typeof PostCard> = {
    title: "Components/Post/Card/PostCard",
    component: PostCard,
    args: {
+      user: typedMockUsers[0],
       onOpenPost: action("onOpenPost"),
       // onViewStatus: action("onViewStatus"),
    },

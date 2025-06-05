@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SearchBlockProps } from "../SearchOverlay";
-import { UserShort } from "@/schemas/userSchema";
+import { User } from "@/schemas/userSchema";
 import tw from "@/utility/tw";
 
 // TODO: change to fetch
-import { typedMockUsersShort } from "@/mocks/mockUsers";
+import { typedMockUsers } from "@/mocks/mockUsers";
 
 export function UserSearchBlock({ query, onLoadingChange }: SearchBlockProps) {
-   const [results, setResults] = useState<UserShort[]>([]);
+   const [results, setResults] = useState<User[]>([]);
 
    useEffect(() => {
       onLoadingChange(true);
 
       const timeout = setTimeout(() => {
-         const filtered = typedMockUsersShort.filter(u =>
+         const filtered = typedMockUsers.filter(u =>
             u.username.toLowerCase().includes(query.toLowerCase())
          );
          setResults(filtered);

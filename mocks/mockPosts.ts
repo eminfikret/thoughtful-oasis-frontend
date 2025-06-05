@@ -14,7 +14,7 @@ const RAW_POSTS = [
       },
       author: {
          id: 1,
-         username: "admin"
+         username: "jakepark"
       },
       votes: {
          upvotes: 0,

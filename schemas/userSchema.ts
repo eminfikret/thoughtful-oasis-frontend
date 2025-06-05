@@ -23,12 +23,3 @@ export const UserSchema = z3.object({
 });
 
 export type User = z3.infer<typeof UserSchema>;
-
-export const UserShortSchema = UserSchema.pick({
-   id: true,
-   username: true,
-   firstName: true,
-   lastName: true
-});
-
-export type UserShort = z3.infer<typeof UserShortSchema>;
