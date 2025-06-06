@@ -1,7 +1,7 @@
 import z3 from "zod";
 
 import { camelize } from "@/utility/camelize";
-import {Comment, commentSchema} from "@/schemas/commentSchema";
+import {Comment, CommentSchema} from "@/schemas/commentSchema";
 
 const RAW_COMMENTS = [
    {
@@ -67,5 +67,5 @@ const RAW_COMMENTS = [
 ];
 
 export const typedMockComments =
-   z3.array(commentSchema).parse(camelize<Comment>(RAW_COMMENTS));
+   z3.array(CommentSchema).parse(camelize<Comment>(RAW_COMMENTS));
 

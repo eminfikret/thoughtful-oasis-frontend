@@ -52,9 +52,7 @@ export const PostCard = ({
          </TouchableOpacity>
 
          <PostCardActions
-            upvotes={post.votes.upvotes}
-            downvotes={post.votes.downvotes}
-            userVote={post.userVote}
+            votes={post.votes}
             onUpvote={onUpvote}
             onDownvote={onDownvote}
             onComment={onComment}

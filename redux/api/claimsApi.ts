@@ -1,12 +1,8 @@
-import { HttpMethod } from "@/constants/http";
-import { api } from "./api";
-import { camelize } from "@/utility/camelize";
-import { decamelize } from "@/utility/decamelize";
-import {
-   AnalyseClaim,
-   AnalyseClaimResponse,
-   AnalyseClaimResponseSchema,
-} from "@/schemas/claimSchema";
+import {HttpMethod} from "@/constants/http";
+import {api} from "./api";
+import {camelize} from "@/utility/camelize";
+import {decamelize} from "@/utility/decamelize";
+import {AnalyseClaim, AnalyseClaimResponse,} from "@/schemas/claimSchema";
 
 export const claimsApi = api.injectEndpoints ({
    endpoints: (builder) => ({
@@ -17,8 +13,7 @@ export const claimsApi = api.injectEndpoints ({
             body: decamelize<AnalyseClaim>(body),
          }),
          transformResponse: (res) => {
-            const camelized = camelize<AnalyseClaimResponse>(res);
-            return AnalyseClaimResponseSchema.parse(camelized);
+            return camelize<AnalyseClaimResponse>(res);
          },
       })
    })

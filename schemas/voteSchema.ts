@@ -8,6 +8,8 @@ export const VotesSchema = z3.object({
    score: z3.number().default(0),
 });
 
+export type Votes = z3.infer<typeof VotesSchema>;
+
 export const CommentVoteResponseSchema = z3.object({
    commentId: z3.number(),
    action: z3.enum(["added", "changed", "removed"]),
