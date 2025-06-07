@@ -6,12 +6,12 @@ export const useClaimAnalyse = () => {
    const [claim, analysedClaims] = useAnalyseClaimMutation();
 
    const handleAnalyse = async ({
-                                   text
-                                }: AnalyseClaim) => {
+      text
+   }: AnalyseClaim) => {
       await claim({
          text,
-      }).unwrap()
-   }
+      }).unwrap();
+   };
 
    return {
       handleAnalyse,

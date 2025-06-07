@@ -25,7 +25,7 @@ export const createPostSchema = z3.object({
    title: z3.string(),
    content: z3.string(),
    channelId: z3.number(),
-})
+});
 
 
 export type Post = z3.infer<typeof PostResponseSchema>;

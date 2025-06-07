@@ -95,4 +95,5 @@
 // export const ProfileFeedComment = createCommentStory({
 //    ...defaultArgs,
 //    isProfileScreen: true,
-// });
+// });export default {}
+export default {};

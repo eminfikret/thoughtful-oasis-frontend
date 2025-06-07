@@ -17,7 +17,7 @@ export const claimsApi = api.injectEndpoints ({
          },
       })
    })
-})
+});
 
 export const {
    useAnalyseClaimMutation,

@@ -12,36 +12,36 @@ export const useCreateComment = () => {
    const [createComment, state] = useCreateCommentMutation();
 
    const handleCreate = async ({
-                                  postId,
-                                  content
-                               }: CreateComment) => {
+      postId,
+      content
+   }: CreateComment) => {
       await createComment({
          postId,
          content,
       }).unwrap();
-   }
+   };
 
    return {
       handleCreate,
       ...state,
    };
-}
+};
 
 export const useReplyToComment = () => {
    const [replyToComment, state] = useReplyToCommentMutation();
 
    const handleReply = async ({
-                                 parentCommentId,
-                                 content
-                              }: ReplyToComment) => {
+      parentCommentId,
+      content
+   }: ReplyToComment) => {
       await replyToComment({
          parentCommentId,
          content,
       }).unwrap();
-   }
+   };
 
    return {
       handleReply,
       ...state,
    };
-}
+};

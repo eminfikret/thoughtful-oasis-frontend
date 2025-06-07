@@ -1,6 +1,6 @@
-import {FC, useRef, useEffect} from 'react';
-import {View, Text, TouchableOpacity, Animated, Easing, StyleProp, ViewStyle} from 'react-native';
-import tw from '@/utility/tw';
+import {FC, useRef, useEffect} from "react";
+import {View, Text, TouchableOpacity, Animated, Easing, StyleProp, ViewStyle} from "react-native";
+import tw from "@/utility/tw";
 import {AnalyseClaimResponse} from "@/schemas/claimSchema";
 
 interface FactCheckBlurbProps {
@@ -10,27 +10,27 @@ interface FactCheckBlurbProps {
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
-                                                           analyzedClaim,
-                                                           isLoading,
-                                                           style,
-                                                        }) => {
+   analyzedClaim,
+   isLoading,
+   style,
+}) => {
 
    const animatedOpacity = useRef(new Animated.Value(1)).current;
 
-// Count verdicts if analyzedClaim is present
+   // Count verdicts if analyzedClaim is present
    const supportedCount = analyzedClaim
-      ? analyzedClaim.results.filter(r  => r.factCheck.verdict === 'supported').length
+      ? analyzedClaim.results.filter(r  => r.factCheck.verdict === "supported").length
       : 0;
    const contradictedCount = analyzedClaim
-      ? analyzedClaim.results.filter(r => r.factCheck.verdict === 'contradicted').length
+      ? analyzedClaim.results.filter(r => r.factCheck.verdict === "contradicted").length
       : 0;
    const notFoundCount = analyzedClaim
-      ? analyzedClaim.results.filter(r => r.factCheck.verdict === 'not_found').length
+      ? analyzedClaim.results.filter(r => r.factCheck.verdict === "not_found").length
       : 0;
 
    const openOverlay = () => {
-      console.log('Open overlay with analyzed claim:', analyzedClaim);
-   }
+      console.log("Open overlay with analyzed claim:", analyzedClaim);
+   };
 
    useEffect(() => {
       if (isLoading) {
@@ -72,17 +72,17 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
          >
             <View style={tw`flex-row items-center`}>
                <Text style={tw`text-base font-vegur text-green-700`}>Supported: </Text>
-               <Text style={tw`text-base font-vegur-bold text-green-800`}>{isLoading ? '--' : supportedCount}</Text>
+               <Text style={tw`text-base font-vegur-bold text-green-800`}>{isLoading ? "--" : supportedCount}</Text>
             </View>
 
             <View style={tw`flex-row items-center ml-4`}>
                <Text style={tw`text-base font-vegur text-red-700`}>Contradicted: </Text>
-               <Text style={tw`text-base font-vegur-bold text-red-800`}>{isLoading ? '--' : contradictedCount}</Text>
+               <Text style={tw`text-base font-vegur-bold text-red-800`}>{isLoading ? "--" : contradictedCount}</Text>
             </View>
 
             <View style={tw`flex-row items-center ml-4`}>
                <Text style={tw`text-base font-vegur text-gray-600`}>NotFound: </Text>
-               <Text style={tw`text-base font-vegur-bold text-gray-700`}>{isLoading ? '--' : notFoundCount}</Text>
+               <Text style={tw`text-base font-vegur-bold text-gray-700`}>{isLoading ? "--" : notFoundCount}</Text>
             </View>
          </Animated.View>
       </TouchableOpacity>

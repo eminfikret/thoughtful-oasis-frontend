@@ -24,13 +24,13 @@ type CommentInputOverlayProps = {
 }
 
 export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
-                                                                     visible,
-                                                                     value,
-                                                                     placeholder = "Add a comment...",
-                                                                     onDismiss,
-                                                                     onChange,
-                                                                     onSubmit,
-                                                                  }) => {
+   visible,
+   value,
+   placeholder = "Add a comment...",
+   onDismiss,
+   onChange,
+   onSubmit,
+}) => {
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
@@ -43,9 +43,9 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
          await handleAnalyse({text: value}).then((analysedClaim) => {
             console.warn("Analysed claim:", analysedClaim);
             setAnalysedClaim(analysedClaim);
-         })
+         });
       }
-   }
+   };
 
    useEffect(() => {
       if (!visible) return;
@@ -127,7 +127,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                   <FactCheckBlurb
                      isLoading={analysedClaim}
                      analyzedClaim={analysedClaim}
-                     />
+                  />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>

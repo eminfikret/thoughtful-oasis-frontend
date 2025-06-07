@@ -43,7 +43,7 @@ export const commentsApi = api.injectEndpoints({
 
       replyToComment: builder.mutation<Comment, ReplyToComment>({
          query: (body) => ({
-            url: `/comments/reply/`,
+            url: "/comments/reply/",
             method: HttpMethod.POST,
             body: decamelize<ReplyToComment>(body),
          }),

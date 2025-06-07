@@ -17,11 +17,11 @@ interface CommentSectionProps {
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
-                                                                 id,
-                                                                 isProfileScreen,
-                                                                 onAdditionalButton,
-                                                                 onAuthorClick,
-                                                              }) => {
+   id,
+   isProfileScreen,
+   onAdditionalButton,
+   onAuthorClick,
+}) => {
 
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
@@ -31,7 +31,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const comments = data as Comment[] || [];
 
    const {handleReply} = useReplyToComment();
-   const {handleCreate} = useCreateComment()
+   const {handleCreate} = useCreateComment();
 
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
       if (parentId !== null) {
@@ -41,7 +41,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
          await handleCreate({postId: id, content: text}).then(() => {
          });
       }
-   }
+   };
 
 
    const postComment = (text: string) => {
