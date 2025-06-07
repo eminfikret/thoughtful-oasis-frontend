@@ -7,81 +7,12 @@ import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {Button} from "@/components/Button/Button";
-import {typedMockComments} from "@/mocks/mockComments";
 import {typedMockPosts} from "@/mocks/mockPosts";
-import {CommentId, commentSchema} from "@/schemas/commentSchema";
 import Thread from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
 
-export default function ProfileScreen() {
+export default function Index() {
    const user = useUser();
-
-   const [comments, setComments] = useState(typedMockComments);
    const [posts, _setPosts] = useState(typedMockPosts);
-
-   const handleUpvote = (id: number) => {
-      setComments((prev) =>
-         prev.map((comment) => {
-            if (comment.id !== id) return comment;
-            if (comment.vote === "upvote") {
-               return {
-                  ...comment,
-                  vote: undefined,
-                  upvotes: comment.upvotes - 1,
-               };
-            } else {
-               return {
-                  ...comment,
-                  vote: "upvote",
-                  upvotes: comment.upvotes + 1,
-                  downvotes:
-                     comment.vote === "downvote"
-                        ? comment.downvotes - 1
-                        : comment.downvotes,
-               };
-            }
-         })
-      );
-   };
-
-   const handleDownvote = (id: number) => {
-      setComments((prev) =>
-         prev.map((comment) => {
-            if (comment.id !== id) return comment;
-            if (comment.vote === "downvote") {
-               return {
-                  ...comment,
-                  vote: undefined,
-                  downvotes: comment.downvotes - 1,
-               };
-            } else {
-               return {
-                  ...comment,
-                  vote: "downvote",
-                  downvotes: comment.downvotes + 1,
-                  upvotes:
-                     comment.vote === "upvote"
-                        ? comment.upvotes - 1
-                        : comment.upvotes,
-               };
-            }
-         })
-      );
-   };
-
-   const handlePostComment = (newCommentText: string, parentId: number | null) => {
-      const newComment = {
-         id: Date.now() as CommentId,
-         commentText: newCommentText,
-         author: "new_user",
-         date: new Date(),
-         upvotes: 0,
-         downvotes: 0,
-         vote: undefined,
-         parentId: parentId
-      };
-
-      setComments(prevComments => [...prevComments, commentSchema.parse(newComment)]);
-   };
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
@@ -166,15 +97,12 @@ export default function ProfileScreen() {
                      />
                   ) :
                   <Thread
-                     comments={comments}
+                     id={6}
                      isProfileScreen={false}
-                     onUpvote={handleUpvote}
-                     onDownvote={handleDownvote}
                      onAuthorClick={() => {
                         console.warn("Should lead to the profile of the user who posted the comment");
                      }}
                      onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
-                     onPostComment={handlePostComment}
                   />
                }
             </View>

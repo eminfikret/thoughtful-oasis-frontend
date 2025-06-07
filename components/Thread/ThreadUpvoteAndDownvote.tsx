@@ -4,24 +4,20 @@ import { Button } from "@/components/Button/Button";
 import React from "react";
 import { View, Text } from "react-native";
 import tw from "@/utility/tw";
-import {VoteType} from "@/schemas/voteSchema";
+import {Votes} from "@/schemas/voteSchema";
 
 interface PostCardActionsProps {
    id: number;
-   agrees: number;
-   disagrees: number;
+   votes: Votes;
    onAgree: (id: number) => void;
    onDisagree: (id: number) => void;
-   vote?: VoteType;
 }
 
 export const ThreadUpvoteAndDownvote = ({
    id,
-   agrees,
-   disagrees,
+   votes,
    onAgree,
    onDisagree,
-   vote,
 }: PostCardActionsProps) => {
    return (
       <View style={tw`flex-row items-center justify-between`}>
@@ -39,12 +35,12 @@ export const ThreadUpvoteAndDownvote = ({
                      width={20}
                      height={20}
                      fill={tw.color(
-                        vote === "downvote" ? "secondary-200" : "primary-300"
+                        votes.isUpvote === false ? "secondary-200" : "primary-300"
                      )}
                   />
                   <Text style={tw.style("font-vegur-bold text-lg",
-                     { color: tw.color(vote === "downvote" ? "secondary-200" : "primary-300") }
-                  )}>{disagrees}</Text>
+                     { color: tw.color(votes.isUpvote === false ? "secondary-200" : "primary-300") }
+                  )}>{votes.downvotes}</Text>
                </Button>
 
                <Button
@@ -58,11 +54,11 @@ export const ThreadUpvoteAndDownvote = ({
                   <CheckIcon
                      width={24}
                      height={24}
-                     fill={tw.color(vote === "upvote" ? "secondary-200" : "primary-300")}
+                     fill={tw.color(votes.isUpvote === true ? "secondary-200" : "primary-300")}
                   />
                   <Text style={tw.style("font-vegur-bold text-lg",
-                     { color: tw.color(vote === "upvote" ? "secondary-200" : "primary-300") }
-                  )}>{agrees}</Text>
+                     { color: tw.color(votes.isUpvote === true ? "secondary-200" : "primary-300") }
+                  )}>{votes.upvotes}</Text>
                </Button>
             </View>
          </View>

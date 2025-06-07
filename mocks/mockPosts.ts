@@ -1,7 +1,7 @@
 import z3 from "zod";
 
 import { camelize } from "@/utility/camelize";
-import { Post, PostSchema } from "@/schemas/postSchema";
+import { Post, PostResponseSchema } from "@/schemas/postSchema";
 
 const RAW_POSTS = [
    {
@@ -17,11 +17,12 @@ const RAW_POSTS = [
          username: "jakepark"
       },
       votes: {
+         voted: false,
          upvotes: 0,
          downvotes: 0,
          score: 0
+
       },
-      user_vote: undefined,
       claims: [
          {
             claim: {
@@ -76,6 +77,7 @@ const RAW_POSTS = [
          username: "bobsmith"
       },
       votes: {
+         voted: false,
          upvotes: 5,
          downvotes: 10,
          score: -5
@@ -122,6 +124,7 @@ const RAW_POSTS = [
          username: "alicewonder"
       },
       votes: {
+         voted: false,
          upvotes: 7,
          downvotes: 3,
          score: 4
@@ -161,6 +164,7 @@ const RAW_POSTS = [
          username: "spacedude"
       },
       votes: {
+         voted: false,
          upvotes: 20,
          downvotes: 0,
          score: 20
@@ -172,6 +176,6 @@ const RAW_POSTS = [
    }
 ];
 
-export const typedMockPosts = z3.array(PostSchema).parse(
+export const typedMockPosts = z3.array(PostResponseSchema).parse(
    camelize<Post[]>(RAW_POSTS)
 );

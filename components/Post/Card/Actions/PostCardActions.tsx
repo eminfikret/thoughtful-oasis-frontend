@@ -2,7 +2,7 @@ import React from "react";
 import { View } from "react-native";
 
 import tw from "@/utility/tw";
-import { VoteType } from "@/schemas/voteSchema";
+import { Votes } from "@/schemas/voteSchema";
 
 import DotsIcon from "@/assets/icons/DotsIcon";
 import ChatIcon from "@/assets/icons/ChatIcon";
@@ -11,9 +11,7 @@ import { Button } from "@/components/Button/Button";
 import { VoteToggle } from "@/components/Vote/Toggle/VoteToggle";
 
 interface PostCardActionsProps {
-    upvotes: number;
-    downvotes: number;
-    userVote?: VoteType;
+    votes: Votes;
     onUpvote: () => void;
     onDownvote: () => void;
     onComment: () => void;
@@ -21,9 +19,7 @@ interface PostCardActionsProps {
 }
 
 export const PostCardActions = ({
-   upvotes = 0,
-   downvotes = 0,
-   userVote,
+   votes,
    onUpvote,
    onDownvote,
    onComment,
@@ -33,9 +29,9 @@ export const PostCardActions = ({
       <View style={tw`flex-row items-center justify-between`}>
          <View style={tw`flex-row items-center justify-between gap-2`}>
             <VoteToggle
-               upvotes={upvotes}
-               downvotes={downvotes}
-               userVote={userVote}
+               upvotes={votes.upvotes}
+               downvotes={votes.downvotes}
+               isUpvote={votes.isUpvote}
                onUpvote={onUpvote}
                onDownvote={onDownvote}
             />
