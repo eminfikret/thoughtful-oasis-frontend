@@ -3,15 +3,13 @@ import { Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View } 
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
+import { useGetPostQuery } from "@/redux/api/postsApi";
 import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
 import { useLocalSearchParams } from "expo-router";
 import { normalize } from "@/utility/normalize";
 import { Post } from "@/schemas/postSchema";
+import { PostNotFound } from "../../components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
-
-// TODO: change to fetch
-import { typedMockPosts } from "@/mocks/mockPosts";
-const MOCK_POST = typedMockPosts[0];
 
 type ParsedContent =
    | { text: string }
@@ -80,8 +78,8 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 };
 
 export default function Index() {
-   const { _id } = useLocalSearchParams();
-   // const router = useRouter();
+   const { id } = useLocalSearchParams();
+   const postId = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    // Comment field state
    const [overlayVisible, setOverlayVisible] = useState(false);
@@ -90,6 +88,24 @@ export default function Index() {
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
+
+   const { data, isError, isLoading } = useGetPostQuery(postId, {
+      skip: isNaN(postId),
+   });
+
+   if (typeof id !== "string" || isNaN(postId)) {
+      return <PostNotFound id={id} />;
+   }
+
+   if (isError && !isLoading) {
+      return <PostNotFound id={id} />;
+   }
+
+   if (isLoading || !data) {
+      return <Text>Loading...</Text>;
+   }
+
+   const post = data;
 
    const scrollToId = (id: number) => {
       const target = blockRefs.current[id];
@@ -101,8 +117,8 @@ export default function Index() {
       }
    };
 
-   const segments = buildRenderableContent(MOCK_POST);
-   const postDate: Date = new Date(MOCK_POST.createdAt);
+   const segments = buildRenderableContent(post);
+   const postDate: Date = new Date(post.createdAt);
 
    return (
       <SafeAreaView style={tw`flex-1 bg-primary-100`}>
@@ -119,7 +135,7 @@ export default function Index() {
                {/* ----------- Title */}
                <Text
                   style={tw`font-vegur-bold text-3xl`}
-               >{MOCK_POST.title}</Text>
+               >{post.title}</Text>
 
                {/* ----------- Posted on & Author */}
                <View style={tw`flex-row`} >
@@ -134,10 +150,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("Channel Id: " + MOCK_POST.author.id);
+                           console.log("Channel Id: " + post.author.id);
                            // router.push(`/profile/${id}`)
                         }}
-                     > !{MOCK_POST.author.username}</Text>
+                     > !{post.author.username}</Text>
                      <Text
                         style={tw`font-vegur-medium`}
                      > by
@@ -145,10 +161,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("User Id: " + MOCK_POST.channel.id);
+                           console.log("User Id: " + post.channel.id);
                            // router.push(`/profile/${id}`)
                         }}
-                     > @{MOCK_POST.channel.name}</Text>
+                     > @{post.channel.name}</Text>
                   </Text>
                </View>
 
@@ -184,7 +200,7 @@ export default function Index() {
                <View style={tw`text-blue-500 underline`} />
 
                {/* ----------- Claims */}
-               {MOCK_POST.claims.map((item, index) => {
+               {post.claims.map((item, index) => {
                   const { factCheck } = item;
                   return (
                      <DetectedClaim
