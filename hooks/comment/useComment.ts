@@ -15,7 +15,7 @@ export const useCreateComment = () => {
                                   postId,
                                   content
                                }: CreateComment) => {
-      await createComment({
+      return await createComment({
          postId,
          content,
       }).unwrap();

@@ -37,25 +37,29 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const {handleAnalyse} = useClaimAnalyse();
 
    const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
+   const [isAnalysing, setIsAnalysing] = useState(false);
 
    const onFinishedTyping = async () => {
-      if (value.trim()) {
-         await handleAnalyse({text: value}).then((analysedClaim) => {
-            console.warn("Analysed claim:", analysedClaim);
-            setAnalysedClaim(analysedClaim);
-         })
+      if (value.trim() && !isAnalysing) {
+         setIsAnalysing(true);
+         try {
+            const analysed = await handleAnalyse({ text: value });
+            setAnalysedClaim(analysed);
+         } finally {
+            setIsAnalysing(false);
+         }
       }
-   }
+   };
 
-   useEffect(() => {
-      if (!visible) return;
-
-      const handler = setTimeout(() => {
-         onFinishedTyping();
-      }, 500);
-
-      return () => clearTimeout(handler);
-   }, [value, visible, onFinishedTyping]);
+   // useEffect(() => {
+   //    if (!visible) return;
+   //
+   //    const handler = setTimeout(() => {
+   //       onFinishedTyping();
+   //    }, 500);
+   //
+   //    return () => clearTimeout(handler);
+   // }, [value, visible, onFinishedTyping]);
 
    useEffect(() => {
       if (visible) {
@@ -125,8 +129,9 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </Button>
                   </View>
                   <FactCheckBlurb
-                     isLoading={analysedClaim}
+                     isLoading={analysedClaim === isAnalysing}
                      analyzedClaim={analysedClaim}
+                     text={value}
                      />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>

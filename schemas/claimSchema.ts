@@ -34,7 +34,7 @@ export type AnalyseClaim = z3.infer<typeof AnalyseClaimSchema>;
 export const AnalyseClaimResponseSchema = z3.object({
    message: z3.string(),
    claimsCount: z3.number(),
-   results: z3.array(ClaimWithFactCheckSchema),
+   results: z3.array(ClaimWithAnalyzedFactCheckSchema),
 });
 
 export type AnalyseClaimResponse = z3.infer<typeof AnalyseClaimResponseSchema>;

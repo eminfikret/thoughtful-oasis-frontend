@@ -13,6 +13,7 @@ export const claimsApi = api.injectEndpoints ({
             body: decamelize<AnalyseClaim>(body),
          }),
          transformResponse: (res) => {
+            console.log(camelize<AnalyseClaimResponse>(res).results);
             return camelize<AnalyseClaimResponse>(res);
          },
       })

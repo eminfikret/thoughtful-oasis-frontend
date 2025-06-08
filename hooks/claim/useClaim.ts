@@ -3,18 +3,18 @@ import {AnalyseClaim} from "@/schemas/claimSchema";
 
 
 export const useClaimAnalyse = () => {
-   const [claim, analysedClaims] = useAnalyseClaimMutation();
+   const [analyseClaim, state] = useAnalyseClaimMutation();
 
    const handleAnalyse = async ({
                                    text
                                 }: AnalyseClaim) => {
-      await claim({
+      return await analyseClaim({
          text,
       }).unwrap()
    }
 
    return {
       handleAnalyse,
-      ...analysedClaims
+      ...state
    };
 };
