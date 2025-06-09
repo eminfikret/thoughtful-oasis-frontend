@@ -1,6 +1,6 @@
 import z3 from "zod";
 
-import { FactCheckSchema } from "@/schemas/factCheckSchema";
+import {FactCheckSchema} from "@/schemas/factCheckSchema";
 
 export const SourceTypeSchema = z3.enum(["post", "comment"]);
 
@@ -18,12 +18,21 @@ export const ClaimWithFactCheckSchema = z3.object({
    factCheck: FactCheckSchema,
 });
 
-export type ClaimWithFactCheck = z3.infer<typeof ClaimWithFactCheckSchema>;
+export const ArrayOfClaimWithFactCheckSchema = z3.array(
+   ClaimWithFactCheckSchema);
+
+export type ArrayOfClaimWithFactCheck = z3.infer<typeof ArrayOfClaimWithFactCheckSchema>;
 
 export const ClaimWithAnalyzedFactCheckSchema = z3.object({
    claim: ClaimSchema.pick({id: true, extractedClaim: true, claimIndex: true}),
    factCheck: FactCheckSchema.pick({id: true, verdict: true, summary: true, sources: true}),
 });
+
+export const ArrayOfClaimWithAnalyzedFactCheckSchema = z3.array(
+   ClaimWithAnalyzedFactCheckSchema
+);
+
+export type ArrayOfClaimWithAnalyzedFactCheck = z3.infer<typeof ArrayOfClaimWithAnalyzedFactCheckSchema>;
 
 export const AnalyseClaimSchema = z3.object({
    text: z3.string(),
@@ -36,5 +45,6 @@ export const AnalyseClaimResponseSchema = z3.object({
    claimsCount: z3.number(),
    results: z3.array(ClaimWithAnalyzedFactCheckSchema),
 });
+
 
 export type AnalyseClaimResponse = z3.infer<typeof AnalyseClaimResponseSchema>;

@@ -6,6 +6,7 @@ import ReplyButton from "@/components/Thread/ThreadReplyButton";
 import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import {Comment} from "@/schemas/commentSchema";
 import {useGetRepliesByParentIdQuery} from "@/redux/api/commentsApi";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
 
 interface CommentProps {
    comment: Comment;
@@ -29,7 +30,7 @@ export const CommentComponent: FC<CommentProps> = ({
                                                       onReplyClick
                                                    }) => {
 
-   const {id, author, createdAt, content, votes, replyCount, claims, parentId} = comment;
+   const {id, author, createdAt, content, votes, replyCount, claims} = comment;
    const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
    const [replies, setReplies] = useState<Comment[]>([]);
 
@@ -92,6 +93,11 @@ export const CommentComponent: FC<CommentProps> = ({
                </Text>
             </TouchableOpacity>
          )}
+
+         <FactCheckBlurb
+            isLoading={false}
+            claims={claims}
+         />
 
          <View style={tw`flex-row items-center justify-between mt-2`}>
             <ThreadUpvoteAndDownvote

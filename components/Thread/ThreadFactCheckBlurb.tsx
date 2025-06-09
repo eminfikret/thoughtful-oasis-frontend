@@ -1,42 +1,39 @@
 import {FC, useRef, useEffect} from 'react';
 import {View, Text, TouchableOpacity, Animated, Easing, StyleProp, ViewStyle} from 'react-native';
 import tw from '@/utility/tw';
-import {AnalyseClaimResponse} from "@/schemas/claimSchema";
-import {useClaimAnalyse} from "@/hooks/claim/useClaim";
+import {
+   ArrayOfClaimWithFactCheck,
+   ArrayOfClaimWithAnalyzedFactCheck,
+} from "@/schemas/claimSchema";
 
 interface FactCheckBlurbProps {
    isVisible?: boolean;
    isLoading: boolean;
-   text: string;
-   analyzedClaim?: AnalyseClaimResponse | undefined;
+   claims?: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
    style?: StyleProp<ViewStyle>;
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
-                                                           analyzedClaim,
-                                                           isLoading,
+                                                           claims,
+                                                           isLoading = true,
                                                            style,
-                                                           text
                                                         }) => {
 
    const animatedOpacity = useRef(new Animated.Value(1)).current;
 
 // Count verdicts if analyzedClaim is present
-   const supportedCount = analyzedClaim
-      ? analyzedClaim.results.filter(r => r.factCheck.verdict === 'supported').length
+   const supportedCount = claims
+      ? claims.filter(r => r.factCheck.verdict === 'supported').length
       : 0;
-   const contradictedCount = analyzedClaim
-      ? analyzedClaim.results.filter(r => r.factCheck.verdict === 'contradicted').length
+   const contradictedCount = claims
+      ? claims.filter(r => r.factCheck.verdict === 'contradicted').length
       : 0;
-   const notFoundCount = analyzedClaim
-      ? analyzedClaim.results.filter(r => r.factCheck.verdict === 'not_found').length
+   const notFoundCount = claims
+      ? claims.filter(r => r.factCheck.verdict === 'not_found').length
       : 0;
 
-
-   const {handleAnalyse} = useClaimAnalyse();
    const openOverlay = async () => {
-      const claim = await handleAnalyse({text: text});
-      console.log(claim)
+      console.log("Dan put here overlay open logic"); //TODO: Implement overlay logic
    }
 
    useEffect(() => {
@@ -73,7 +70,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
       >
          <Animated.View
             style={[
-               tw`flex-row items-center justify-around py-3 px-4 rounded-xl bg-transparent shadow-sm`,
+               tw`flex-row items-center justify-around py-1 rounded-xl bg-transparent shadow-sm`,
                {opacity: isLoading ? animatedOpacity : 1},
             ]}
          >
@@ -88,7 +85,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
             </View>
 
             <View style={tw`flex-row items-center ml-4`}>
-               <Text style={tw`text-sm font-vegur text-gray-600`}>NotFound: </Text>
+               <Text style={tw`text-sm font-vegur text-gray-600`}>Not Found: </Text>
                <Text style={tw`text-sm font-vegur-bold text-gray-700`}>{isLoading ? '--' : notFoundCount}</Text>
             </View>
          </Animated.View>

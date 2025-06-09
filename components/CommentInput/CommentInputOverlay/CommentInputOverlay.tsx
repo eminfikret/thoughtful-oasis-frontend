@@ -38,28 +38,36 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
 
    const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
    const [isAnalysing, setIsAnalysing] = useState(false);
+   const [lastAnalysedText, setLastAnalysedText] = useState<string>("");
 
-   const onFinishedTyping = async () => {
-      if (value.trim() && !isAnalysing) {
-         setIsAnalysing(true);
-         try {
-            const analysed = await handleAnalyse({ text: value });
-            setAnalysedClaim(analysed);
-         } finally {
-            setIsAnalysing(false);
-         }
+   useEffect(() => {
+      if (!visible) return;
+
+
+      if (value !== lastAnalysedText) {
+         setAnalysedClaim(undefined);
       }
-   };
 
-   // useEffect(() => {
-   //    if (!visible) return;
-   //
-   //    const handler = setTimeout(() => {
-   //       onFinishedTyping();
-   //    }, 500);
-   //
-   //    return () => clearTimeout(handler);
-   // }, [value, visible, onFinishedTyping]);
+      if (
+         value.trim() &&
+         !isAnalysing &&
+         value !== lastAnalysedText
+      ) {
+         const handler = setTimeout(async () => {
+            setIsAnalysing(true);
+            try {
+               const safeText = JSON.stringify(value).slice(1, -1);
+               const analysed = await handleAnalyse({ text: safeText });
+               setAnalysedClaim(analysed);
+               setLastAnalysedText(value);
+            } finally {
+               setIsAnalysing(false);
+            }
+         }, 5000);
+
+         return () => clearTimeout(handler);
+      }
+   }, [value, visible, isAnalysing, lastAnalysedText, handleAnalyse]);
 
    useEffect(() => {
       if (visible) {
@@ -78,7 +86,6 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             useNativeDriver: true,
          }).start();
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [visible]);
 
    useEffect(() => {
@@ -123,15 +130,15 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </ScrollView>
                      <Button
                         style={tw`shadow-none max-h-10 max-w-10`}
+                        disabled={!analysedClaim}
                         onPress={() => onSubmit(value)}
                      >
                         <SendIcon stroke={tw.color("bg-secondary-100")} />
                      </Button>
                   </View>
                   <FactCheckBlurb
-                     isLoading={analysedClaim === isAnalysing}
-                     analyzedClaim={analysedClaim}
-                     text={value}
+                     isLoading={!analysedClaim}
+                     claims={analysedClaim ? analysedClaim.results : undefined}
                      />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
