@@ -10,6 +10,7 @@ type DetectedClaimProps = {
    summary: string,
    verdict: FactStatus,
    sources: FactCheckSource[]
+   originalClaim?: string
 };
 
 export type DetectedClaimRef = {
@@ -29,7 +30,7 @@ export const toVerdict = (input: string): FactStatus => {
 };
 
 export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
-   ({ enumeration, verdict, summary, sources }, ref) => {
+   ({ enumeration, verdict, summary, sources, originalClaim = "" }, ref) => {
       const bgAnim = useRef(new Animated.Value(0)).current;
       const localRef = useRef<View>(null);
 
@@ -66,6 +67,11 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
                   {enumeration}.
                </Text>
                <View style={tw`flex flex-col flex-1 items-start`}>
+                  {originalClaim &&
+                     <Text
+                        style={tw`text-xl leading-tight font-vegur text-secondary-200 mr-2`}
+                     >{originalClaim}</Text>
+                  }
                   <Text style={tw`text-secondary-300 pt-1 mb-1 pr-1`}>{summary}</Text>
                   <View style={tw`flex flex-row`}>
                      <Text style={tw`font-vegur-medium text-xl text-secondary-300`}>Verdict: </Text>

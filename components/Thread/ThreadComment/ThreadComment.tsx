@@ -20,15 +20,15 @@ interface CommentProps {
 }
 
 export const CommentComponent: FC<CommentProps> = ({
-                                                      comment,
-                                                      depth,
-                                                      onAdditionalButtonClick,
-                                                      onUpvote,
-                                                      onDownvote,
-                                                      onAuthorClick,
-                                                      isProfileScreen,
-                                                      onReplyClick
-                                                   }) => {
+   comment,
+   depth,
+   onAdditionalButtonClick,
+   onUpvote,
+   onDownvote,
+   onAuthorClick,
+   isProfileScreen,
+   onReplyClick
+}) => {
 
    const {id, author, createdAt, content, votes, replyCount, claims} = comment;
    const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });

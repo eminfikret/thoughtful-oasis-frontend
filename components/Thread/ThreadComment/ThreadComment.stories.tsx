@@ -1,4 +1,4 @@
-// import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 // import { Comment } from "./ThreadComment";
 // import { VoteType } from "@/schemas/voteSchema";
 // import React from "react";
@@ -95,4 +95,5 @@
 // export const ProfileFeedComment = createCommentStory({
 //    ...defaultArgs,
 //    isProfileScreen: true,
-// });
+// });export default {}
+export default Meta;

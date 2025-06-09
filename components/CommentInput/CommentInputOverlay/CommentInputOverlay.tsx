@@ -8,11 +8,11 @@ import {
    ScrollView,
    View
 } from "react-native";
-import tw from "@/utility/tw";
+import {useClaimAnalyse} from "@/hooks/claim/useClaim";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
 import {Button} from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {useClaimAnalyse} from "@/hooks/claim/useClaim";
+import tw from "@/utility/tw";
 
 type CommentInputOverlayProps = {
    visible: boolean;
@@ -24,13 +24,13 @@ type CommentInputOverlayProps = {
 }
 
 export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
-                                                                     visible,
-                                                                     value,
-                                                                     placeholder = "Add a comment...",
-                                                                     onDismiss,
-                                                                     onChange,
-                                                                     onSubmit,
-                                                                  }) => {
+   visible,
+   value,
+   placeholder = "Add a comment...",
+   onDismiss,
+   onChange,
+   onSubmit,
+}) => {
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
@@ -86,7 +86,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             useNativeDriver: true,
          }).start();
       }
-   }, [visible]);
+   }, [fadeAnim, visible]);
 
    useEffect(() => {
       if (shouldFocus) {
@@ -139,7 +139,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                   <FactCheckBlurb
                      isLoading={!analysedClaim}
                      claims={analysedClaim ? analysedClaim.results : undefined}
-                     />
+                  />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>

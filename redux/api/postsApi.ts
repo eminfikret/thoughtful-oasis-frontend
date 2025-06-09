@@ -13,7 +13,7 @@ export const postsApi = api.injectEndpoints({
          }),
          transformResponse: (res) => camelize<ListPayload<Post>>(res),
       }),
-      getPost: builder.query<Post, string>({
+      getPost: builder.query<Post, number>({
          query: (postId) => ({
             url: `/posts/${postId}/`,
             method: HttpMethod.GET,

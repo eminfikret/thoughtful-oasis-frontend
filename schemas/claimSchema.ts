@@ -17,6 +17,7 @@ export const ClaimWithFactCheckSchema = z3.object({
    claim: ClaimSchema,
    factCheck: FactCheckSchema,
 });
+export type ClaimWithFactCheck = z3.infer<typeof ClaimWithFactCheckSchema>;
 
 export const ArrayOfClaimWithFactCheckSchema = z3.array(
    ClaimWithFactCheckSchema);
