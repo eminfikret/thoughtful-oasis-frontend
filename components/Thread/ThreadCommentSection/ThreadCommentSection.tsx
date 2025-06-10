@@ -1,5 +1,5 @@
-import {FC, useState} from "react";
-import {View, ScrollView} from "react-native";
+import {FC, useEffect, useState} from "react";
+import {View, ScrollView, ActivityIndicator} from "react-native";
 import tw from "@/utility/tw";
 import {CommentComponent} from "@/components/Thread/ThreadComment/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
@@ -26,30 +26,48 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
+   const [isLoading, setIsLoading] = useState(false);
 
-   const {data} = useGetCommentsQuery(id);
-   const comments = data as Comment[] || [];
+   const {data, refetch} = useGetCommentsQuery(id);
+   const [comments, setComments] = useState<Comment[]>([]);
 
-   const {handleReply} = useReplyToComment();
+   useEffect(() => {
+      if (data) {
+         setComments(data);
+      }
+   }, [data]);
+
+   const {handleReply, } = useReplyToComment();
    const {handleCreate} = useCreateComment()
 
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
-      if (parentId !== null) {
-         await handleReply({parentCommentId: parentId, content: text}).then(() => {
-         });
-      } else {
-         await handleCreate({postId: id, content: text}).then(() => {
-         });
+      setIsLoading(true)
+      try {
+         if (parentId !== null) {
+            await handleReply({parentCommentId: parentId, content: text});
+         } else {
+            await handleCreate({postId: id, content: text});
+         }
+         setCommentText("");
+         setOverlayVisible(false);
+         setReplyingToId(null);
+         await refetch();
+      } finally {
+         setIsLoading(false);
       }
    }
 
+   if (isLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
 
-   const postComment = (text: string) => {
-      onPostCommentOrReply(text, replyingToId);
-      setCommentText("");
-      setOverlayVisible(false);
-      setReplyingToId(null);
 
+   const postComment = async (text: string) => {
+      await onPostCommentOrReply(text, replyingToId);
    };
 
    const handleReplyClick = (parentId: number) => {
