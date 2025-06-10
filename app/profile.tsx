@@ -97,7 +97,7 @@ export default function Index() {
                      />
                   ) :
                   <Thread
-                     id={6}
+                     id={1}
                      isProfileScreen={false}
                      onAuthorClick={() => {
                         console.warn("Should lead to the profile of the user who posted the comment");

@@ -165,6 +165,7 @@ export const CommentComponent: FC<CommentProps> = ({
          <FactCheckBlurb
             isLoading={false}
             claims={claims}
+            depth={depth}
          />
 
          {customError && (
