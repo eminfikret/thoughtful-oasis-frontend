@@ -1,12 +1,15 @@
 import {FC, useEffect, useState} from "react";
-import {View, ScrollView} from "react-native";
+import {View, ScrollView, ActivityIndicator} from "react-native";
 import tw from "@/utility/tw";
-import {CommentComponent} from "@/components/Thread/ThreadComment/ThreadComment";
+import {CommentComponent} from "@/components/Thread/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 import {Comment} from "@/schemas/commentSchema";
-import {useCreateComment, useReplyToComment} from "@/hooks/comment/useComment";
-import {useGetCommentsQuery} from "@/redux/api/commentsApi";
+import {
+   useCreateCommentMutation,
+   useGetCommentsQuery,
+   useReplyToCommentMutation
+} from "@/redux/api/commentsApi";
 
 interface CommentSectionProps {
    id: number;
@@ -26,30 +29,48 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
+   const [isLoading, setIsLoading] = useState(false);
 
-   const {data, isSuccess, isError, isLoading} = useGetCommentsQuery(id);
-   const comments = data as Comment[] || [];
+   const {data, refetch} = useGetCommentsQuery(id);
+   const [comments, setComments] = useState<Comment[]>([]);
 
-   const {handleReply} = useReplyToComment();
-   const {handleCreate} = useCreateComment();
+   useEffect(() => {
+      if (data) {
+         setComments(data);
+      }
+   }, [data]);
+
+   const [handleReply] = useReplyToCommentMutation();
+   const [handleCreate] = useCreateCommentMutation();
 
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
-      if (parentId !== null) {
-         await handleReply({parentCommentId: parentId, content: text}).then(() => {
-         });
-      } else {
-         await handleCreate({postId: id, content: text}).then(() => {
-         });
+      setIsLoading(true);
+      try {
+         if (parentId !== null) {
+            await handleReply({parentCommentId: parentId, content: text});
+         } else {
+            await handleCreate({postId: id, content: text});
+         }
+         setCommentText("");
+         setOverlayVisible(false);
+         setReplyingToId(null);
+         await refetch();
+      } finally {
+         setIsLoading(false);
       }
    };
 
+   if (isLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
 
-   const postComment = (text: string) => {
-      onPostCommentOrReply(text, replyingToId);
-      setCommentText("");
-      setOverlayVisible(false);
-      setReplyingToId(null);
 
+   const postComment = async (text: string) => {
+      await onPostCommentOrReply(text, replyingToId);
    };
 
    const handleReplyClick = (parentId: number) => {
@@ -67,8 +88,6 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                   comment={comment}
                   depth={0}
                   onAdditionalButtonClick={onAdditionalButton}
-                  onUpvote={() => console.warn("Upvote comment", comment.id)}
-                  onDownvote={() => console.warn("Downvote comment", comment.id)}
                   isProfileScreen={isProfileScreen}
                   onAuthorClick={onAuthorClick}
                   onReplyClick={handleReplyClick}

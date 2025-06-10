@@ -4,7 +4,7 @@ import { Button } from "@/components/Button/Button";
 import React from "react";
 import { View, Text } from "react-native";
 import tw from "@/utility/tw";
-import {Votes} from "@/schemas/voteSchema";
+import { Votes } from "@/schemas/voteSchema";
 
 interface PostCardActionsProps {
    id: number;

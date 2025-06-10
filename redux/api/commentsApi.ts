@@ -2,7 +2,6 @@ import {HttpMethod} from "@/constants/http";
 import {api} from "./api";
 import {camelize} from "@/utility/camelize";
 import {decamelize} from "@/utility/decamelize";
-import {ListPayload} from "@/utility/listPlayload";
 import {
    CommentSchema,
    CreateComment,

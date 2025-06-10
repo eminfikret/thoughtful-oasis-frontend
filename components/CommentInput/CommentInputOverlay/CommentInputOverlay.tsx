@@ -12,7 +12,7 @@ import tw from "@/utility/tw";
 import {Button} from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {useClaimAnalyse} from "@/hooks/claim/useClaim";
+import {useAnalyseClaimMutation} from "@/redux/api/claimsApi";
 
 type CommentInputOverlayProps = {
    visible: boolean;
@@ -34,7 +34,6 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
-   const {handleAnalyse} = useClaimAnalyse();
 
    const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
 
@@ -43,19 +42,38 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
          await handleAnalyse({text: value}).then((analysedClaim) => {
             console.warn("Analysed claim:", analysedClaim);
             setAnalysedClaim(analysedClaim);
-         });
+         })
       }
-   };
+   }
 
    useEffect(() => {
       if (!visible) return;
 
-      const handler = setTimeout(() => {
-         onFinishedTyping();
-      }, 500);
 
-      return () => clearTimeout(handler);
-   }, [value, visible, onFinishedTyping]);
+      if (value !== lastAnalysedText) {
+         setAnalysedClaim(undefined);
+      }
+
+      if (
+         value.trim() &&
+         !isAnalysing &&
+         value !== lastAnalysedText
+      ) {
+         const handler = setTimeout(async () => {
+            setIsAnalysing(true);
+            try {
+               const safeText = JSON.stringify(value).slice(1, -1);
+               const analysed = await handleAnalyse({ text: safeText });
+               setAnalysedClaim(analysed.data);
+               setLastAnalysedText(value);
+            } finally {
+               setIsAnalysing(false);
+            }
+         }, 5000);
+
+         return () => clearTimeout(handler);
+      }
+   }, [value, visible, isAnalysing, lastAnalysedText, handleAnalyse]);
 
    useEffect(() => {
       if (visible) {
@@ -74,8 +92,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             useNativeDriver: true,
          }).start();
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [visible]);
+   }, [fadeAnim, visible]);
 
    useEffect(() => {
       if (shouldFocus) {
@@ -119,6 +136,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </ScrollView>
                      <Button
                         style={tw`shadow-none max-h-10 max-w-10`}
+                        disabled={!analysedClaim}
                         onPress={() => onSubmit(value)}
                      >
                         <SendIcon stroke={tw.color("bg-secondary-100")} />
@@ -127,7 +145,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                   <FactCheckBlurb
                      isLoading={analysedClaim}
                      analyzedClaim={analysedClaim}
-                  />
+                     />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>
