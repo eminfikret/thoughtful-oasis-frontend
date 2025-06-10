@@ -1,8 +1,18 @@
-import { FC, useEffect, useRef, useState } from "react";
-import { TextInput, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Animated, ScrollView, View } from "react-native";
+import {FC, useEffect, useRef, useState} from "react";
+import {
+   TextInput,
+   TouchableWithoutFeedback,
+   KeyboardAvoidingView,
+   Platform,
+   Animated,
+   ScrollView,
+   View
+} from "react-native";
 import tw from "@/utility/tw";
-import { Button } from "../../Button/Button";
+import {Button} from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {useAnalyseClaimMutation} from "@/redux/api/claimsApi";
 
 type CommentInputOverlayProps = {
    visible: boolean;
@@ -25,6 +35,40 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
 
+   const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
+   const [isAnalysing, setIsAnalysing] = useState(false);
+   const [lastAnalysedText, setLastAnalysedText] = useState<string>("");
+   const [handleAnalyse] = useAnalyseClaimMutation();
+
+   useEffect(() => {
+      if (!visible) return;
+
+
+      if (value !== lastAnalysedText) {
+         setAnalysedClaim(undefined);
+      }
+
+      if (
+         value.trim() &&
+         !isAnalysing &&
+         value !== lastAnalysedText
+      ) {
+         const handler = setTimeout(async () => {
+            setIsAnalysing(true);
+            try {
+               const safeText = JSON.stringify(value).slice(1, -1);
+               const analysed = await handleAnalyse({ text: safeText });
+               setAnalysedClaim(analysed.data);
+               setLastAnalysedText(value);
+            } finally {
+               setIsAnalysing(false);
+            }
+         }, 5000);
+
+         return () => clearTimeout(handler);
+      }
+   }, [value, visible, isAnalysing, lastAnalysedText, handleAnalyse]);
+
    useEffect(() => {
       if (visible) {
          Animated.timing(fadeAnim, {
@@ -42,8 +86,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             useNativeDriver: true,
          }).start();
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [visible]);
+   }, [fadeAnim, visible]);
 
    useEffect(() => {
       if (shouldFocus) {
@@ -61,7 +104,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
       <TouchableWithoutFeedback onPress={() => {
          onDismiss();
       }}>
-         <Animated.View style={tw`absolute inset-0 z-50`}>
+         <Animated.View style={[tw`absolute inset-0 z-50`, {backgroundColor: "rgba(0,0,0,0.15)", opacity: fadeAnim}]}>
             <TouchableWithoutFeedback>
                <KeyboardAvoidingView
                   behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -87,11 +130,16 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </ScrollView>
                      <Button
                         style={tw`shadow-none max-h-10 max-w-10`}
+                        disabled={!analysedClaim}
                         onPress={() => onSubmit(value)}
                      >
                         <SendIcon stroke={tw.color("bg-secondary-100")} />
                      </Button>
                   </View>
+                  <FactCheckBlurb
+                     isLoading={!analysedClaim}
+                     claims={analysedClaim ? analysedClaim.results : undefined}
+                  />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>

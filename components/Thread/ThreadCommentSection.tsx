@@ -1,59 +1,76 @@
-import {FC, useState} from "react";
-import {View, ScrollView} from "react-native";
+import {FC, useEffect, useState} from "react";
+import {View, ScrollView, ActivityIndicator} from "react-native";
 import tw from "@/utility/tw";
-import {Comment} from "@/components/Thread/ThreadComment/ThreadComment";
+import {CommentComponent} from "@/components/Thread/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
-import {VoteType} from "@/schemas/voteSchema";
-
-
-export interface FlatComment {
-   id: number;
-   parentId?: number | null;
-   author: string;
-   date: Date;
-   commentText: string;
-   upvotes: number;
-   downvotes: number;
-   vote?: VoteType;
-}
+import {Comment} from "@/schemas/commentSchema";
+import {
+   useCreateCommentMutation,
+   useGetCommentsQuery,
+   useReplyToCommentMutation
+} from "@/redux/api/commentsApi";
 
 interface CommentSectionProps {
-   comments: FlatComment[];
+   id: number;
    isProfileScreen?: boolean;
-   onPostComment?: (newCommentText: string, parentId: number | null) => void;
    onAdditionalButton: (id: number) => void;
-   onUpvote: (id: number) => void;
-   onDownvote: (id: number) => void;
    onAuthorClick: (author: string) => void;
 }
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
-   comments,
+   id,
    isProfileScreen,
-   onPostComment,
    onAdditionalButton,
-   onUpvote,
-   onDownvote,
    onAuthorClick,
 }) => {
 
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
+   const [isLoading, setIsLoading] = useState(false);
 
-   const topLevelComments = isProfileScreen
-      ? comments :
-      comments.filter(comment => comment.parentId === null || comment.parentId === undefined);
+   const {data, refetch} = useGetCommentsQuery(id);
+   const [comments, setComments] = useState<Comment[]>([]);
 
-   const postComment = (text: string) => {
-      if (onPostComment) {
-         onPostComment(text, replyingToId);
+   useEffect(() => {
+      if (data) {
+         setComments(data);
+      }
+   }, [data]);
+
+   const [handleReply] = useReplyToCommentMutation();
+   const [handleCreate] = useCreateCommentMutation();
+
+   const onPostCommentOrReply = async (text: string, parentId: number | null) => {
+      setIsLoading(true);
+      try {
+         if (parentId !== null) {
+            await handleReply({parentCommentId: parentId, content: text});
+         } else {
+            await handleCreate({postId: id, content: text});
+         }
          setCommentText("");
          setOverlayVisible(false);
          setReplyingToId(null);
+         await refetch();
+      } finally {
+         setIsLoading(false);
       }
+   };
+
+   if (isLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
+
+
+   const postComment = async (text: string) => {
+      await onPostCommentOrReply(text, replyingToId);
    };
 
    const handleReplyClick = (parentId: number) => {
@@ -65,15 +82,12 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    return (
       <View style={tw`flex-1 bg-transparent `}>
          <ScrollView style={tw`flex-1 mb-10`} showsVerticalScrollIndicator={false}>
-            {topLevelComments.map((comment) => (
-               <Comment
+            {comments.map((comment) => (
+               <CommentComponent
                   key={comment.id}
-                  currentComment={comment}
-                  allComments={comments}
+                  comment={comment}
                   depth={0}
                   onAdditionalButtonClick={onAdditionalButton}
-                  onUpvote={onUpvote}
-                  onDownvote={onDownvote}
                   isProfileScreen={isProfileScreen}
                   onAuthorClick={onAuthorClick}
                   onReplyClick={handleReplyClick}
@@ -81,7 +95,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
             ))}
          </ScrollView>
 
-         {!isProfileScreen && onPostComment && (
+         {!isProfileScreen && (
             <>
                <CommentInputBar
                   value={commentText}
