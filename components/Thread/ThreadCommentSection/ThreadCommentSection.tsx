@@ -1,4 +1,4 @@
-import {FC, useEffect, useState} from "react";
+import {FC, useState} from "react";
 import {View, ScrollView} from "react-native";
 import tw from "@/utility/tw";
 import {CommentComponent} from "@/components/Thread/ThreadComment/ThreadComment";
@@ -27,7 +27,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [commentText, setCommentText] = useState("");
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
 
-   const {data, isSuccess, isError, isLoading} = useGetCommentsQuery(id);
+   const {data} = useGetCommentsQuery(id);
    const comments = data as Comment[] || [];
 
    const {handleReply} = useReplyToComment();
