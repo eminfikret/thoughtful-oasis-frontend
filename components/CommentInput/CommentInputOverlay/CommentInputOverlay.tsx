@@ -8,10 +8,10 @@ import {
    ScrollView,
    View
 } from "react-native";
-import {useClaimAnalyse} from "@/hooks/claim/useClaim";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
 import {Button} from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {useAnalyseClaimMutation} from "@/redux/api/claimsApi";
 import tw from "@/utility/tw";
 
 type CommentInputOverlayProps = {
@@ -34,11 +34,11 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
-   const {handleAnalyse} = useClaimAnalyse();
 
    const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
    const [isAnalysing, setIsAnalysing] = useState(false);
    const [lastAnalysedText, setLastAnalysedText] = useState<string>("");
+   const [handleAnalyse] = useAnalyseClaimMutation();
 
    useEffect(() => {
       if (!visible) return;
@@ -58,7 +58,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             try {
                const safeText = JSON.stringify(value).slice(1, -1);
                const analysed = await handleAnalyse({ text: safeText });
-               setAnalysedClaim(analysed);
+               setAnalysedClaim(analysed.data);
                setLastAnalysedText(value);
             } finally {
                setIsAnalysing(false);

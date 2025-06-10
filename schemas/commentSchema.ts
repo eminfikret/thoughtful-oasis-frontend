@@ -15,7 +15,7 @@ export const CommentSchema = z3.object({
    replyCount: z3.number().default(0),
    claims: z3.array(ClaimWithFactCheckSchema).optional().default([]),
    createdAt: z3.coerce.date(),
-   updatedAt: z3.coerce.date(),
+   updatedAt: z3.coerce.date().optional(),
 });
 
 export const CreateCommentSchema = z3.object({
