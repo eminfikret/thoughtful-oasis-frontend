@@ -205,7 +205,7 @@ export const CommentComponent: FC<CommentProps> = ({
          {shouldShowMoreRepliesButton && (
             <TouchableOpacity onPress={() => setShowAllReplies(true)}>
                <Text style={tw`text-secondary-200 font-vegur-bold mt-2 ml-2`}>
-                  Show more replies ({content.length})
+                  Show more replies ({replyCount})
                </Text>
             </TouchableOpacity>
          )}
