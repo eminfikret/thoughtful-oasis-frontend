@@ -36,3 +36,10 @@ export const votesApi = api.injectEndpoints({
 
    })
 });
+
+export const {
+   useDownvoteCommentMutation,
+   useUpvoteCommentMutation,
+   useDownvotePostMutation,
+   useUpvotePostMutation,
+} = votesApi;
