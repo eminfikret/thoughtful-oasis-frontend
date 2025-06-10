@@ -24,13 +24,13 @@ type CommentInputOverlayProps = {
 }
 
 export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
-                                                                     visible,
-                                                                     value,
-                                                                     placeholder = "Add a comment...",
-                                                                     onDismiss,
-                                                                     onChange,
-                                                                     onSubmit,
-                                                                  }) => {
+   visible,
+   value,
+   placeholder = "Add a comment...",
+   onDismiss,
+   onChange,
+   onSubmit,
+}) => {
    const fadeAnim = useRef(new Animated.Value(0)).current;
    const inputRef = useRef<TextInput>(null);
    const [shouldFocus, setShouldFocus] = useState(false);
@@ -86,7 +86,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
             useNativeDriver: true,
          }).start();
       }
-   }, [visible]);
+   }, [fadeAnim, visible]);
 
    useEffect(() => {
       if (shouldFocus) {
@@ -139,7 +139,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                   <FactCheckBlurb
                      isLoading={!analysedClaim}
                      claims={analysedClaim ? analysedClaim.results : undefined}
-                     />
+                  />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>

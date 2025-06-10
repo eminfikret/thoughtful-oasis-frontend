@@ -21,12 +21,12 @@ export const CommentSchema = z3.object({
 export const CreateCommentSchema = z3.object({
    postId: z3.number(),
    content: z3.string(),
-})
+});
 
 export const ReplyToCommentSchema = z3.object({
    parentCommentId: z3.number(),
    content: z3.string(),
-})
+});
 
 export type CreateComment = z3.infer<typeof CreateCommentSchema>;
 

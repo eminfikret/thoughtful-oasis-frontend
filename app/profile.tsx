@@ -8,7 +8,7 @@ import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {Button} from "@/components/Button/Button";
 import {typedMockPosts} from "@/mocks/mockPosts";
-import Thread from "@/components/Thread/ThreadCommentSection/ThreadCommentSection";
+import Thread from "@/components/Thread/ThreadCommentSection";
 
 export default function Index() {
    const user = useUser();

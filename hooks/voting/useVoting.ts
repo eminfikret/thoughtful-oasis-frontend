@@ -16,7 +16,7 @@ export const useDownvoteComment = () => {
       handleDownvote,
       ...state,
    };
-}
+};
 export const useUpvoteComment = () => {
    const [upvoteComment, state] = useUpvoteCommentMutation();
 
@@ -28,7 +28,7 @@ export const useUpvoteComment = () => {
       handleUpvote,
       ...state,
    };
-}
+};
 
 export const useDownvotePost = () => {
    const [downvotePost, state] = useDownvotePostMutation();
@@ -41,7 +41,7 @@ export const useDownvotePost = () => {
       handleDownvote,
       ...state,
    };
-}
+};
 
 export const useUpvotePost = () => {
    const [upvotePost, state] = useUpvotePostMutation();
@@ -54,4 +54,4 @@ export const useUpvotePost = () => {
       handleUpvote,
       ...state,
    };
-}
+};

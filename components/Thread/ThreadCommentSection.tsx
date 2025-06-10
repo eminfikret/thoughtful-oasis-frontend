@@ -1,7 +1,7 @@
 import {FC, useEffect, useState} from "react";
 import {View, ScrollView, ActivityIndicator} from "react-native";
 import tw from "@/utility/tw";
-import {CommentComponent} from "@/components/Thread/ThreadComment/ThreadComment";
+import {CommentComponent} from "@/components/Thread/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 import {Comment} from "@/schemas/commentSchema";
@@ -17,11 +17,11 @@ interface CommentSectionProps {
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
-                                                                 id,
-                                                                 isProfileScreen,
-                                                                 onAdditionalButton,
-                                                                 onAuthorClick,
-                                                              }) => {
+   id,
+   isProfileScreen,
+   onAdditionalButton,
+   onAuthorClick,
+}) => {
 
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
@@ -38,10 +38,10 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    }, [data]);
 
    const {handleReply, } = useReplyToComment();
-   const {handleCreate} = useCreateComment()
+   const {handleCreate} = useCreateComment();
 
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
-      setIsLoading(true)
+      setIsLoading(true);
       try {
          if (parentId !== null) {
             await handleReply({parentCommentId: parentId, content: text});
@@ -55,7 +55,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
       } finally {
          setIsLoading(false);
       }
-   }
+   };
 
    if (isLoading) {
       return (

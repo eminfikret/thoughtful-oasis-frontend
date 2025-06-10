@@ -23,13 +23,13 @@ interface CommentProps {
 }
 
 export const CommentComponent: FC<CommentProps> = ({
-                                                      comment,
-                                                      depth,
-                                                      onAdditionalButtonClick,
-                                                      onAuthorClick,
-                                                      isProfileScreen,
-                                                      onReplyClick
-                                                   }) => {
+   comment,
+   depth,
+   onAdditionalButtonClick,
+   onAuthorClick,
+   isProfileScreen,
+   onReplyClick
+}) => {
 
    let {id, author, createdAt, content, replyCount, claims} = comment;
    const {data: repliesData} = useGetRepliesByParentIdQuery(id, {skip: replyCount === 0});
@@ -87,7 +87,7 @@ export const CommentComponent: FC<CommentProps> = ({
             setCustomError(error.message);
          }
       }
-   }
+   };
 
    const onDownvote = async (commentId: number) => {
       if (!commentId) return;
@@ -118,7 +118,7 @@ export const CommentComponent: FC<CommentProps> = ({
             setCustomError(error.message);
          }
       }
-   }
+   };
 
    const shouldShowTextMoreButton = content && content.length > 200;
 
