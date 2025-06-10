@@ -67,8 +67,6 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                   comment={comment}
                   depth={0}
                   onAdditionalButtonClick={onAdditionalButton}
-                  onUpvote={() => console.warn("Upvote comment", comment.id)}
-                  onDownvote={() => console.warn("Downvote comment", comment.id)}
                   isProfileScreen={isProfileScreen}
                   onAuthorClick={onAuthorClick}
                   onReplyClick={handleReplyClick}

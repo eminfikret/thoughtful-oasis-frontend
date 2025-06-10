@@ -5,7 +5,7 @@ import {
    useUpvotePostMutation,
 } from "@/redux/api/votesApi";
 
-export const downvoteComment = () => {
+export const useDownvoteComment = () => {
    const [downvoteComment, state] = useDownvoteCommentMutation();
 
    const handleDownvote = async (commentId: number) => {
@@ -17,7 +17,7 @@ export const downvoteComment = () => {
       ...state,
    };
 }
-export const upvoteComment = () => {
+export const useUpvoteComment = () => {
    const [upvoteComment, state] = useUpvoteCommentMutation();
 
    const handleUpvote = async (commentId: number) => {
@@ -30,7 +30,7 @@ export const upvoteComment = () => {
    };
 }
 
-export const downvotePost = () => {
+export const useDownvotePost = () => {
    const [downvotePost, state] = useDownvotePostMutation();
 
    const handleDownvote = async (postId: number) => {
@@ -43,7 +43,7 @@ export const downvotePost = () => {
    };
 }
 
-export const upvotePost = () => {
+export const useUpvotePost = () => {
    const [upvotePost, state] = useUpvotePostMutation();
 
    const handleUpvote = async (postId: number) => {

@@ -7,13 +7,15 @@ import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import {Comment} from "@/schemas/commentSchema";
 import {useGetRepliesByParentIdQuery} from "@/redux/api/commentsApi";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {
+   useDownvoteComment,
+   useUpvoteComment
+} from "@/hooks/voting/useVoting";
 
 interface CommentProps {
    comment: Comment;
    depth: number;
    onAdditionalButtonClick: (id: number) => void;
-   onUpvote: (id: number) => void;
-   onDownvote: (id: number) => void;
    onAuthorClick: (author: string) => void;
    isProfileScreen?: boolean;
    onReplyClick: (id: number) => void;
@@ -23,16 +25,15 @@ export const CommentComponent: FC<CommentProps> = ({
                                                       comment,
                                                       depth,
                                                       onAdditionalButtonClick,
-                                                      onUpvote,
-                                                      onDownvote,
                                                       onAuthorClick,
                                                       isProfileScreen,
                                                       onReplyClick
                                                    }) => {
 
-   const {id, author, createdAt, content, votes, replyCount, claims} = comment;
+   let {id, author, createdAt, content, replyCount, claims} = comment;
    const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
    const [replies, setReplies] = useState<Comment[]>([]);
+   const [localVotes, setLocalVotes] = useState({...comment.votes});
 
    useEffect(() => {
       setReplies(repliesData as Comment[] || []);
@@ -46,12 +47,74 @@ export const CommentComponent: FC<CommentProps> = ({
    }, []);
 
    const [showAllReplies, setShowAllReplies] = useState(false);
+   const {handleDownvote} = useDownvoteComment();
+   const {handleUpvote} = useUpvoteComment();
 
    const shouldShowMoreRepliesButton = !showAllReplies && replies.length > 0 && depth >= 2;
 
    const getReplyIndent = (currentDepth: number) => {
       return tw`pl-${(currentDepth) + 1}`;
    };
+
+   const onUpvote = async (commentId: number) => {
+      console.log("onUpvote", commentId);
+      if (!commentId) return;
+      try {
+         const votesRes = await handleUpvote(commentId);
+         if (votesRes) {
+            setLocalVotes(prev => {
+               const updated = {...prev};
+               if (votesRes.action === "added"){
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               } else if (votesRes.action === "removed") {
+                  updated.upvotes -= 1;
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.action === "changed") {
+                  updated.downvotes -= 1;
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         console.error("Error upvoting comment:", error); //TODO catching logic
+      }
+   }
+
+   const onDownvote = async (commentId: number) => {
+      console.log("onDownvote", commentId);
+      if (!commentId) return;
+      try {
+         const votesRes = await handleDownvote(commentId);
+         if (votesRes) {
+            setLocalVotes(prev => {
+               const updated = { ...prev };
+               if (votesRes.action === "added") {
+                  updated.downvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               } else if (votesRes.action === "removed") {
+                  updated.downvotes -= 1;
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.action === "changed") {
+                  updated.downvotes += 1;
+                  updated.upvotes -= 1;
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         console.error("Error downvoting comment:", error); //TODO catching logic
+      }
+   }
 
    const shouldShowTextMoreButton = content && content.length > 200;
 
@@ -102,7 +165,7 @@ export const CommentComponent: FC<CommentProps> = ({
          <View style={tw`flex-row items-center justify-between mt-2`}>
             <ThreadUpvoteAndDownvote
                id={id}
-               votes={votes}
+               votes={localVotes}
                onAgree={() => onUpvote(id)}
                onDisagree={() => onDownvote(id)} />
             <View style={tw`mt-0`}>
@@ -122,8 +185,6 @@ export const CommentComponent: FC<CommentProps> = ({
                      comment={reply}
                      depth={depth + 1}
                      onAdditionalButtonClick={onAdditionalButtonClick}
-                     onUpvote={onUpvote}
-                     onDownvote={onDownvote}
                      isProfileScreen={isProfileScreen}
                      onAuthorClick={onAuthorClick}
                      onReplyClick={onReplyClick}
