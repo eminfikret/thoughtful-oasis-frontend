@@ -5,7 +5,6 @@ import {
 import {
    CreateComment,
    ReplyToComment,
-   Comment
 } from "@/schemas/commentSchema";
 
 export const useCreateComment = () => {
