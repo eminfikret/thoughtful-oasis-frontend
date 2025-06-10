@@ -7,11 +7,11 @@ import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import {Comment} from "@/schemas/commentSchema";
 import {useGetRepliesByParentIdQuery} from "@/redux/api/commentsApi";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {
-   useDownvoteComment,
-   useUpvoteComment
-} from "@/hooks/voting/useVoting";
 import PopUpNotification from "@/components/PopUpNotification";
+import {
+   useDownvoteCommentMutation,
+   useUpvoteCommentMutation
+} from "@/redux/api/votesApi";
 
 interface CommentProps {
    comment: Comment;
@@ -49,8 +49,8 @@ export const CommentComponent: FC<CommentProps> = ({
    }, []);
 
    const [showAllReplies, setShowAllReplies] = useState(false);
-   const {handleDownvote} = useDownvoteComment();
-   const {handleUpvote} = useUpvoteComment();
+   const [handleDownvote] = useDownvoteCommentMutation();
+   const [handleUpvote] = useUpvoteCommentMutation();
 
    const shouldShowMoreRepliesButton = !showAllReplies && replies.length > 0 && depth >= 2;
 
@@ -62,18 +62,18 @@ export const CommentComponent: FC<CommentProps> = ({
       if (!commentId) return;
       try {
          const votesRes = await handleUpvote(commentId);
-         if (votesRes) {
+         if (votesRes.data ) {
             setLocalVotes(prev => {
                const updated = {...prev};
-               if (votesRes.action === "added") {
+               if (votesRes.data.action === "added") {
                   updated.upvotes += 1;
                   updated.voted = true;
                   updated.isUpvote = true;
-               } else if (votesRes.action === "removed") {
+               } else if (votesRes.data.action === "removed") {
                   updated.upvotes -= 1;
                   updated.voted = false;
                   updated.isUpvote = undefined;
-               } else if (votesRes.action === "changed") {
+               } else if (votesRes.data.action === "changed") {
                   updated.downvotes -= 1;
                   updated.upvotes += 1;
                   updated.voted = true;
@@ -93,18 +93,18 @@ export const CommentComponent: FC<CommentProps> = ({
       if (!commentId) return;
       try {
          const votesRes = await handleDownvote(commentId);
-         if (votesRes) {
+         if (votesRes.data) {
             setLocalVotes(prev => {
                const updated = {...prev};
-               if (votesRes.action === "added") {
+               if (votesRes.data.action === "added") {
                   updated.downvotes += 1;
                   updated.voted = true;
                   updated.isUpvote = false;
-               } else if (votesRes.action === "removed") {
+               } else if (votesRes.data.action === "removed") {
                   updated.downvotes -= 1;
                   updated.voted = false;
                   updated.isUpvote = undefined;
-               } else if (votesRes.action === "changed") {
+               } else if (votesRes.data.action === "changed") {
                   updated.downvotes += 1;
                   updated.upvotes -= 1;
                   updated.voted = true;

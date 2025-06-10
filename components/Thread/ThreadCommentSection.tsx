@@ -5,8 +5,11 @@ import {CommentComponent} from "@/components/Thread/ThreadComment";
 import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 import {Comment} from "@/schemas/commentSchema";
-import {useCreateComment, useReplyToComment} from "@/hooks/comment/useComment";
-import {useGetCommentsQuery} from "@/redux/api/commentsApi";
+import {
+   useCreateCommentMutation,
+   useGetCommentsQuery,
+   useReplyToCommentMutation
+} from "@/redux/api/commentsApi";
 
 interface CommentSectionProps {
    id: number;
@@ -37,8 +40,8 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
       }
    }, [data]);
 
-   const {handleReply, } = useReplyToComment();
-   const {handleCreate} = useCreateComment();
+   const [handleReply] = useReplyToCommentMutation();
+   const [handleCreate] = useCreateCommentMutation();
 
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
       setIsLoading(true);
