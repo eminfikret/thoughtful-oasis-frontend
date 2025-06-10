@@ -1,4 +1,4 @@
-import {FC, useEffect, useRef, useState} from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import {
    TextInput,
    TouchableWithoutFeedback,
@@ -9,10 +9,10 @@ import {
    View
 } from "react-native";
 import tw from "@/utility/tw";
-import {Button} from "../../Button/Button";
+import { Button } from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {useAnalyseClaimMutation} from "@/redux/api/claimsApi";
+import { FactCheckBlurb } from "@/components/Thread/ThreadFactCheckBlurb";
+import { useAnalyseClaimMutation } from "@/redux/api/claimsApi";
 
 type CommentInputOverlayProps = {
    visible: boolean;
@@ -36,15 +36,9 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const [shouldFocus, setShouldFocus] = useState(false);
 
    const [analysedClaim, setAnalysedClaim] = useState<undefined | any>(undefined);
-
-   const onFinishedTyping = async () => {
-      if (value.trim()) {
-         await handleAnalyse({text: value}).then((analysedClaim) => {
-            console.warn("Analysed claim:", analysedClaim);
-            setAnalysedClaim(analysedClaim);
-         })
-      }
-   }
+   const [isAnalysing, setIsAnalysing] = useState(false);
+   const [lastAnalysedText, setLastAnalysedText] = useState<string>("");
+   const [handleAnalyse] = useAnalyseClaimMutation();
 
    useEffect(() => {
       if (!visible) return;
@@ -110,7 +104,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
       <TouchableWithoutFeedback onPress={() => {
          onDismiss();
       }}>
-         <Animated.View style={[tw`absolute inset-0 z-50`, {backgroundColor: "rgba(0,0,0,0.15)", opacity: fadeAnim}]}>
+         <Animated.View style={[tw`absolute inset-0 z-50`, { backgroundColor: "rgba(0,0,0,0.15)", opacity: fadeAnim }]}>
             <TouchableWithoutFeedback>
                <KeyboardAvoidingView
                   behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -143,9 +137,9 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </Button>
                   </View>
                   <FactCheckBlurb
-                     isLoading={analysedClaim}
-                     analyzedClaim={analysedClaim}
-                     />
+                     isLoading={!analysedClaim}
+                     claims={analysedClaim ? analysedClaim.results : undefined}
+                  />
                </KeyboardAvoidingView>
             </TouchableWithoutFeedback>
          </Animated.View>
