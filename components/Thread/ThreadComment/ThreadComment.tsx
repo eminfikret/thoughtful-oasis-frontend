@@ -11,6 +11,7 @@ import {
    useDownvoteComment,
    useUpvoteComment
 } from "@/hooks/voting/useVoting";
+import PopUpNotification from "@/components/PopUpNotification";
 
 interface CommentProps {
    comment: Comment;
@@ -31,9 +32,10 @@ export const CommentComponent: FC<CommentProps> = ({
                                                    }) => {
 
    let {id, author, createdAt, content, replyCount, claims} = comment;
-   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
+   const {data: repliesData} = useGetRepliesByParentIdQuery(id, {skip: replyCount === 0});
    const [replies, setReplies] = useState<Comment[]>([]);
    const [localVotes, setLocalVotes] = useState({...comment.votes});
+   const [customError, setCustomError] = useState<string | null>(null);
 
    useEffect(() => {
       setReplies(repliesData as Comment[] || []);
@@ -57,14 +59,13 @@ export const CommentComponent: FC<CommentProps> = ({
    };
 
    const onUpvote = async (commentId: number) => {
-      console.log("onUpvote", commentId);
       if (!commentId) return;
       try {
          const votesRes = await handleUpvote(commentId);
          if (votesRes) {
             setLocalVotes(prev => {
                const updated = {...prev};
-               if (votesRes.action === "added"){
+               if (votesRes.action === "added") {
                   updated.upvotes += 1;
                   updated.voted = true;
                   updated.isUpvote = true;
@@ -82,18 +83,19 @@ export const CommentComponent: FC<CommentProps> = ({
             });
          }
       } catch (error) {
-         console.error("Error upvoting comment:", error); //TODO catching logic
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
       }
    }
 
    const onDownvote = async (commentId: number) => {
-      console.log("onDownvote", commentId);
       if (!commentId) return;
       try {
          const votesRes = await handleDownvote(commentId);
          if (votesRes) {
             setLocalVotes(prev => {
-               const updated = { ...prev };
+               const updated = {...prev};
                if (votesRes.action === "added") {
                   updated.downvotes += 1;
                   updated.voted = true;
@@ -112,7 +114,9 @@ export const CommentComponent: FC<CommentProps> = ({
             });
          }
       } catch (error) {
-         console.error("Error downvoting comment:", error); //TODO catching logic
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
       }
    }
 
@@ -128,7 +132,8 @@ export const CommentComponent: FC<CommentProps> = ({
                <TouchableOpacity onPress={() => onAuthorClick(author.username)}>
                   <Text style={tw`text-base text-secondary-200 font-vegur-bold`}>@{author.username}</Text>
                </TouchableOpacity>
-               <Text style={tw`font-vegur-bold text-base text-gray-700 ml-2`}>{new Date(createdAt).toDateString()}</Text>
+               <Text
+                  style={tw`font-vegur-bold text-base text-gray-700 ml-2`}>{new Date(createdAt).toDateString()}</Text>
             </View>
          </View>
 
@@ -162,12 +167,16 @@ export const CommentComponent: FC<CommentProps> = ({
             claims={claims}
          />
 
+         {customError && (
+            <PopUpNotification text={customError} type={"error"}/>
+         )}
+
          <View style={tw`flex-row items-center justify-between mt-2`}>
             <ThreadUpvoteAndDownvote
                id={id}
                votes={localVotes}
                onAgree={() => onUpvote(id)}
-               onDisagree={() => onDownvote(id)} />
+               onDisagree={() => onDownvote(id)}/>
             <View style={tw`mt-0`}>
                {isProfileScreen ? (
                   <ThreadButton onClick={() => onAdditionalButtonClick(id)}/>
