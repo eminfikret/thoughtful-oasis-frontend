@@ -49,8 +49,10 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    };
 
    useEffect(() => {
+      setIsLoading(true);
       if (data) {
          setComments(data.results);
+         setIsLoading(false);
       }
    }, [data]);
 
