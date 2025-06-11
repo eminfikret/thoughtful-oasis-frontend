@@ -3,26 +3,25 @@ import { Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View } 
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
+import { useGetPostQuery } from "@/redux/api/postsApi";
 import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { normalize } from "@/utility/normalize";
 import { Post } from "@/schemas/postSchema";
+import { PostNotFound } from "../../components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
-
-// TODO: change to fetch
-import { typedMockPosts } from "@/mocks/mockPosts";
-const MOCK_POST = typedMockPosts[0];
+import { FactStatus } from "@/schemas/factCheckSchema";
 
 type ParsedContent =
    | { text: string }
-   | { link: { id: number; text: string } };
+   | { link: { id: number; text: string, verdict: FactStatus } };
 
 const findMatchInContent = (content: string, normalizedClaim: string): { start: number; end: number } | null => {
    for (let i = 0; i < content.length; i++) {
       for (let len = 1; len <= content.length - i; len++) {
          const slice = content.slice(i, i + len);
          if (normalize(slice) === normalizedClaim) {
-            return { start: i, end: i + len };
+            return { start: i + 1, end: i + len }; // start + 1, because usually the extracted claims are full sentences, and those start with a space
          }
       }
    }
@@ -31,16 +30,18 @@ const findMatchInContent = (content: string, normalizedClaim: string): { start: 
 
 const buildRenderableContent = (post: Post): ParsedContent[] => {
    const matches: {
-      start: number;
-      end: number;
-      id: number;
-      text: string;
+      start: number
+      end: number
+      id: number
+      text: string
+      verdict: FactStatus
    }[] = [];
    const content = post.content;
 
    // where does each claim appear (first time)
    for (const current of post.claims) {
       const { id, extractedClaim } = current.claim;
+      const verdict = current.factCheck.verdict; 
       const normalizedClaim = normalize(extractedClaim);
 
       const match = findMatchInContent(content, normalizedClaim);
@@ -49,6 +50,7 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
             ...match,
             id,
             text: content.slice(match.start, match.end),
+            verdict
          });
       } else {
          // This shouldn't technically happen...
@@ -67,7 +69,7 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
       if (cursor < match.start) {
          segments.push({ text: content.slice(cursor, match.start) });
       }
-      segments.push({ link: { id: match.id, text: match.text } });
+      segments.push({ link: { id: match.id, text: match.text, verdict: match.verdict } });
       cursor = match.end;
    }
 
@@ -80,8 +82,8 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 };
 
 export default function Index() {
-   const { _id } = useLocalSearchParams();
-   // const router = useRouter();
+   const { id } = useLocalSearchParams();
+   const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    // Comment field state
    const [overlayVisible, setOverlayVisible] = useState(false);
@@ -90,6 +92,26 @@ export default function Index() {
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
+
+   const router = useRouter();
+
+   const { data, isError, isLoading } = useGetPostQuery(postId, {
+      skip: isNaN(postId),
+   });
+
+   if (typeof id !== "string" || isNaN(postId)) {
+      return <PostNotFound id={id} />;
+   }
+
+   if (isError && !isLoading) {
+      return <PostNotFound id={id} />;
+   }
+
+   if (isLoading || !data) {
+      return <Text>Loading...</Text>;
+   }
+
+   const post = data;
 
    const scrollToId = (id: number) => {
       const target = blockRefs.current[id];
@@ -101,8 +123,8 @@ export default function Index() {
       }
    };
 
-   const segments = buildRenderableContent(MOCK_POST);
-   const postDate: Date = new Date(MOCK_POST.createdAt);
+   const segments = buildRenderableContent(post);
+   const postDate: Date = new Date(post.createdAt);
 
    return (
       <SafeAreaView style={tw`flex-1 bg-primary-100`}>
@@ -119,7 +141,7 @@ export default function Index() {
                {/* ----------- Title */}
                <Text
                   style={tw`font-vegur-bold text-3xl`}
-               >{MOCK_POST.title}</Text>
+               >{post.title}</Text>
 
                {/* ----------- Posted on & Author */}
                <View style={tw`flex-row`} >
@@ -134,10 +156,9 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("Channel Id: " + MOCK_POST.author.id);
-                           // router.push(`/profile/${id}`)
+                           router.push(`/channel/${post.channel.id}`);
                         }}
-                     > !{MOCK_POST.author.username}</Text>
+                     > !{post.channel.name}</Text>
                      <Text
                         style={tw`font-vegur-medium`}
                      > by
@@ -145,10 +166,10 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           console.log("User Id: " + MOCK_POST.channel.id);
-                           // router.push(`/profile/${id}`)
+                           // TODO: lead to other user profiles
+                           // router.push(`/profile/${post.author.id}`)
                         }}
-                     > @{MOCK_POST.channel.name}</Text>
+                     > @{post.author.username}</Text>
                   </Text>
                </View>
 
@@ -167,7 +188,12 @@ export default function Index() {
                         return (
                            <Text
                               key={index}
-                              style={tw`text-blue-500 underline`}
+                              style={tw.style(
+                                 "underline",
+                                 item.link.verdict === "supported" ? "text-truthy" : "",
+                                 item.link.verdict === "contradicted" ? "text-falsey" : "",
+                                 item.link.verdict === "not_found" ? "text-gray-500" : ""
+                              )}
                               onPress={() => scrollToId(item.link.id)}
                            >
                               {item.link.text}
@@ -181,10 +207,10 @@ export default function Index() {
                {/* ----------- Detected claims block */}
                {/* ----------- Divider and text */}
                <View style={tw`mt-10 w-full h-[0.3rem] bg-secondary-100`} />
-               <View style={tw`text-blue-500 underline`} />
+               <View style={tw`text-blue-500 underline mb-4`} />
 
                {/* ----------- Claims */}
-               {MOCK_POST.claims.map((item, index) => {
+               {post.claims.map((item, index) => {
                   const { factCheck } = item;
                   return (
                      <DetectedClaim
@@ -194,6 +220,7 @@ export default function Index() {
                         verdict={toVerdict(factCheck.verdict)}
                         summary={factCheck.summary}
                         sources={factCheck.sources}
+                        style={index === post.claims.length - 1 ? "mb-8" : ""}
                      />
                   );
                })}

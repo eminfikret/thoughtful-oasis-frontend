@@ -6,6 +6,7 @@ import * as Linking from "expo-linking";
 import tw from "@/utility/tw";
 
 type DetectedClaimProps = {
+   style?: string,
    enumeration: number,
    summary: string,
    verdict: FactStatus,
@@ -30,7 +31,7 @@ export const toVerdict = (input: string): FactStatus => {
 };
 
 export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
-   ({ enumeration, verdict, summary, sources, originalClaim = "" }, ref) => {
+   ({ enumeration, verdict, summary, sources, originalClaim = "", style = "" }, ref) => {
       const bgAnim = useRef(new Animated.Value(0)).current;
       const localRef = useRef<View>(null);
 
@@ -61,7 +62,7 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
       }));
 
       return (
-         <Animated.View ref={localRef} style={[tw`flex flex-col w-full p-2`, { backgroundColor }]}>
+         <Animated.View ref={localRef} style={[tw`flex flex-col w-full p-2`, { backgroundColor }, tw`${style}`]}>
             <View style={tw`flex flex-row w-full items-start m-2`}>
                <Text style={tw`text-3xl font-vegur-bold text-secondary-100 mr-2`}>
                   {enumeration}.
@@ -80,10 +81,10 @@ export const DetectedClaim = forwardRef<DetectedClaimRef, DetectedClaimProps>(
                            "text-xl font-vegur-bold uppercase",
                            verdict === "supported" ? "text-truthy" : "",
                            verdict === "contradicted" ? "text-falsey" : "",
-                           verdict === "not_found" ? "text-grey-100" : ""
+                           verdict === "not_found" ? "text-gray-400" : ""
                         )}
                      >
-                        {verdict}
+                        {verdict === "not_found" ? "not found" : verdict}
                      </Text>
                   </View>
                </View>
