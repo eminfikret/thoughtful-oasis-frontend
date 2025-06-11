@@ -106,13 +106,6 @@ export default function Index() {
                      <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
                   </Button>
                </View>
-
-               <Button
-                  variant={"secondary"}
-                  size={"small"}
-               >
-                  <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
-               </Button>
             </View>
 
             <View style={tw`flex-1 px-2`}>
