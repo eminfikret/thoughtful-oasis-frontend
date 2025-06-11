@@ -13,13 +13,14 @@ import { ChannelSearchBlock } from "../SearchOverlay/Blocks/ChannelSearchBlock";
 import { UserSearchBlock } from "../SearchOverlay/Blocks/UserSearchBlock";
 import { PostSearchBlock } from "../SearchOverlay/Blocks/PostSearchBlock";
 import DotsIcon from "@/assets/icons/DotsIcon";
+import {useAuthUser} from "@/hooks/auth/useAuthUser";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
    profilePictureUrl?: string,
    showCreatePostIcon?: boolean,
    showSearchIcon?: boolean,
-   showSearchOveraly?: boolean
+   showSearchOverlay?: boolean
    showMoreIcon?: boolean,
    onPressMore?: () => void,
 };
@@ -29,10 +30,12 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    profilePictureUrl,
    showCreatePostIcon = false,
    showSearchIcon = false,
-   showSearchOveraly = true,
+   showSearchOverlay = true,
    showMoreIcon = false,
    onPressMore,
 }) => {
+   const { id } = useAuthUser();
+
    const [overlayVisible, setOverlayVisible] = useState(false);
    const router = useRouter();
 
@@ -110,13 +113,13 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                }
 
                <Avatar
-                  onPress={() => router.push("/profile")}
+                  onPress={() => router.push(`/user/${id}`)}
                   uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
                   size="md"
                />
             </View>
          </View >
-         {showSearchOveraly &&
+         {showSearchOverlay &&
             <SearchOverlay
                visible={overlayVisible}
                onClose={() => setOverlayVisible(false)}
