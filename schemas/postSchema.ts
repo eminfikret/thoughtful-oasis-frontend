@@ -32,10 +32,9 @@ export type Post = z3.infer<typeof PostResponseSchema>;
 export const CreatePostSchema = PostResponseSchema
    .pick({ title: true, content: true })
    .extend({
-      channelId: ChannelSchema.shape.id.refine(
-         (id) => id !== undefined,
-         { message: "Channel is required." }
-      ),
+      channelId: z3.number({
+         required_error: "Please select a channel.",
+      }),
    });
 export type CreatePost = z3.infer<typeof CreatePostSchema>;
 
