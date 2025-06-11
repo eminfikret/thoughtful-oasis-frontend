@@ -10,7 +10,6 @@ import {UserId} from "@/schemas/userSchema";
 
 import {useGetUserQuery} from "@/redux/api/usersApi";
 import {useAuthUser} from "@/hooks/auth/useAuthUser";
-import {typedMockPosts} from "@/mocks/mockPosts";
 
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import {PostCardList} from "@/components/Post/Card/List/PostCardList";
@@ -118,10 +117,6 @@ export default function Index() {
                               params: {id}
                            });
                         }}
-                        onUpvote={(_postId) => {
-                        }}
-                        onDownvote={(_postId) => {
-                        }}
                         onComment={(_postId) => {
                            router.push({
                               pathname: "/post/[id]",
@@ -137,8 +132,6 @@ export default function Index() {
                            });
                         }}
                         onBookmark={(_postId) => {
-                        }}
-                        onDelete={(_postId) => {
                         }}
                      />
                   ) :
