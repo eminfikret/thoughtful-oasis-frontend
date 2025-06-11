@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAnalyseClaimMutation } from "@/redux/api/claimsApi";
 
-export function useAnalyseClaim(text: string | undefined, debounceDelay: number = 0) {
+export function useAnalyseClaim(text: string | undefined, debounceDelay: number = 0, skip = false) {
    const [
       analyseClaimTrigger,
       {
@@ -20,7 +20,7 @@ export function useAnalyseClaim(text: string | undefined, debounceDelay: number 
    useEffect(() => {
       const trimmedText = text?.trim() || "";
 
-      if (!trimmedText || trimmedText === lastAnalysedText.trim()) {
+      if (skip || (!trimmedText || trimmedText === lastAnalysedText.trim())) {
          return;
       }
 
@@ -44,7 +44,7 @@ export function useAnalyseClaim(text: string | undefined, debounceDelay: number 
             clearTimeout(debounceRef.current);
          }
       };
-   }, [text, debounceDelay, analyseClaimTrigger, lastAnalysedText]);
+   }, [text, debounceDelay, analyseClaimTrigger, lastAnalysedText, skip]);
 
    return {
       analysedClaims,
