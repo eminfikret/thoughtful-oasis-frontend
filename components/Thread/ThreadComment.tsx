@@ -1,17 +1,18 @@
-import React, {FC, useState, useCallback, useEffect} from "react";
-import {Text, TouchableOpacity, View} from "react-native";
+import React, { FC, useState, useCallback, useEffect } from "react";
+import { Text, TouchableOpacity, View } from "react-native";
 import tw from "@/utility/tw";
-import {ThreadUpvoteAndDownvote} from "@/components/Thread/ThreadUpvoteAndDownvote";
+import { ThreadUpvoteAndDownvote } from "@/components/Thread/ThreadUpvoteAndDownvote";
 import ReplyButton from "@/components/Thread/ThreadReplyButton";
 import ThreadButton from "@/components/Thread/ThreadMoreButton";
-import {Comment} from "@/schemas/commentSchema";
-import {useGetRepliesByParentIdQuery} from "@/redux/api/commentsApi";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import { Comment } from "@/schemas/commentSchema";
+import { useGetRepliesByParentIdQuery } from "@/redux/api/commentsApi";
+import { FactCheckBlurb } from "@/components/Thread/ThreadFactCheckBlurb";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    useDownvoteCommentMutation,
    useUpvoteCommentMutation
 } from "@/redux/api/votesApi";
+import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
 
 interface CommentProps {
    comment: Comment;
@@ -20,6 +21,9 @@ interface CommentProps {
    onAuthorClick: (author: string) => void;
    isProfileScreen?: boolean;
    onReplyClick: (id: number) => void;
+   onBlurbClick: (claims:
+      ArrayOfClaimWithFactCheck |
+      ArrayOfClaimWithAnalyzedFactCheck) => void;
 }
 
 export const CommentComponent: FC<CommentProps> = ({
@@ -28,14 +32,19 @@ export const CommentComponent: FC<CommentProps> = ({
    onAdditionalButtonClick,
    onAuthorClick,
    isProfileScreen,
-   onReplyClick
+   onReplyClick,
+   onBlurbClick
 }) => {
 
-   let {id, author, createdAt, content, replyCount, claims} = comment;
-   const {data: repliesData} = useGetRepliesByParentIdQuery(id, {skip: replyCount === 0});
+   let { id, author, createdAt, content, replyCount, claims } = comment;
+   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
    const [replies, setReplies] = useState<Comment[]>([]);
-   const [localVotes, setLocalVotes] = useState({...comment.votes});
+   const [localVotes, setLocalVotes] = useState({ ...comment.votes });
    const [customError, setCustomError] = useState<string | null>(null);
+
+   const emitShowClaims = useCallback(() => {
+      onBlurbClick(comment.claims); // Fires one time with local payload
+   }, [comment.claims, onBlurbClick]);    
 
    useEffect(() => {
       setReplies(repliesData as Comment[] || []);
@@ -62,9 +71,9 @@ export const CommentComponent: FC<CommentProps> = ({
       if (!commentId) return;
       try {
          const votesRes = await handleUpvote(commentId);
-         if (votesRes.data ) {
+         if (votesRes.data) {
             setLocalVotes(prev => {
-               const updated = {...prev};
+               const updated = { ...prev };
                if (votesRes.data.action === "added") {
                   updated.upvotes += 1;
                   updated.voted = true;
@@ -95,7 +104,7 @@ export const CommentComponent: FC<CommentProps> = ({
          const votesRes = await handleDownvote(commentId);
          if (votesRes.data) {
             setLocalVotes(prev => {
-               const updated = {...prev};
+               const updated = { ...prev };
                if (votesRes.data.action === "added") {
                   updated.downvotes += 1;
                   updated.voted = true;
@@ -119,12 +128,12 @@ export const CommentComponent: FC<CommentProps> = ({
          }
       }
    };
-
+    
    const shouldShowTextMoreButton = content && content.length > 200;
 
    return (
       <View style={[
-         tw`bg-primary-100 p-2 mb-2 rounded-lg border border-secondary-200`,
+         tw`bg-primary-100 p-2 mb-2 rounded-b-lg border-l border-l-secondary-200`,
          depth > 0 && getReplyIndent(depth),
       ]}>
          <View style={tw`flex-row justify-between items-center`}>
@@ -163,13 +172,14 @@ export const CommentComponent: FC<CommentProps> = ({
          )}
 
          <FactCheckBlurb
+            onPress={emitShowClaims}
             isLoading={false}
             claims={claims}
             depth={depth}
          />
 
          {customError && (
-            <PopUpNotification text={customError} type={"error"}/>
+            <PopUpNotification text={customError} type={"error"} />
          )}
 
          <View style={tw`flex-row items-center justify-between mt-2`}>
@@ -177,12 +187,12 @@ export const CommentComponent: FC<CommentProps> = ({
                id={id}
                votes={localVotes}
                onAgree={() => onUpvote(id)}
-               onDisagree={() => onDownvote(id)}/>
+               onDisagree={() => onDownvote(id)} />
             <View style={tw`mt-0`}>
                {isProfileScreen ? (
-                  <ThreadButton onClick={() => onAdditionalButtonClick(id)}/>
+                  <ThreadButton onClick={() => onAdditionalButtonClick(id)} />
                ) : (
-                  <ReplyButton onClick={() => onReplyClick(id)}/>
+                  <ReplyButton onClick={() => onReplyClick(id)} />
                )}
             </View>
          </View>
@@ -198,6 +208,7 @@ export const CommentComponent: FC<CommentProps> = ({
                      isProfileScreen={isProfileScreen}
                      onAuthorClick={onAuthorClick}
                      onReplyClick={onReplyClick}
+                     onBlurbClick={onBlurbClick}
                   />
                ))}
             </View>
