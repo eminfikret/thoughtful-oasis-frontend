@@ -6,7 +6,7 @@ import {selectUser} from "@/redux/selectors/authSelectors";
 import {AppRoute} from "@/constants/routes";
 import {User} from "@/schemas/userSchema";
 
-export const useUser = (): User => {
+export const useAuthUser = (): User => {
    const user = useAppSelector(selectUser);
    if (!user) {
       router.replace(AppRoute.Login);
