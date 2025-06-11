@@ -11,6 +11,7 @@ type ChannelsQueryParams = {
 }
 
 export const channelsApi = api.injectEndpoints({
+   overrideExisting: true,
    endpoints: (builder) => ({
       getChannels: builder.query<ListPayload<Channel>, ChannelsQueryParams>({
          query: (args) => {
