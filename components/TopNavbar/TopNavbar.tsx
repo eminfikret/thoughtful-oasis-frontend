@@ -74,7 +74,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             <View style={tw`flex flex-row items-center gap-3`}>
                {showCreatePostIcon &&
                   <Button
-                     onPress={() => router.push("/create-post")}
+                     onPress={() => router.push("/post/create")}
                      style={tw`p-3`}
                   >
                      <PlusIcon fill={tw.color("bg-primary-100")} />
