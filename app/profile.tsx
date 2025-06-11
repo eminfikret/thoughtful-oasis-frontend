@@ -9,6 +9,7 @@ import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {Button} from "@/components/Button/Button";
 import {typedMockPosts} from "@/mocks/mockPosts";
 import Thread from "@/components/Thread/ThreadCommentSection";
+import {PostId} from "@/schemas/postSchema";
 
 export default function Index() {
    const user = useUser();
@@ -86,12 +87,22 @@ export default function Index() {
                      <PostCardList
                         posts={posts}
                         user={user}
-                        onView={(_postId) => {}}
+                        onView={(id: PostId) => {
+                           router.push({
+                              pathname: "/post/[id]",
+                              params: { id }
+                           });
+                        }}
                         onUpvote={(_postId) => {}}
                         onDownvote={(_postId) => {}}
                         onComment={(_postId) => {}}
                         onShare={(_postId) => {}}
-                        onEdit={(_postId) => {}}
+                        onEdit={(id: PostId) => {
+                           router.replace({
+                              pathname: "/post/edit/[id]",
+                              params: { id }
+                           });
+                        }}
                         onBookmark={(_postId) => {}}
                         onDelete={(_postId) => {}}
                      />
