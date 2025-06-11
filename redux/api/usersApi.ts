@@ -1,7 +1,7 @@
 import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
 import { camelize } from "@/utility/camelize";
-import { User } from "@/schemas/userSchema";
+import {User, UserId, UserSchema} from "@/schemas/userSchema";
 
 export const usersApi = api.injectEndpoints({
    endpoints: (builder) => ({
@@ -12,12 +12,15 @@ export const usersApi = api.injectEndpoints({
          }),
          transformResponse: (res) => camelize<User[]>(res),
       }),
-      getUser: builder.query<User, string>({
+      getUser: builder.query<User, UserId>({
          query: (postId) => ({
             url: `/users/${postId}/`,
             method: HttpMethod.GET,
          }),
-         transformResponse: (res) => camelize<User>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<User>(res);
+            return UserSchema.parse(camelized);
+         },
       }),
    }),
 });
