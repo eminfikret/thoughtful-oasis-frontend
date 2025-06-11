@@ -6,7 +6,7 @@ import {ClaimWithFactCheckSchema} from "@/schemas/claimSchema";
 export type CommentId = number;
 
 export const CommentSchema = z3.object({
-   id: z3.number().brand<CommentId>(),
+   id: z3.number(),
    postId: z3.number(),
    content: z3.string(),
    author: UserSchema.pick({ id: true, username: true }),

@@ -8,7 +8,7 @@ export type FactStatus = z3.infer<typeof FactStatusSchema>;
 export type FactSourceId = number;
 
 export const FactSourceSchema = z3.object({
-   id: z3.number().brand<FactSourceId>(),
+   id: z3.number(),
    url: z3.string().url(),
    title: z3.string(),
 });
@@ -17,7 +17,7 @@ export type FactCheckSource = z3.infer<typeof FactSourceSchema>;
 export type FactCheckId = number;
 
 export const FactCheckSchema = z3.object({
-   id: z3.number().brand<FactCheckId>(),
+   id: z3.number(),
    verdict: FactStatusSchema,
    summary: z3.string(),
    sources: z3.array(FactSourceSchema).default([]),
