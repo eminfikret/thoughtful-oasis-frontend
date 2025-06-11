@@ -4,6 +4,7 @@ import { camelize } from "@/utility/camelize";
 import {User, UserId, UserSchema} from "@/schemas/userSchema";
 
 export const usersApi = api.injectEndpoints({
+   overrideExisting: true,
    endpoints: (builder) => ({
       getUsers: builder.query<User[], void>({
          query: () => ({
