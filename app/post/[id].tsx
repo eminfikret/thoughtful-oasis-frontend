@@ -12,7 +12,7 @@ import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
 import { FactStatus } from "@/schemas/factCheckSchema";
 import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
-import {useUser} from "@/hooks/user/useUser";
+import {useAuthUser} from "@/hooks/auth/useAuthUser";
 
 type ParsedContent =
    | { text: string }
@@ -43,7 +43,7 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
    // where does each claim appear (first time)
    for (const current of post.claims) {
       const { id, extractedClaim } = current.claim;
-      const verdict = current.factCheck.verdict; 
+      const verdict = current.factCheck.verdict;
       const normalizedClaim = normalize(extractedClaim);
 
       const match = findMatchInContent(content, normalizedClaim);
@@ -87,7 +87,7 @@ export default function Index() {
    const { id } = useLocalSearchParams();
    const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
-   const user = useUser();
+   const authUser = useAuthUser();
    const [menuVisible, setMenuVisible] = useState(false);
 
    // Comment field state
@@ -147,7 +147,7 @@ export default function Index() {
             <PostMenuModal
                isVisible={menuVisible}
                post={post}
-               user={user}
+               user={authUser}
                onClose={() => setMenuVisible(false)}
                onEdit={() => {
                   setMenuVisible(false);
@@ -188,8 +188,7 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           // TODO: lead to other user profiles
-                           // router.push(`/profile/${post.author.id}`)
+                           router.push(`/user/${post.author.id}`);
                         }}
                      > @{post.author.username}</Text>
                   </Text>
