@@ -13,6 +13,7 @@ import {
 } from "@/schemas/claimSchema";
 import {UserId} from "@/schemas/userSchema";
 import {PostId} from "@/schemas/postSchema";
+import {ThreadProfileCommentIsEmpty} from "@/components/Thread/ThreadProfileCommentIsEmpty";
 
 interface CommentSectionProps {
    userId: number;
@@ -55,6 +56,19 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
          setIsLoading(false);
       }
    }, [data]);
+
+   if (comments.length === 0) {
+      return (
+         <ScrollView
+            refreshControl={
+               <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+            }>
+            <View style={tw`flex-1 justify-center items-center`}>
+               <ThreadProfileCommentIsEmpty/>
+            </View>
+         </ScrollView>
+      );
+   }
 
    if (isLoading) {
       return (
