@@ -32,7 +32,6 @@ export default function Index() {
    });
 
    const authUser = useAuthUser();
-   const [posts, _setPosts] = useState(typedMockPosts);
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
@@ -112,7 +111,6 @@ export default function Index() {
                {selectedTab === "posts" ?
                   (
                      <PostCardList
-                        posts={posts}
                         user={authUser}
                         onView={(id: PostId) => {
                            router.push({
@@ -125,6 +123,10 @@ export default function Index() {
                         onDownvote={(_postId) => {
                         }}
                         onComment={(_postId) => {
+                           router.push({
+                              pathname: "/post/[id]",
+                              params: {id}
+                           });
                         }}
                         onShare={(_postId) => {
                         }}

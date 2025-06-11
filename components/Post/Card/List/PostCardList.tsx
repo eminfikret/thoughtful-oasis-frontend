@@ -1,14 +1,21 @@
-import React from "react";
-import { ScrollView, View } from "react-native";
-
+import {
+   Fragment,
+   useEffect,
+   useState
+} from "react";
+import {
+   ActivityIndicator,
+   RefreshControl,
+   ScrollView,
+   View}
+   from "react-native";
 import { Post, PostId } from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
-
 import { PostCard } from "@/components/Post/Card/PostCard";
 import tw from "@/utility/tw";
+import {useGetPostsByUserIdQuery} from "@/redux/api/postsApi";
 
 interface PostCardListProps {
-    posts: Post[];
     user: User;
     onView: (postId: PostId) => void;
     onUpvote: (postId: PostId) => void;
@@ -21,7 +28,6 @@ interface PostCardListProps {
 }
 
 export const PostCardList = ({
-   posts,
    user,
    onView,
    onUpvote,
@@ -32,11 +38,45 @@ export const PostCardList = ({
    onShare,
    onBookmark
 }: PostCardListProps) => {
+
+   const [isLoading, setIsLoading] = useState(false);
+   const { data, refetch } = useGetPostsByUserIdQuery(user.id);
+   const [posts, setPosts] = useState<Post[]>([]);
+
+   useEffect(() => {
+      setIsLoading(true);
+      if (data) {
+         setPosts(data.results);
+         setIsLoading(false);
+      }
+   }, [data]);
+
+   if (isLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
+
+   const handleRefresh = async () => {
+      setIsLoading(true);
+      try {
+         await refetch();
+      } finally {
+         setIsLoading(false);
+      }
+   };
+
+
    return (
-      <ScrollView>
+      <ScrollView
+         refreshControl={
+            <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+         }>
          <View style={tw`p-2 gap-6`}>
             {posts.map((post) => (
-               <React.Fragment key={post.id}>
+               <Fragment key={post.id}>
                   <PostCard
                      post={post}
                      user={user}
@@ -52,7 +92,7 @@ export const PostCardList = ({
                   <View style={tw`items-center`}>
                      <View style={tw`w-full h-0.4 bg-primary-300`} />
                   </View>
-               </React.Fragment>
+               </Fragment>
             ))}
          </View>
       </ScrollView >

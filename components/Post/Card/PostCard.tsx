@@ -43,7 +43,7 @@ export const PostCard = ({
       <View style={tw`gap-2`}>
          <TouchableOpacity onPress={onOpenPost}>
             <Text style={tw`font-vegur text-lg text-secondary-300`}>
-               <Text style={tw`font-vegur-light text-secondary-300`}>{post.createdAt.toLocaleDateString()}</Text> on{" "}
+               <Text style={tw`font-vegur-light text-secondary-300`}>{new Date(post.createdAt).toDateString()}</Text> on{" "}
                <Text style={tw`font-vegur-bold text-secondary-300`}>{post.channel.name}</Text> by{" "}
                <Text style={tw`font-vegur-medium text-secondary-300`}>@{post.author.username}</Text>
             </Text>
