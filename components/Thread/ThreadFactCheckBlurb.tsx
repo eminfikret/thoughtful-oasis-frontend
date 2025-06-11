@@ -11,6 +11,7 @@ interface FactCheckBlurbProps {
    depth?: number;
    claims?: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
    style?: StyleProp<ViewStyle>;
+   onPress?: () => void
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
@@ -18,6 +19,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
    claims,
    isLoading = true,
    style,
+   onPress = () => {}
 }) => {
 
    const animatedOpacity = useRef(new Animated.Value(1)).current;
@@ -31,10 +33,6 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
    const notFoundCount = claims
       ? claims.filter(r => r.factCheck.verdict === "not_found").length
       : 0;
-
-   const openOverlay = async () => {
-      console.log("Dan put here overlay open logic"); //TODO: Implement overlay logic
-   };
 
    const INITIAL_FONT_SIZE = 14;
    const SCALED_FONT_SIZE = INITIAL_FONT_SIZE - (depth * 0.7);
@@ -66,7 +64,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
 
    return (
       <TouchableOpacity
-         onPress={openOverlay}
+         onPress={onPress}
          activeOpacity={0.7}
          disabled={isLoading}
          style={style}

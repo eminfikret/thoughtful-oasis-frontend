@@ -1,6 +1,6 @@
 import { Text, SafeAreaView } from "react-native";
 import { useState } from "react";
-import { ClaimsOverlay } from "@/components/ClaimsOverlay/ClaimsOverlay";
+import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { useGetPostQuery } from "@/redux/api/postsApi";
 import tw from "@/utility/tw";
@@ -23,11 +23,11 @@ export default function Index() {
                showCreatePostIcon={true}
                showSearchIcon={true}
             />
-            <ClaimsOverlay
+            <ClaimsModal
+               title="Claims:"
                visible={modalVisible}
                onClose={() => setModalVisible(false)}
                data={data.claims}
-               title="Claims:"
             />
          </SafeAreaView>
       );

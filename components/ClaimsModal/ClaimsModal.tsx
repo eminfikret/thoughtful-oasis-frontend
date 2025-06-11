@@ -1,18 +1,18 @@
-import { View, Text, Pressable, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import Modal from "react-native-modal";
-import { ClaimWithFactCheck } from "@/schemas/claimSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import tw from "@/utility/tw";
 import { DetectedClaim } from "../DetectedClaim/DetectedClaim";
 
-type ClaimsOverlayProps = {
+type ClaimsModalProps = {
    visible: boolean;
    onClose: () => void;
    title: string;
-   data: ClaimWithFactCheck[];
+   data: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
 };
 
-export const ClaimsOverlay = ({ visible, onClose, title, data }: ClaimsOverlayProps) => {
+export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps) => {
    return (
       <Modal
          isVisible={visible}
@@ -36,7 +36,7 @@ export const ClaimsOverlay = ({ visible, onClose, title, data }: ClaimsOverlayPr
                contentContainerStyle={{ paddingBottom: 16 }}
                showsVerticalScrollIndicator={false}
             >
-               {data.map((item, index) => {
+               {data ? data.map((item, index) => {
                   return (
                      <DetectedClaim
                         key={index}
@@ -47,7 +47,9 @@ export const ClaimsOverlay = ({ visible, onClose, title, data }: ClaimsOverlayPr
                         originalClaim={item.claim.extractedClaim}
                      />
                   );
-               })}
+               }) : <Text style={tw`text-2xl text-center font-vegur-bold text-gray-400`}>
+                  No claims made. . .
+               </Text>}
             </ScrollView>
          </View>
       </Modal>
