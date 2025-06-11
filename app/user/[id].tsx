@@ -152,7 +152,9 @@ export default function Index() {
                      onAuthorClick={(authorId: UserId) => {
                         router.push(`/user/${authorId}`);
                      }}
-                     onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
+                     onCommentClick={(postId: PostId) => {
+                        router.push(`/post/${postId}`);
+                     }}
                   />
                }
             </View>

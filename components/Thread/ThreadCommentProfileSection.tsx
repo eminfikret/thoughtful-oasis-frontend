@@ -7,20 +7,24 @@ import {
    useGetCommentsByUserIdQuery
 } from "@/redux/api/commentsApi";
 import { ClaimsModal } from "../ClaimsModal/ClaimsModal";
-import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import {
+   ArrayOfClaimWithAnalyzedFactCheck,
+   ArrayOfClaimWithFactCheck
+} from "@/schemas/claimSchema";
 import {UserId} from "@/schemas/userSchema";
+import {PostId} from "@/schemas/postSchema";
 
 interface CommentSectionProps {
    userId: number;
-   onAdditionalButton: (id: number) => void;
    onAuthorClick: (authorId: UserId) => void;
+   onCommentClick: (postId: PostId) => void;
 }
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
    userId,
    onAuthorClick,
-   onAdditionalButton
+   onCommentClick
 }) => {
 
    const [isLoading, setIsLoading] = useState(false);
@@ -79,8 +83,8 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                      key={comment.id}
                      comment={comment}
                      depth={0}
-                     onAdditionalButtonClick={onAdditionalButton}
                      isProfileScreen={true}
+                     onCommentClick={onCommentClick}
                      onAuthorClick={onAuthorClick}
                      onBlurbClick={handleBlurbClick}
                   />
