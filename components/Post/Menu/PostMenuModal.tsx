@@ -33,7 +33,7 @@ export const PostMenuModal = ({
    isVisible = false,
    backdropOpacity = 0.3,
 }: PostMenuModalProps) => {
-   const isOwner = user.id === post.author.id;
+   const isOwner = user.id === post.author.id && user.username === post.author.username;
 
    return (
       <Modal
@@ -45,11 +45,18 @@ export const PostMenuModal = ({
          style={tw`flex flex-col justify-center items-center`}
       >
          <View style={tw`w-80 bg-primary-100 rounded-2xl gap-3 p-4 shadow-xl`}>
-            <View style={tw`flex-row justify-between items-start`}>
-               <View style={tw`flex-col gap-2`}>
+            <View style={tw`flex-col justify-between items-start gap-3`}>
+               <View style={tw`flex-row justify-between w-full`}>
                   <Text style={tw`text-lg font-vegur-bold text-secondary-300`}>
-                        Post Menu
+                     Post Menu
                   </Text>
+
+                  <TouchableOpacity onPress={onClose} style={tw`p-1`}>
+                     <CrossIcon width={18} height={18} fill={tw.color("bg-secondary-300")} />
+                  </TouchableOpacity>
+               </View>
+
+               <View style={tw`flex-col gap-2`}>
                   <View style={tw`flex flex-col`}>
                      <Text
                         style={tw`text-sm font-vegur`}
@@ -83,10 +90,6 @@ export const PostMenuModal = ({
                      </Text>
                   </View>
                </View>
-
-               <TouchableOpacity onPress={onClose} style={tw`p-1`}>
-                  <CrossIcon width={18} height={18} fill={tw.color("bg-secondary-300")} />
-               </TouchableOpacity>
             </View>
 
             <View style={tw`flex flex-col gap-1`}>

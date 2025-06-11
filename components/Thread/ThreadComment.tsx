@@ -13,12 +13,13 @@ import {
    useUpvoteCommentMutation
 } from "@/redux/api/votesApi";
 import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import {UserId} from "@/schemas/userSchema";
 
 interface CommentProps {
    comment: Comment;
    depth: number;
    onAdditionalButtonClick: (id: number) => void;
-   onAuthorClick: (author: string) => void;
+   onAuthorClick: (authorId: UserId) => void;
    isProfileScreen?: boolean;
    onReplyClick: (id: number) => void;
    onBlurbClick: (claims:
@@ -138,7 +139,7 @@ export const CommentComponent: FC<CommentProps> = ({
       ]}>
          <View style={tw`flex-row justify-between items-center`}>
             <View style={tw`flex-row items-center`}>
-               <TouchableOpacity onPress={() => onAuthorClick(author.username)}>
+               <TouchableOpacity onPress={() => onAuthorClick(author.id)}>
                   <Text style={tw`text-base text-secondary-200 font-vegur-bold`}>@{author.username}</Text>
                </TouchableOpacity>
                <Text

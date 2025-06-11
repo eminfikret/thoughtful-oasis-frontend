@@ -9,8 +9,8 @@ export default function Layout() {
          <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="login" />
-            <Stack.Screen name="profile" />
             <Stack.Screen name="post/[id]" />
+            <Stack.Screen name="user/[id]" />
          </Stack>
       </Provider>
    );

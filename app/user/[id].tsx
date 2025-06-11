@@ -1,21 +1,54 @@
-import {router} from "expo-router";
 import React, {useState} from "react";
 import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
+
+import {router, useLocalSearchParams} from "expo-router";
+
 import tw from "@/utility/tw";
+
+import {PostId} from "@/schemas/postSchema";
+import {UserId} from "@/schemas/userSchema";
+
+import {useGetUserQuery} from "@/redux/api/usersApi";
+import {useAuthUser} from "@/hooks/auth/useAuthUser";
+import {typedMockPosts} from "@/mocks/mockPosts";
+
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
-import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {Button} from "@/components/Button/Button";
-import {typedMockPosts} from "@/mocks/mockPosts";
 import Thread from "@/components/Thread/ThreadCommentSection";
-import {PostId} from "@/schemas/postSchema";
+import {UserNotFound} from "@/components/NotFound/UserNotFound";
 
 export default function Index() {
-   const user = useUser();
+   const { id } = useLocalSearchParams();
+   const userId: UserId = Number(id);
+
+   const {
+      data: user,
+      isLoading,
+      isError,
+   } = useGetUserQuery(userId, {
+      skip: isNaN(userId),
+   });
+
+   const authUser = useAuthUser();
    const [posts, _setPosts] = useState(typedMockPosts);
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
+
+   if (typeof id !== "string" || isNaN(userId)) {
+      return <UserNotFound id={id} />;
+   }
+
+   if (isError && !isLoading) {
+      return <UserNotFound id={id} />;
+   }
+
+   if (isLoading || !user) {
+      return <Text style={tw`text-center mt-20`}>Loading...</Text>;
+   }
+
+   const isAuthUserProfile = authUser.id === userId;
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
@@ -39,6 +72,7 @@ export default function Index() {
                      username={"@" + user.username}
                      bio={user.profile.bio}
                      avatarUri={user.profile.profilePicture}
+                     showEditButton={isAuthUserProfile}
                   />
                </View>
             </View>
@@ -86,7 +120,7 @@ export default function Index() {
                   (
                      <PostCardList
                         posts={posts}
-                        user={user}
+                        user={authUser}
                         onView={(id: PostId) => {
                            router.push({
                               pathname: "/post/[id]",
@@ -110,8 +144,9 @@ export default function Index() {
                   <Thread
                      id={1}
                      isProfileScreen={false}
-                     onAuthorClick={() => {
+                     onAuthorClick={(authorId: UserId) => {
                         console.warn("Should lead to the profile of the user who posted the comment");
+                        router.push(`/user/${authorId}`);
                      }}
                      onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
                   />
