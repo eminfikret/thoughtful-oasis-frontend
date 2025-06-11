@@ -7,11 +7,18 @@ import {ClaimWithFactCheckSchema} from "@/schemas/claimSchema";
 
 export type PostId = number;
 
-
 export const PostResponseSchema = z3.object({
-   id: z3.number().brand<PostId>(),
-   title: z3.string(),
-   content: z3.string(),
+   id: z3.number(),
+   title: z3.string({
+      required_error: "Please enter a title.",
+   })
+      .min(1, { message: "Title cannot be empty." })
+      .max(100, { message: "Title cannot exceed 100 characters." }),
+   content: z3.string({
+      required_error: "Please enter some content.",
+   })
+      .min(1, { message: "Content cannot be empty." })
+      .max(2000, { message: "Content cannot exceed 2000 characters." }),
    channel: ChannelSchema.pick({id: true, name: true}),
    author: UserSchema.pick({id: true, username: true}),
    votes: VotesSchema,
@@ -20,15 +27,17 @@ export const PostResponseSchema = z3.object({
    createdAt: z3.coerce.date(),
    updatedAt: z3.coerce.date(),
 });
-
-export const createPostSchema = z3.object({
-   title: z3.string(),
-   content: z3.string(),
-   channelId: z3.number(),
-});
-
-
 export type Post = z3.infer<typeof PostResponseSchema>;
+
+export const CreatePostSchema = PostResponseSchema
+   .pick({ title: true, content: true })
+   .extend({
+      channelId: ChannelSchema.shape.id.refine(
+         (id) => id !== undefined,
+         { message: "Channel is required." }
+      ),
+   });
+export type CreatePost = z3.infer<typeof CreatePostSchema>;
 
 export const PostShortSchema = PostResponseSchema.pick({
    id: true,
