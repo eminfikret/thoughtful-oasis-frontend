@@ -1,7 +1,7 @@
 import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
 import { camelize } from "@/utility/camelize";
-import {CreatePost, Post, PostId, PostResponseSchema } from "@/schemas/postSchema";
+import {CreatePost, Post, PostId, PostResponseSchema, UpdatePost} from "@/schemas/postSchema";
 import { ListPayload } from "@/utility/listPlayload";
 import { decamelize } from "@/utility/decamelize";
 
@@ -33,6 +33,17 @@ export const postsApi = api.injectEndpoints({
             return PostResponseSchema.parse(camelized);
          },
       }),
+      updatePost: builder.mutation<Post, { id: PostId; data: UpdatePost }>({
+         query: ({ id, data }) => ({
+            url: `/posts/${id}/update/`,
+            method: HttpMethod.PUT,
+            body: decamelize(data),
+         }),
+         transformResponse: (res) => {
+            const camelized = camelize<Post>(res);
+            return PostResponseSchema.parse(camelized);
+         },
+      }),
       deletePost: builder.mutation<void, PostId>({
          query: (id) => ({
             url: `/posts/${id}/`,
@@ -45,5 +56,6 @@ export const postsApi = api.injectEndpoints({
 export const {
    useGetPostQuery,
    useGetPostsQuery,
-   useCreatePostMutation
+   useCreatePostMutation,
+   useUpdatePostMutation
 } = postsApi;
