@@ -38,6 +38,11 @@ export const CreatePostSchema = PostResponseSchema
    });
 export type CreatePost = z3.infer<typeof CreatePostSchema>;
 
+export const UpdatePostSchema = PostResponseSchema
+   .pick({ title: true, content: true })
+   .partial();
+export type UpdatePost = z3.infer<typeof UpdatePostSchema>;
+
 export const PostShortSchema = PostResponseSchema.pick({
    id: true,
    title: true,
