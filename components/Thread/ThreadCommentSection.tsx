@@ -12,12 +12,13 @@ import {
 } from "@/redux/api/commentsApi";
 import { ClaimsModal } from "../ClaimsModal/ClaimsModal";
 import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import {UserId} from "@/schemas/userSchema";
 
 interface CommentSectionProps {
    id: number;
    isProfileScreen?: boolean;
    onAdditionalButton: (id: number) => void;
-   onAuthorClick: (author: string) => void;
+   onAuthorClick: (authorId: UserId) => void;
 }
 
 
