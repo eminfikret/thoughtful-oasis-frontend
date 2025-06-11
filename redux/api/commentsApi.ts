@@ -9,6 +9,7 @@ import {
 } from "@/schemas/commentSchema";
 
 export const commentsApi = api.injectEndpoints({
+   overrideExisting: true,
    endpoints: (builder) => ({
       getComments: builder.query<Comment[], number>({
          query: (postId) => ({

@@ -5,6 +5,7 @@ import {decamelize} from "@/utility/decamelize";
 import {AnalyseClaim, AnalyseClaimResponse,} from "@/schemas/claimSchema";
 
 export const claimsApi = api.injectEndpoints ({
+   overrideExisting: true,
    endpoints: (builder) => ({
       analyseClaim: builder.mutation<AnalyseClaimResponse, AnalyseClaim>({
          query: (body) => ({

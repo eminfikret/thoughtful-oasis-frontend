@@ -12,7 +12,7 @@ export const ProfileSchema = z3.object({
 });
 
 export const UserSchema = z3.object({
-   id: z3.number().brand<UserId>(),
+   id: z3.number(),
    username: z3.string(),
    email: z3.string(),
    firstName: z3.string().optional().transform((val) => val ?? undefined),

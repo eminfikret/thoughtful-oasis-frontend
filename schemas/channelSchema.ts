@@ -5,7 +5,7 @@ import { UserSchema } from "@/schemas/userSchema";
 export type ChannelId = number;
 
 export const ChannelSchema = z3.object({
-   id: z3.number().brand<ChannelId>(),
+   id: z3.number(),
    name: z3.string(),
    description: z3.string(),
    slug: z3.string(),

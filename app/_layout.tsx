@@ -10,7 +10,6 @@ export default function Layout() {
             <Stack.Screen name="index" />
             <Stack.Screen name="login" />
             <Stack.Screen name="profile" />
-            <Stack.Screen name="create-post" />
             <Stack.Screen name="post/[id]" />
          </Stack>
       </Provider>

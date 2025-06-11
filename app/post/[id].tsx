@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
@@ -7,10 +7,12 @@ import { useGetPostQuery } from "@/redux/api/postsApi";
 import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { normalize } from "@/utility/normalize";
-import { Post } from "@/schemas/postSchema";
-import { PostNotFound } from "../../components/NotFound/PostNotFound";
+import {Post} from "@/schemas/postSchema";
+import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
 import { FactStatus } from "@/schemas/factCheckSchema";
+import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
+import {useUser} from "@/hooks/user/useUser";
 
 type ParsedContent =
    | { text: string }
@@ -85,6 +87,9 @@ export default function Index() {
    const { id } = useLocalSearchParams();
    const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
+   const user = useUser();
+   const [menuVisible, setMenuVisible] = useState(false);
+
    // Comment field state
    const [overlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
@@ -136,7 +141,24 @@ export default function Index() {
             <TopNavbar
                topLeftItem={"back"}
                showSearchIcon={true}
+               showMoreIcon={true}
+               onPressMore={() => setMenuVisible(true)}
             />
+            <PostMenuModal
+               isVisible={menuVisible}
+               post={post}
+               user={user}
+               onClose={() => setMenuVisible(false)}
+               onEdit={() => {
+                  setMenuVisible(false);
+                  router.replace({
+                     pathname: "/post/edit/[id]",
+                     params: {id: post.id}
+                  });
+               }}
+               onShare={() => {}}
+            />
+
             <ScrollView ref={scrollRef} contentContainerStyle={tw`p-4`}>
                {/* ----------- Title */}
                <Text
@@ -220,7 +242,6 @@ export default function Index() {
                         verdict={toVerdict(factCheck.verdict)}
                         summary={factCheck.summary}
                         sources={factCheck.sources}
-                        style={index === post.claims.length - 1 ? "mb-8" : ""}
                      />
                   );
                })}

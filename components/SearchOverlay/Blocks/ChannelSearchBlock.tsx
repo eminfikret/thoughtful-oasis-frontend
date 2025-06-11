@@ -3,9 +3,10 @@ import { useEffect } from "react";
 import { SearchBlockProps } from "../SearchOverlay";
 import { useGetChannelsQuery } from "@/redux/api/channelsApi";
 import tw from "@/utility/tw";
+import {Channel} from "@/schemas/channelSchema";
 
 interface ChannelSearchProps extends SearchBlockProps {
-   onSelect?: (arg: string) => void
+   onSelect?: (arg: Channel) => void
 }
 
 export const ChannelSearchBlock = ({
@@ -32,7 +33,7 @@ export const ChannelSearchBlock = ({
          <TouchableOpacity
             key={channel.id}
             style={tw`p-3 border-b border-primary-300`}
-            onPress={() => onSelect(channel.name)}
+            onPress={() => onSelect(channel)}
          >
             <Text>{channel.name}</Text>
          </TouchableOpacity>
