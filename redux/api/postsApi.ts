@@ -63,7 +63,7 @@ export const postsApi = api.injectEndpoints({
       }),
       deletePost: builder.mutation<void, PostId>({
          query: (id) => ({
-            url: `/posts/${id}/`,
+            url: `/posts/${id}/delete/`,
             method: HttpMethod.DELETE,
          }),
       }),
@@ -75,5 +75,6 @@ export const {
    useGetPostsQuery,
    useGetPostsByUserIdQuery,
    useCreatePostMutation,
-   useUpdatePostMutation
+   useUpdatePostMutation,
+   useDeletePostMutation
 } = postsApi;
