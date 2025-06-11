@@ -12,6 +12,7 @@ import SearchOverlay from "../SearchOverlay/SearchOverlay";
 import { ChannelSearchBlock } from "../SearchOverlay/Blocks/ChannelSearchBlock";
 import { UserSearchBlock } from "../SearchOverlay/Blocks/UserSearchBlock";
 import { PostSearchBlock } from "../SearchOverlay/Blocks/PostSearchBlock";
+import DotsIcon from "@/assets/icons/DotsIcon";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
@@ -19,6 +20,8 @@ type TopNavbarProps = {
    showCreatePostIcon?: boolean,
    showSearchIcon?: boolean,
    showSearchOveraly?: boolean
+   showMoreIcon?: boolean,
+   onPressMore?: () => void,
 };
 
 export const TopNavbar: FC<TopNavbarProps> = ({
@@ -26,7 +29,9 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    profilePictureUrl,
    showCreatePostIcon = false,
    showSearchIcon = false,
-   showSearchOveraly = true
+   showSearchOveraly = true,
+   showMoreIcon = false,
+   onPressMore,
 }) => {
    const [overlayVisible, setOverlayVisible] = useState(false);
    const router = useRouter();
@@ -79,6 +84,21 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                   >
                      <PlusIcon fill={tw.color("bg-primary-100")} />
                   </Button>}
+
+               {showMoreIcon && onPressMore && (
+                  <Button
+                     variant="secondary"
+                     size="small"
+                     style={tw`items-center justify-center rounded-full bg-primary-200 w-12 h-12 p-0`}
+                     onPress={onPressMore}
+                  >
+                     <DotsIcon
+                        width={40}
+                        height={40}
+                        fill={tw.color("bg-secondary-200")}
+                     />
+                  </Button>
+               )}
 
                {showSearchIcon &&
                   <Button
