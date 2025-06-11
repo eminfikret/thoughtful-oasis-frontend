@@ -18,10 +18,10 @@ import {UserId} from "@/schemas/userSchema";
 interface CommentProps {
    comment: Comment;
    depth: number;
-   onAdditionalButtonClick: (id: number) => void;
+   onAdditionalButtonClick?: (id: number) => void;
    onAuthorClick: (authorId: UserId) => void;
    isProfileScreen?: boolean;
-   onReplyClick: (id: number) => void;
+   onReplyClick?: (id: number) => void;
    onBlurbClick: (claims:
       ArrayOfClaimWithFactCheck |
       ArrayOfClaimWithAnalyzedFactCheck) => void;
@@ -32,19 +32,19 @@ export const CommentComponent: FC<CommentProps> = ({
    depth,
    onAdditionalButtonClick,
    onAuthorClick,
-   isProfileScreen,
+   isProfileScreen = false,
    onReplyClick,
    onBlurbClick
 }) => {
 
    let { id, author, createdAt, content, replyCount, claims } = comment;
-   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
+   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 || isProfileScreen });
    const [replies, setReplies] = useState<Comment[]>([]);
    const [localVotes, setLocalVotes] = useState({ ...comment.votes });
    const [customError, setCustomError] = useState<string | null>(null);
 
    const emitShowClaims = useCallback(() => {
-      onBlurbClick(comment.claims); // Fires one time with local payload
+      onBlurbClick(comment.claims);
    }, [comment.claims, onBlurbClick]);    
 
    useEffect(() => {
@@ -190,10 +190,10 @@ export const CommentComponent: FC<CommentProps> = ({
                onAgree={() => onUpvote(id)}
                onDisagree={() => onDownvote(id)} />
             <View style={tw`mt-0`}>
-               {isProfileScreen ? (
+               {isProfileScreen && onAdditionalButtonClick ? (
                   <ThreadButton onClick={() => onAdditionalButtonClick(id)} />
                ) : (
-                  <ReplyButton onClick={() => onReplyClick(id)} />
+                  <ReplyButton onClick={() => onReplyClick ? onReplyClick(id) : () => {}} />
                )}
             </View>
          </View>

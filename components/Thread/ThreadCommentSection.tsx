@@ -11,21 +11,20 @@ import {
    useReplyToCommentMutation
 } from "@/redux/api/commentsApi";
 import { ClaimsModal } from "../ClaimsModal/ClaimsModal";
-import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
 import {UserId} from "@/schemas/userSchema";
+import {
+   ArrayOfClaimWithAnalyzedFactCheck,
+   ArrayOfClaimWithFactCheck
+} from "@/schemas/claimSchema";
 
 interface CommentSectionProps {
    id: number;
-   isProfileScreen?: boolean;
-   onAdditionalButton: (id: number) => void;
    onAuthorClick: (authorId: UserId) => void;
 }
 
 
 export const ThreadCommentSection: FC<CommentSectionProps> = ({
    id,
-   isProfileScreen,
-   onAdditionalButton,
    onAuthorClick,
 }) => {
 
@@ -41,7 +40,6 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
 
    const handleBlurbClick = useCallback((claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
-      console.log("DISPATCH: Received claims", claims);
       setCurrentClaims(claims);
       setClaimsModalVisible(true);
    }, []);
@@ -104,35 +102,28 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                      key={comment.id}
                      comment={comment}
                      depth={0}
-                     onAdditionalButtonClick={onAdditionalButton}
-                     isProfileScreen={isProfileScreen}
                      onAuthorClick={onAuthorClick}
                      onReplyClick={handleReplyClick}
                      onBlurbClick={handleBlurbClick}
                   />
                ))}
             </ScrollView>
-
-            {!isProfileScreen && (
-               <>
-                  <CommentInputBar
-                     value={commentText}
-                     onPress={() => setOverlayVisible(true)}
-                     placeholder={replyingToId ? `Replying to comment ${replyingToId}...` : "Join the discussion..."}
-                  />
-                  <CommentInputOverlay
-                     visible={isOverlayVisible}
-                     value={commentText}
-                     onChange={setCommentText}
-                     onDismiss={() => {
-                        setOverlayVisible(false);
-                        setReplyingToId(null);
-                        setCommentText("");
-                     }}
-                     onSubmit={() => postComment(commentText)}
-                  />
-               </>
-            )}
+            <CommentInputBar
+               value={commentText}
+               onPress={() => setOverlayVisible(true)}
+               placeholder={replyingToId ? `Replying to comment ${replyingToId}...` : "Join the discussion..."}
+            />
+            <CommentInputOverlay
+               visible={isOverlayVisible}
+               value={commentText}
+               onChange={setCommentText}
+               onDismiss={() => {
+                  setOverlayVisible(false);
+                  setReplyingToId(null);
+                  setCommentText("");
+               }}
+               onSubmit={() => postComment(commentText)}
+            />
          </View>
       </>
    );
