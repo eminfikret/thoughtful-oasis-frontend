@@ -8,7 +8,7 @@ import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/Detecte
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { normalize } from "@/utility/normalize";
 import { Post } from "@/schemas/postSchema";
-import { PostNotFound } from "../../components/NotFound/PostNotFound";
+import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
 import { FactStatus } from "@/schemas/factCheckSchema";
 
@@ -220,7 +220,6 @@ export default function Index() {
                         verdict={toVerdict(factCheck.verdict)}
                         summary={factCheck.summary}
                         sources={factCheck.sources}
-                        style={index === post.claims.length - 1 ? "mb-8" : ""}
                      />
                   );
                })}
