@@ -28,8 +28,17 @@ export const ReplyToCommentSchema = z3.object({
    content: z3.string(),
 });
 
+export const ProfileCommentsSchema = z3.object({
+   count: z3.number(),
+   next: z3.string().nullable().optional(),
+   previous: z3.string().nullable().optional(),
+   results: z3.array(CommentSchema),
+});
+
 export type CreateComment = z3.infer<typeof CreateCommentSchema>;
 
 export type ReplyToComment = z3.infer<typeof ReplyToCommentSchema>;
 
 export type Comment = z3.infer<typeof CommentSchema>;
+
+export type ProfileComments = z3.infer<typeof ProfileCommentsSchema>;
