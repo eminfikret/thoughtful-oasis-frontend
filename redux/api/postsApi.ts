@@ -1,7 +1,13 @@
 import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
 import { camelize } from "@/utility/camelize";
-import {CreatePost, Post, PostId, PostResponseSchema, UpdatePost} from "@/schemas/postSchema";
+import {
+   CreatePost,
+   Post,
+   ProfilePosts,
+   PostId,
+   PostResponseSchema,
+   UpdatePost} from "@/schemas/postSchema";
 import { ListPayload } from "@/utility/listPlayload";
 import { decamelize } from "@/utility/decamelize";
 
@@ -22,6 +28,17 @@ export const postsApi = api.injectEndpoints({
          }),
          transformResponse: (res) => camelize<Post>(res),
       }),
+
+      getPostsByUserId: builder.query<ProfilePosts, number>({
+         query: (userId) => ({
+            url: "/posts/user/",
+            method: HttpMethod.GET,
+            params: decamelize({userId}),
+         }),
+         transformResponse: (res) => camelize<ProfilePosts>(res),
+
+      }),
+
       createPost: builder.mutation<Post, CreatePost>({
          query: (body) => ({
             url: "/posts/create/",
@@ -56,6 +73,7 @@ export const postsApi = api.injectEndpoints({
 export const {
    useGetPostQuery,
    useGetPostsQuery,
+   useGetPostsByUserIdQuery,
    useCreatePostMutation,
    useUpdatePostMutation
 } = postsApi;

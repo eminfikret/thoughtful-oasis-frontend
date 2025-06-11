@@ -38,7 +38,7 @@ export const commentsApi = api.injectEndpoints({
             params: decamelize({userId}),
          }),
          transformResponse: (res) =>
-            camelize(res),
+            camelize<ProfileComments>(res),
       }),
 
       createComment: builder.mutation<Comment, CreateComment>({
