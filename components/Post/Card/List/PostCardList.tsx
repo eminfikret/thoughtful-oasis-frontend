@@ -120,6 +120,7 @@ export const PostCardList = ({
                   <PostCard
                      post={post}
                      user={user}
+                     onView={() => onView(post.id)}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}
                      onEdit={() => onEdit(post.id)}

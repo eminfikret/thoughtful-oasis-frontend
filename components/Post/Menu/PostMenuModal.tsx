@@ -18,7 +18,7 @@ type PostMenuModalProps = Partial<ModalProps> & {
     onClose: () => void;
     onShare: () => void;
     onEdit?: () => void;
-    onDelete: (postId: PostId) => void;
+    onDelete?: (postId: PostId) => void;
     onBookmark?: () => void;
 };
 
@@ -112,13 +112,18 @@ export const PostMenuModal = ({
                      <View style={tw`items-center`}>
                         <View style={tw`w-full h-0.1 bg-primary-300`} />
                      </View>
-                      
-                     <TouchableOpacity
-                        onPress={() => onDelete(post.id)}
-                        style={tw`flex flex-row items-center py-3 gap-3`}>
-                        <TrashIcon width={20} height={20} fill={tw.color("red-500")} />
-                        <Text style={tw`text-base font-vegur text-red-500`}>Delete Post</Text>
-                     </TouchableOpacity>
+
+                     {onDelete && (
+                        <>
+                           <TouchableOpacity
+                              onPress={() => onDelete(post.id)}
+                              style={tw`flex flex-row items-center py-3 gap-3`}>
+                              <TrashIcon width={20} height={20} fill={tw.color("red-500")} />
+                              <Text style={tw`text-base font-vegur text-red-500`}>Delete Post</Text>
+                           </TouchableOpacity>
+                        </>
+                     )}
+
                   </>
                ) : (
                   <TouchableOpacity onPress={onBookmark} style={tw`flex flex-row items-center py-3 gap-3`}>
