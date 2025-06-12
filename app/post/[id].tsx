@@ -1,18 +1,19 @@
-import React, { useRef, useState } from "react";
-import { Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
-import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
-import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
-import { useGetPostQuery } from "@/redux/api/postsApi";
-import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { normalize } from "@/utility/normalize";
+import React, {useRef, useState} from "react";
+import {Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View, TouchableOpacity} from "react-native";
+import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
+import {useGetPostQuery} from "@/redux/api/postsApi";
+import {DetectedClaim, DetectedClaimRef, toVerdict} from "@/components/DetectedClaim/DetectedClaim";
+import {useLocalSearchParams, useRouter} from "expo-router";
+import {normalize} from "@/utility/normalize";
 import {Post} from "@/schemas/postSchema";
-import { PostNotFound } from "@/components/NotFound/PostNotFound";
+import {PostNotFound} from "@/components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
-import { FactStatus } from "@/schemas/factCheckSchema";
+import {FactStatus} from "@/schemas/factCheckSchema";
 import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
 import {useAuthUser} from "@/hooks/auth/useAuthUser";
+import CommentSection from "@/components/Thread/ThreadCommentSection";
+import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
+import DotsIcon from "@/assets/icons/DotsIcon";
 
 type ParsedContent =
    | { text: string }
@@ -23,7 +24,7 @@ const findMatchInContent = (content: string, normalizedClaim: string): { start: 
       for (let len = 1; len <= content.length - i; len++) {
          const slice = content.slice(i, i + len);
          if (normalize(slice) === normalizedClaim) {
-            return { start: i + 1, end: i + len }; // start + 1, because usually the extracted claims are full sentences, and those start with a space
+            return {start: i + 1, end: i + len}; // start + 1, because usually the extracted claims are full sentences, and those start with a space
          }
       }
    }
@@ -42,7 +43,7 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 
    // where does each claim appear (first time)
    for (const current of post.claims) {
-      const { id, extractedClaim } = current.claim;
+      const {id, extractedClaim} = current.claim;
       const verdict = current.factCheck.verdict;
       const normalizedClaim = normalize(extractedClaim);
 
@@ -69,47 +70,47 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 
    for (const match of matches) {
       if (cursor < match.start) {
-         segments.push({ text: content.slice(cursor, match.start) });
+         segments.push({text: content.slice(cursor, match.start)});
       }
-      segments.push({ link: { id: match.id, text: match.text, verdict: match.verdict } });
+      segments.push({link: {id: match.id, text: match.text, verdict: match.verdict}});
       cursor = match.end;
    }
 
    // push remaining text, taking into account position
    if (cursor < content.length) {
-      segments.push({ text: content.slice(cursor) });
+      segments.push({text: content.slice(cursor)});
    }
 
    return segments;
 };
 
 export default function Index() {
-   const { id } = useLocalSearchParams();
+   const {id} = useLocalSearchParams();
    const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    const authUser = useAuthUser();
    const [menuVisible, setMenuVisible] = useState(false);
 
-   // Comment field state
-   const [overlayVisible, setOverlayVisible] = useState(false);
-   const [commentText, setCommentText] = useState("");
+   const [showClaimsTab, setShowClaimsTab] = useState(true);
+   const [showCommentsTab, setShowCommentsTab] = useState(false);
+
 
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
-   const blockRefs = useRef<Record<string, DetectedClaimRef| null>>({}); // another for the claims blocks
+   const blockRefs = useRef<Record<string, DetectedClaimRef | null>>({}); // another for the claims blocks
 
    const router = useRouter();
 
-   const { data, isError, isLoading } = useGetPostQuery(postId, {
+   const {data, isError, isLoading} = useGetPostQuery(postId, {
       skip: isNaN(postId),
    });
 
    if (typeof id !== "string" || isNaN(postId)) {
-      return <PostNotFound id={id} />;
+      return <PostNotFound id={id}/>;
    }
 
    if (isError && !isLoading) {
-      return <PostNotFound id={id} />;
+      return <PostNotFound id={id}/>;
    }
 
    if (isLoading || !data) {
@@ -122,7 +123,7 @@ export default function Index() {
       const target = blockRefs.current[id];
       if (target && scrollRef.current) {
          target.measure((_x, _y, _w, _h, _px, pageY) => {
-            scrollRef.current?.scrollTo({ y: pageY - 150, animated: true });
+            scrollRef.current?.scrollTo({y: pageY - 150, animated: true});
             target.animateHighlight();
          });
       }
@@ -156,8 +157,10 @@ export default function Index() {
                      params: {id: post.id}
                   });
                }}
-               onDelete={()=> {}}
-               onShare={() => {}}
+               onDelete={() => {
+               }}
+               onShare={() => {
+               }}
             />
 
             <ScrollView ref={scrollRef} contentContainerStyle={tw`p-4`}>
@@ -167,7 +170,7 @@ export default function Index() {
                >{post.title}</Text>
 
                {/* ----------- Posted on & Author */}
-               <View style={tw`flex-row`} >
+               <View style={tw`flex-row`}>
                   <Text
                      style={tw`font-vegur-light text-base`}
                   >
@@ -226,14 +229,23 @@ export default function Index() {
                   })}
                </Text>
 
-               {/* ----------- Detected claims block */}
-               {/* ----------- Divider and text */}
-               <View style={tw`mt-10 w-full h-[0.3rem] bg-secondary-100`} />
-               <View style={tw`text-blue-500 underline mb-4`} />
+               {/* ----------- Expandable Tabs for Claims and Comments */}
+               <View style={tw`mt-5 w-full mb-4`}>
+                  <View style={tw`mb-2`}>
+                     <TouchableOpacity
+                        style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
+                        onPress={() => setShowClaimsTab((prev) => !prev)}
+                        activeOpacity={0.7}
+                     >
+                        <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Claims </Text>
+                        {showClaimsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/> :
+                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/>}
+                     </TouchableOpacity>
+                  </View>
+               </View>
 
-               {/* ----------- Claims */}
-               {post.claims.map((item, index) => {
-                  const { factCheck } = item;
+               {showClaimsTab && post.claims.map((item, index) => {
+                  const {factCheck} = item;
                   return (
                      <DetectedClaim
                         key={index}
@@ -245,22 +257,30 @@ export default function Index() {
                      />
                   );
                })}
+
+               <View style={tw` w-full mb-4`}>
+                  <View style={tw`mb-2`}>
+                     <TouchableOpacity
+                        style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
+                        onPress={() => setShowCommentsTab((prev) => !prev)}
+                        activeOpacity={0.7}
+                     >
+                        <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Comments </Text>
+                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/> :
+                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/>}
+                     </TouchableOpacity>
+                  </View>
+               </View>
+
+               {showCommentsTab && (
+                  <CommentSection
+                     id={post.id}
+                     onAuthorClick={(authorId: number) => {
+                        router.push(`/user/${authorId}`);
+                     }}
+                  />
+               )}
             </ScrollView>
-
-            <CommentInputBar
-               value={commentText}
-               onPress={() => setOverlayVisible(true)}
-            />
-
-            <View style={tw`flex-1`}>
-               <CommentInputOverlay
-                  visible={overlayVisible}
-                  value={commentText}
-                  onChange={setCommentText}
-                  onDismiss={() => setOverlayVisible(false)}
-                  onSubmit={(text) => console.log(text)}
-               />
-            </View>
          </KeyboardAvoidingView>
       </SafeAreaView>
    );
