@@ -96,7 +96,7 @@ export default function Index() {
 
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
-   const blockRefs = useRef<Record<string, DetectedClaimRef | null | null>>({}); // another for the claims blocks
+   const blockRefs = useRef<Record<string, DetectedClaimRef| null>>({}); // another for the claims blocks
 
    const router = useRouter();
 
@@ -156,6 +156,7 @@ export default function Index() {
                      params: {id: post.id}
                   });
                }}
+               onDelete={()=> {}}
                onShare={() => {}}
             />
 
