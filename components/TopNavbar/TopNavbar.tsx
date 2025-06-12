@@ -43,7 +43,6 @@ export const TopNavbar: FC<TopNavbarProps> = ({
          <View style={tw`w-16 h-16 items-center justify-center`}>
             <Image
                // Different use of the require syntax than importing a functional module
-
                source={require("@/assets/images/logo_short.png")}
                style={tw`w-full h-full`}
             />

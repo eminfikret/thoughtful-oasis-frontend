@@ -7,17 +7,17 @@ export const usersApi = api.injectEndpoints({
    endpoints: (builder) => ({
       getUsers: builder.query<User[], void>({
          query: () => ({
-            url: "/posts/",
+            url: "/users/",
             method: HttpMethod.GET
          }),
          transformResponse: (res) => camelize<User[]>(res),
       }),
-      getUser: builder.query<User, string>({
+      getUser: builder.query<User[], string>({
          query: (postId) => ({
             url: `/users/${postId}/`,
             method: HttpMethod.GET,
          }),
-         transformResponse: (res) => camelize<User>(res),
+         transformResponse: (res) => camelize<User[]>(res),
       }),
    }),
 });

@@ -5,6 +5,7 @@ import { Button } from "../Button/Button";
 
 export type SearchBlockProps = {
    query: string;
+   isEmpty: boolean;
    onLoadingChange: (loading: boolean) => void;
 };
 

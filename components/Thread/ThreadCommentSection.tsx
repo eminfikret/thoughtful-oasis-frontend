@@ -40,7 +40,6 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
 
    const handleBlurbClick = useCallback((claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
-      console.log("DISPATCH: Received claims", claims);
       setCurrentClaims(claims);
       setClaimsModalVisible(true);
    }, []);

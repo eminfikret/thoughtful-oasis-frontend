@@ -5,14 +5,27 @@ import {CreatePost, Post, PostId, PostResponseSchema, UpdatePost} from "@/schema
 import { ListPayload } from "@/utility/listPlayload";
 import { decamelize } from "@/utility/decamelize";
 
+type PostsQueryParams = {
+   limit?: number,
+   offset?: number,
+   search?: string
+}
+
 export const postsApi = api.injectEndpoints({
    overrideExisting: true,
    endpoints: (builder) => ({
-      getPosts: builder.query<ListPayload<Post>, void>({
-         query: () => ({
-            url: "/posts/",
-            method: HttpMethod.GET
-         }),
+      getPosts: builder.query<ListPayload<Post>, PostsQueryParams>({
+         query: (args) => {
+            const { limit, offset, search } = args;
+            let fullUrl = "/posts/?";
+            if (limit) fullUrl = `${fullUrl}&limit=${limit}`;
+            if (offset) fullUrl = `${fullUrl}&offset=${offset}`;
+            if (search) fullUrl = `${fullUrl}&search=${search}`;
+            return {
+               url: fullUrl,
+               method: HttpMethod.GET
+            };
+         },
          transformResponse: (res) => camelize<ListPayload<Post>>(res),
       }),
       getPost: builder.query<Post, PostId>({
