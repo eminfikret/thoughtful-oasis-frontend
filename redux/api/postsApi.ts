@@ -39,6 +39,14 @@ export const postsApi = api.injectEndpoints({
 
       }),
 
+      getHomefeedPosts: builder.query<ProfilePosts, void>({
+         query: () => ({
+            url: "/posts/homepage/",
+            method: HttpMethod.GET,
+         }),
+         transformResponse: (res) => camelize<ProfilePosts>(res),
+      }),
+
       createPost: builder.mutation<Post, CreatePost>({
          query: (body) => ({
             url: "/posts/create/",
@@ -74,6 +82,7 @@ export const {
    useGetPostQuery,
    useGetPostsQuery,
    useGetPostsByUserIdQuery,
+   useGetHomefeedPostsQuery,
    useCreatePostMutation,
    useUpdatePostMutation,
    useDeletePostMutation
