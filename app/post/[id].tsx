@@ -14,6 +14,7 @@ import {useAuthUser} from "@/hooks/auth/useAuthUser";
 import CommentSection from "@/components/Thread/ThreadCommentSection";
 import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import DotsIcon from "@/assets/icons/DotsIcon";
+import {PostCardStatus} from "@/components/Post/Card/Status/PostCardStatus";
 
 type ParsedContent =
    | { text: string }
@@ -132,6 +133,27 @@ export default function Index() {
    const segments = buildRenderableContent(post);
    const postDate: Date = new Date(post.createdAt);
 
+   const returnStatus = (): "supported" | "contradicted" | "not_found" | undefined => {
+      if (!post.claims || post.claims.length === 0) {
+         return "not_found";
+      }
+      const statusCount: Record<"supported" | "contradicted" | "not_found", number> = {
+         supported: 0,
+         contradicted: 0,
+         not_found: 0,
+      };
+
+      post.claims.forEach(claim => {
+         const verdict = claim.factCheck.verdict as "supported" | "contradicted" | "not_found";
+         if (statusCount[verdict] !== undefined) {
+            statusCount[verdict]++;
+         }
+      });
+
+      const sorted = Object.entries(statusCount).sort((a, b) => b[1] - a[1]);
+      return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
+   };
+
    return (
       <SafeAreaView style={tw`flex-1 bg-primary-100`}>
          <KeyboardAvoidingView
@@ -163,7 +185,12 @@ export default function Index() {
                }}
             />
 
-            <ScrollView ref={scrollRef} contentContainerStyle={tw`p-4`}>
+            <ScrollView
+               ref={scrollRef}
+               contentContainerStyle={tw`p-4`}
+               showsVerticalScrollIndicator={false}
+
+            >
                {/* ----------- Title */}
                <Text
                   style={tw`font-vegur-bold text-3xl`}
@@ -200,11 +227,11 @@ export default function Index() {
 
                {/* ----------- Date */}
                <Text
-                  style={tw`font-vegur-light text-xs mb-5`}
+                  style={tw`font-vegur-light text-xs mb-3`}
                >{postDate.getDay()}/{postDate.getMonth()}/{postDate.getFullYear()}</Text>
 
                {/* ----------- Post content */}
-               <Text style={tw`flex-row flex-wrap`}>
+               <Text style={tw`flex-row flex-wrap mb-3`}>
                   {segments.map((item, index) => {
                      if ("text" in item) {
                         return <Text key={index}>{item.text}</Text>;
@@ -229,8 +256,13 @@ export default function Index() {
                   })}
                </Text>
 
+               <PostCardStatus
+                  disableView={true}
+                  status={returnStatus()}
+               />
+
                {/* ----------- Expandable Tabs for Claims and Comments */}
-               <View style={tw`mt-5 w-full mb-4`}>
+               <View style={tw`mt-1 w-full mb-1 mt-3`}>
                   <View style={tw`mb-2`}>
                      <TouchableOpacity
                         style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
@@ -238,8 +270,8 @@ export default function Index() {
                         activeOpacity={0.7}
                      >
                         <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Claims </Text>
-                        {showClaimsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/> :
-                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/>}
+                        {showClaimsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/> :
+                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/>}
                      </TouchableOpacity>
                   </View>
                </View>
@@ -266,8 +298,8 @@ export default function Index() {
                         activeOpacity={0.7}
                      >
                         <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Comments </Text>
-                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/> :
-                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-secondary-200")}/>}
+                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/> :
+                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/>}
                      </TouchableOpacity>
                   </View>
                </View>

@@ -24,10 +24,11 @@ const statusTag = tv({
 
 interface PostCardStatusProps {
    status?: FactStatus;
-   onView: () => void;
+   disableView?: boolean;
+   onView?: () => void;
 }
 
-export const PostCardStatus = ({ status, onView }: PostCardStatusProps) => {
+export const PostCardStatus = ({ status, disableView, onView }: PostCardStatusProps) => {
    return (
       <View style={tw`flex-row items-center justify-between gap-4`}>
          {status && (
@@ -41,12 +42,14 @@ export const PostCardStatus = ({ status, onView }: PostCardStatusProps) => {
                </View>
             </>
          )}
+         {!disableView && (
+            <TouchableOpacity onPress={onView}>
+               <Text style={tw`font-vegur-bold text-2xl text-secondary-100`}>
+                  View
+               </Text>
+            </TouchableOpacity>
+         )}
 
-         <TouchableOpacity onPress={onView}>
-            <Text style={tw`font-vegur-bold text-2xl text-secondary-100`}>
-                View
-            </Text>
-         </TouchableOpacity>
       </View>
    );
 };
