@@ -1,5 +1,15 @@
-import React, {useRef, useState} from "react";
-import {Text, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, View, TouchableOpacity} from "react-native";
+import React, {useEffect, useRef, useState} from "react";
+import {
+   Text,
+   SafeAreaView,
+   KeyboardAvoidingView,
+   Platform,
+   ScrollView,
+   View,
+   TouchableOpacity,
+   RefreshControl,
+   ActivityIndicator
+} from "react-native";
 import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 import {useGetPostQuery} from "@/redux/api/postsApi";
 import {DetectedClaim, DetectedClaimRef, toVerdict} from "@/components/DetectedClaim/DetectedClaim";
@@ -15,6 +25,10 @@ import CommentSection from "@/components/Thread/ThreadCommentSection";
 import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import DotsIcon from "@/assets/icons/DotsIcon";
 import {PostCardStatus} from "@/components/Post/Card/Status/PostCardStatus";
+import {useCreateCommentMutation, useGetCommentsQuery, useReplyToCommentMutation} from "@/redux/api/commentsApi";
+import {Comment} from "@/schemas/commentSchema";
+import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
+import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 
 type ParsedContent =
    | { text: string }
@@ -86,14 +100,19 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 };
 
 export default function Index() {
+
+
    const {id} = useLocalSearchParams();
    const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    const authUser = useAuthUser();
    const [menuVisible, setMenuVisible] = useState(false);
 
+   const [isOverlayVisible, setOverlayVisible] = useState(false);
+   const [commentText, setCommentText] = useState("");
    const [showClaimsTab, setShowClaimsTab] = useState(true);
    const [showCommentsTab, setShowCommentsTab] = useState(false);
+   const [replyingToId, setReplyingToId] = useState<number | null>(null);
 
 
    // Refs to control scroll position
@@ -102,9 +121,67 @@ export default function Index() {
 
    const router = useRouter();
 
-   const {data, isError, isLoading} = useGetPostQuery(postId, {
+   const [refreshing, setRefreshing] = useState(false);
+   const { data: postData, isError, isLoading, refetch: refetchPost } = useGetPostQuery(postId, {
       skip: isNaN(postId),
    });
+
+   const { data: commentsData, isLoading: commentsLoading, refetch: refetchComments } = useGetCommentsQuery(postId);
+
+   const [comments, setComments] = useState<Comment[]>([]);
+
+   useEffect(() => {
+      if (commentsData) {
+         setComments(commentsData);
+      }
+   }, [commentsData]);
+
+   const [contentLoading, setContentLoading] = useState(false);
+
+   const [handleReply] = useReplyToCommentMutation();
+   const [handleCreate] = useCreateCommentMutation();
+
+   const onPostCommentOrReply = async (text: string, parentId: number | null) => {
+      setContentLoading(true);
+      try {
+         if (parentId !== null) {
+            await handleReply({ parentCommentId: parentId, content: text });
+         } else {
+            await handleCreate({ postId: postId, content: text });
+         }
+         setCommentText("");
+         setOverlayVisible(false);
+         setReplyingToId(null);
+         onRefresh();
+      } finally {
+         setContentLoading(false);
+      }
+   };
+
+   const postComment = async (text: string) => {
+      await onPostCommentOrReply(text, replyingToId);
+   };
+
+
+   if (contentLoading || commentsLoading || isLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
+
+   const onRefresh = async () => {
+      setRefreshing(true);
+      try {
+         await Promise.all([
+            refetchPost(),
+            refetchComments()
+         ]);
+      } finally {
+         setRefreshing(false);
+      }
+   };
 
    if (typeof id !== "string" || isNaN(postId)) {
       return <PostNotFound id={id}/>;
@@ -114,11 +191,11 @@ export default function Index() {
       return <PostNotFound id={id}/>;
    }
 
-   if (isLoading || !data) {
+   if (isLoading || !postData) {
       return <Text>Loading...</Text>;
    }
 
-   const post = data;
+   const post = postData;
 
    const scrollToId = (id: number) => {
       const target = blockRefs.current[id];
@@ -153,6 +230,7 @@ export default function Index() {
       const sorted = Object.entries(statusCount).sort((a, b) => b[1] - a[1]);
       return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
    };
+
 
    return (
       <SafeAreaView style={tw`flex-1 bg-primary-100`}>
@@ -189,7 +267,9 @@ export default function Index() {
                ref={scrollRef}
                contentContainerStyle={tw`p-4`}
                showsVerticalScrollIndicator={false}
-
+               refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+               }
             >
                {/* ----------- Title */}
                <Text
@@ -262,19 +342,24 @@ export default function Index() {
                />
 
                {/* ----------- Expandable Tabs for Claims and Comments */}
-               <View style={tw`mt-1 w-full mb-1 mt-3`}>
-                  <View style={tw`mb-2`}>
-                     <TouchableOpacity
-                        style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
-                        onPress={() => setShowClaimsTab((prev) => !prev)}
-                        activeOpacity={0.7}
-                     >
-                        <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Claims </Text>
-                        {showClaimsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/> :
-                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/>}
-                     </TouchableOpacity>
+               {post.claims && post.claims.length > 0 && (
+                  <View style={tw`mt-1 w-full mb-1 mt-3`}>
+                     <View style={tw`mb-2`}>
+                        <TouchableOpacity
+                           style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
+                           onPress={() => setShowClaimsTab((prev) => !prev)}
+                           activeOpacity={0.7}
+                        >
+                           <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Claims </Text>
+                           {showClaimsTab ? (
+                              <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />
+                           ) : (
+                              <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />
+                           )}
+                        </TouchableOpacity>
+                     </View>
                   </View>
-               </View>
+               )}
 
                {showClaimsTab && post.claims.map((item, index) => {
                   const {factCheck} = item;
@@ -290,7 +375,7 @@ export default function Index() {
                   );
                })}
 
-               <View style={tw` w-full mb-4`}>
+               <View style={tw` w-full mb-4 mt-1`}>
                   <View style={tw`mb-2`}>
                      <TouchableOpacity
                         style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
@@ -306,13 +391,36 @@ export default function Index() {
 
                {showCommentsTab && (
                   <CommentSection
-                     id={post.id}
+                     id={postId}
+                     setOverlayVisible={setOverlayVisible}
+                     setReplyingToId={setReplyingToId}
+                     comments={comments}
                      onAuthorClick={(authorId: number) => {
                         router.push(`/user/${authorId}`);
                      }}
                   />
                )}
             </ScrollView>
+            {showCommentsTab && (
+               <>
+                  <CommentInputBar
+                     value={commentText}
+                     onPress={() => setOverlayVisible(true)}
+                     placeholder={replyingToId ? `Replying to comment ${replyingToId}...` : "Join the discussion..."}
+                  />
+                  <CommentInputOverlay
+                     visible={isOverlayVisible}
+                     value={commentText}
+                     onChange={setCommentText}
+                     onDismiss={() => {
+                        setOverlayVisible(false);
+                        setReplyingToId(null);
+                        setCommentText("");
+                     }}
+                     onSubmit={() => postComment(commentText)}
+                  />
+               </>
+            )}
          </KeyboardAvoidingView>
       </SafeAreaView>
    );

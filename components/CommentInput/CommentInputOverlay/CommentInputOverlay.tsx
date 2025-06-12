@@ -1,4 +1,9 @@
-import { FC, useEffect, useRef, useState } from "react";
+import {
+   FC,
+   useEffect,
+   useRef,
+   useState
+} from "react";
 import {
    TextInput,
    TouchableWithoutFeedback,
@@ -39,8 +44,6 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
    const [isAnalysing, setIsAnalysing] = useState(false);
    const [lastAnalysedText, setLastAnalysedText] = useState<string>("");
    const [handleAnalyse] = useAnalyseClaimMutation();
-
-   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
 
    useEffect(() => {
       if (!visible) return;
@@ -106,11 +109,14 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
       <TouchableWithoutFeedback onPress={() => {
          onDismiss();
       }}>
-         <Animated.View style={[tw`absolute inset-0 z-50`, {backgroundColor: "rgba(0,0,0,0.15)", opacity: fadeAnim}]}>
+         <Animated.View style={[tw`absolute inset-0 z-50`, {backgroundColor: "transparent", opacity: fadeAnim}]}>
             <TouchableWithoutFeedback>
                <KeyboardAvoidingView
-                  behavior={Platform.OS === "ios" ? "padding" : "height"}
-                  style={tw`absolute bottom-0 left-0 right-0 bg-primary-100 px-4 pt-3 pb-5`}
+                  behavior={Platform.OS === "ios" ? "padding" : undefined}
+                  style={[
+                     tw`absolute bottom-0 left-0 right-0 bg-primary-100 px-4 pt-3 pb-5`,
+                  ]}
+                  keyboardVerticalOffset={60}
                >
                   <View style={tw`flex-row items-end mb-3`}>
                      <ScrollView
