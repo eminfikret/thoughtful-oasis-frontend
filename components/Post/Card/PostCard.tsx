@@ -1,49 +1,111 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-
 import tw from "@/utility/tw";
-import { Post } from "@/schemas/postSchema";
+import {Post, PostId} from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
-// import { PostCardStatus } from "@/components/Post/Card/Status/PostCardStatus";
 import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
 import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
+import {
+   useDownvotePostMutation,
+   useUpvotePostMutation
+} from "@/redux/api/votesApi";
+import PopUpNotification from "@/components/PopUpNotification";
 
 
 interface PostCardProps {
     post: Post;
     user: User;
     onOpenPost: () => void;
-    // onViewStatus: () => void;
-    onUpvote: () => void;
-    onDownvote: () => void;
     onComment: () => void;
-    onDelete: () => void;
     onEdit: () => void;
     onShare: () => void;
     onBookmark: () => void;
+    onDelete: (postId: PostId) => void;
 }
 
 export const PostCard = ({
    post,
    user,
    onOpenPost,
-   // onViewStatus,
-   onUpvote,
-   onDownvote,
    onComment,
-   onDelete,
    onEdit,
    onShare,
-   onBookmark
+   onBookmark,
+   onDelete
 }: PostCardProps) => {
    const [menuVisible, setMenuVisible] = useState(false);
-    
+   const [localVotes, setLocalVotes] = useState({ ...post.votes });
+   const [handleDownvote] = useDownvotePostMutation();
+   const [handleUpvote] = useUpvotePostMutation();
+   const [customError, setCustomError] = useState<string | null>(null);
+
+   const onUpvote = async (postId: number) => {
+      if (!postId) return;
+      try {
+         const votesRes = await handleUpvote(postId);
+         if (votesRes.data) {
+            setLocalVotes(prev => {
+               const updated = { ...prev };
+               if (votesRes.data.action === "added") {
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               } else if (votesRes.data.action === "removed") {
+                  updated.upvotes -= 1;
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.data.action === "changed") {
+                  updated.downvotes -= 1;
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
+      }
+   };
+
+   const onDownvote = async (postId: number) => {
+      if (!postId) return;
+      try {
+         const votesRes = await handleDownvote(postId);
+         if (votesRes.data) {
+            setLocalVotes(prev => {
+               const updated = { ...prev };
+               if (votesRes.data.action === "added") {
+                  updated.downvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               } else if (votesRes.data.action === "removed") {
+                  updated.downvotes -= 1;
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.data.action === "changed") {
+                  updated.downvotes += 1;
+                  updated.upvotes -= 1;
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
+      }
+   };
    return (
       <View style={tw`gap-2`}>
          <TouchableOpacity onPress={onOpenPost}>
             <Text style={tw`font-vegur text-lg text-secondary-300`}>
-               <Text style={tw`font-vegur-light text-secondary-300`}>{post.createdAt.toLocaleDateString()}</Text> on{" "}
+               <Text style={tw`font-vegur-light text-secondary-300`}>{new Date(post.createdAt).toDateString()}</Text> on{" "}
                <Text style={tw`font-vegur-bold text-secondary-300`}>{post.channel.name}</Text> by{" "}
                <Text style={tw`font-vegur-medium text-secondary-300`}>@{post.author.username}</Text>
             </Text>
@@ -51,15 +113,18 @@ export const PostCard = ({
             <Text numberOfLines={4} style={tw`font-vegur text-sm text-black`}>{post.content}</Text>
          </TouchableOpacity>
 
+         {customError && (
+            <PopUpNotification text={customError} type={"error"} />
+         )}
+
          <PostCardActions
-            votes={post.votes}
-            onUpvote={onUpvote}
-            onDownvote={onDownvote}
+            id={post.id}
+            votes={localVotes}
+            onUpvote={() => onUpvote(post.id)}
+            onDownvote={() => onDownvote(post.id)}
             onComment={onComment}
             onMore={() => setMenuVisible(true)}
          />
-
-         {/*<PostCardStatus status={"contradicted"} onView={onViewStatus} />*/}
 
          <PostMenuModal
             isVisible={menuVisible}

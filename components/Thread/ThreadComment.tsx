@@ -1,4 +1,9 @@
-import React, { FC, useState, useCallback, useEffect } from "react";
+import {
+   FC,
+   useState,
+   useCallback,
+   useEffect
+} from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import tw from "@/utility/tw";
 import { ThreadUpvoteAndDownvote } from "@/components/Thread/ThreadUpvoteAndDownvote";
@@ -12,16 +17,20 @@ import {
    useDownvoteCommentMutation,
    useUpvoteCommentMutation
 } from "@/redux/api/votesApi";
-import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import {
+   ArrayOfClaimWithAnalyzedFactCheck,
+   ArrayOfClaimWithFactCheck
+} from "@/schemas/claimSchema";
 import {UserId} from "@/schemas/userSchema";
+import {PostId} from "@/schemas/postSchema";
 
 interface CommentProps {
    comment: Comment;
    depth: number;
-   onAdditionalButtonClick: (id: number) => void;
    onAuthorClick: (authorId: UserId) => void;
+   onCommentClick?: (postId: PostId) => void;
    isProfileScreen?: boolean;
-   onReplyClick: (id: number) => void;
+   onReplyClick?: (id: number) => void;
    onBlurbClick: (claims:
       ArrayOfClaimWithFactCheck |
       ArrayOfClaimWithAnalyzedFactCheck) => void;
@@ -30,21 +39,21 @@ interface CommentProps {
 export const CommentComponent: FC<CommentProps> = ({
    comment,
    depth,
-   onAdditionalButtonClick,
    onAuthorClick,
-   isProfileScreen,
+   onCommentClick,
+   isProfileScreen = false,
    onReplyClick,
    onBlurbClick
 }) => {
 
-   let { id, author, createdAt, content, replyCount, claims } = comment;
-   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 });
+   let { id, author, createdAt, content, replyCount, claims, postId } = comment;
+   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 || isProfileScreen });
    const [replies, setReplies] = useState<Comment[]>([]);
    const [localVotes, setLocalVotes] = useState({ ...comment.votes });
    const [customError, setCustomError] = useState<string | null>(null);
 
    const emitShowClaims = useCallback(() => {
-      onBlurbClick(comment.claims); // Fires one time with local payload
+      onBlurbClick(comment.claims);
    }, [comment.claims, onBlurbClick]);    
 
    useEffect(() => {
@@ -190,10 +199,10 @@ export const CommentComponent: FC<CommentProps> = ({
                onAgree={() => onUpvote(id)}
                onDisagree={() => onDownvote(id)} />
             <View style={tw`mt-0`}>
-               {isProfileScreen ? (
-                  <ThreadButton onClick={() => onAdditionalButtonClick(id)} />
+               {isProfileScreen && onCommentClick ? (
+                  <ThreadButton onClick={() => onCommentClick(postId)} />
                ) : (
-                  <ReplyButton onClick={() => onReplyClick(id)} />
+                  onReplyClick ? <ReplyButton onClick={() => onReplyClick(id)} /> : null
                )}
             </View>
          </View>
@@ -205,7 +214,7 @@ export const CommentComponent: FC<CommentProps> = ({
                      key={reply.id}
                      comment={reply}
                      depth={depth + 1}
-                     onAdditionalButtonClick={onAdditionalButtonClick}
+                     onCommentClick={onCommentClick}
                      isProfileScreen={isProfileScreen}
                      onAuthorClick={onAuthorClick}
                      onReplyClick={onReplyClick}

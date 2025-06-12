@@ -5,7 +5,9 @@ import {decamelize} from "@/utility/decamelize";
 import {
    CommentSchema,
    CreateComment,
-   Comment, ReplyToComment
+   Comment,
+   ReplyToComment,
+   ProfileComments
 } from "@/schemas/commentSchema";
 
 export const commentsApi = api.injectEndpoints({
@@ -27,6 +29,16 @@ export const commentsApi = api.injectEndpoints({
          }),
          transformResponse: (res) =>
             camelize(res),
+      }),
+
+      getCommentsByUserId: builder.query<ProfileComments, number>({
+         query: (userId) => ({
+            url: "/comments/user/",
+            method: HttpMethod.GET,
+            params: decamelize({userId}),
+         }),
+         transformResponse: (res) =>
+            camelize<ProfileComments>(res),
       }),
 
       createComment: builder.mutation<Comment, CreateComment>({
@@ -59,6 +71,7 @@ export const commentsApi = api.injectEndpoints({
 export const {
    useGetCommentsQuery,
    useGetRepliesByParentIdQuery,
+   useGetCommentsByUserIdQuery,
    useCreateCommentMutation,
    useReplyToCommentMutation,
 } = commentsApi;
