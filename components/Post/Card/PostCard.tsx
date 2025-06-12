@@ -1,16 +1,14 @@
-import { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import {useState} from "react";
+import {Text, TouchableOpacity, View} from "react-native";
 import tw from "@/utility/tw";
 import {Post, PostId} from "@/schemas/postSchema";
-import { User } from "@/schemas/userSchema";
+import {User} from "@/schemas/userSchema";
 
-import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
-import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
-import {
-   useDownvotePostMutation,
-   useUpvotePostMutation
-} from "@/redux/api/votesApi";
+import {PostCardActions} from "@/components/Post/Card/Actions/PostCardActions";
+import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
+import {useDownvotePostMutation, useUpvotePostMutation} from "@/redux/api/votesApi";
 import PopUpNotification from "@/components/PopUpNotification";
+import {PostCardStatus} from "@/components/Post/Card/Status/PostCardStatus";
 
 
 interface PostCardProps {
@@ -18,10 +16,11 @@ interface PostCardProps {
     user: User;
     onOpenPost: () => void;
     onComment: () => void;
-    onEdit: () => void;
+    onEdit?: () => void;
     onShare: () => void;
+    onView: () => void;
     onBookmark: () => void;
-    onDelete: (postId: PostId) => void;
+    onDelete?: (postId: PostId) => void;
 }
 
 export const PostCard = ({
@@ -31,6 +30,7 @@ export const PostCard = ({
    onComment,
    onEdit,
    onShare,
+   onView,
    onBookmark,
    onDelete
 }: PostCardProps) => {
@@ -101,6 +101,28 @@ export const PostCard = ({
          }
       }
    };
+
+   const returnStatus = (): "supported" | "contradicted" | "not_found" | undefined => {
+      if (!post.claims || post.claims.length === 0) {
+         return "not_found";
+      }
+      const statusCount: Record<"supported" | "contradicted" | "not_found", number> = {
+         supported: 0,
+         contradicted: 0,
+         not_found: 0,
+      };
+
+      post.claims.forEach(claim => {
+         const verdict = claim.factCheck.verdict as "supported" | "contradicted" | "not_found";
+         if (statusCount[verdict] !== undefined) {
+            statusCount[verdict]++;
+         }
+      });
+
+      const sorted = Object.entries(statusCount).sort((a, b) => b[1] - a[1]);
+      return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
+   };
+
    return (
       <View style={tw`gap-2`}>
          <TouchableOpacity onPress={onOpenPost}>
@@ -124,6 +146,11 @@ export const PostCard = ({
             onDownvote={() => onDownvote(post.id)}
             onComment={onComment}
             onMore={() => setMenuVisible(true)}
+         />
+
+         <PostCardStatus
+            onView={onView}
+            status={returnStatus()}
          />
 
          <PostMenuModal
