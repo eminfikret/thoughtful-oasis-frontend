@@ -13,6 +13,6 @@ export const ThreadProfileCommentIsEmpty: FC = () => (
          style={tw`w-20 h-20 mb-4`}
          resizeMode="contain"
       />
-      <Text style={tw`text-lg text-vegur-bold text-center text-secondary-300`}>No comments yet</Text>
+      <Text style={tw`text-lg font-vegur-bold text-center text-secondary-300`}>No comments yet</Text>
    </View>
 );
