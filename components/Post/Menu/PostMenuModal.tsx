@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import Modal, { ModalProps } from "react-native-modal";
 
 import tw from "@/utility/tw";
-import { Post } from "@/schemas/postSchema";
+import {Post, PostId} from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
 import ShareIcon from "@/assets/icons/ShareIcon";
@@ -18,7 +18,7 @@ type PostMenuModalProps = Partial<ModalProps> & {
     onClose: () => void;
     onShare: () => void;
     onEdit?: () => void;
-    onDelete?: () => void;
+    onDelete?: (postId: PostId) => void;
     onBookmark?: () => void;
 };
 
@@ -33,7 +33,7 @@ export const PostMenuModal = ({
    isVisible = false,
    backdropOpacity = 0.3,
 }: PostMenuModalProps) => {
-   const isOwner = user.id === post.author.id;
+   const isOwner = user.id === post.author.id && user.username === post.author.username;
 
    return (
       <Modal
@@ -45,11 +45,18 @@ export const PostMenuModal = ({
          style={tw`flex flex-col justify-center items-center`}
       >
          <View style={tw`w-80 bg-primary-100 rounded-2xl gap-3 p-4 shadow-xl`}>
-            <View style={tw`flex-row justify-between items-start`}>
-               <View style={tw`flex-col gap-2`}>
+            <View style={tw`flex-col justify-between items-start gap-3`}>
+               <View style={tw`flex-row justify-between w-full`}>
                   <Text style={tw`text-lg font-vegur-bold text-secondary-300`}>
-                        Post Menu
+                     Post Menu
                   </Text>
+
+                  <TouchableOpacity onPress={onClose} style={tw`p-1`}>
+                     <CrossIcon width={18} height={18} fill={tw.color("bg-secondary-300")} />
+                  </TouchableOpacity>
+               </View>
+
+               <View style={tw`flex-col gap-2`}>
                   <View style={tw`flex flex-col`}>
                      <Text
                         style={tw`text-sm font-vegur`}
@@ -83,10 +90,6 @@ export const PostMenuModal = ({
                      </Text>
                   </View>
                </View>
-
-               <TouchableOpacity onPress={onClose} style={tw`p-1`}>
-                  <CrossIcon width={18} height={18} fill={tw.color("bg-secondary-300")} />
-               </TouchableOpacity>
             </View>
 
             <View style={tw`flex flex-col gap-1`}>
@@ -109,11 +112,18 @@ export const PostMenuModal = ({
                      <View style={tw`items-center`}>
                         <View style={tw`w-full h-0.1 bg-primary-300`} />
                      </View>
-                      
-                     <TouchableOpacity onPress={onDelete} style={tw`flex flex-row items-center py-3 gap-3`}>
-                        <TrashIcon width={20} height={20} fill={tw.color("red-500")} />
-                        <Text style={tw`text-base font-vegur text-red-500`}>Delete Post</Text>
-                     </TouchableOpacity>
+
+                     {onDelete && (
+                        <>
+                           <TouchableOpacity
+                              onPress={() => onDelete(post.id)}
+                              style={tw`flex flex-row items-center py-3 gap-3`}>
+                              <TrashIcon width={20} height={20} fill={tw.color("red-500")} />
+                              <Text style={tw`text-base font-vegur text-red-500`}>Delete Post</Text>
+                           </TouchableOpacity>
+                        </>
+                     )}
+
                   </>
                ) : (
                   <TouchableOpacity onPress={onBookmark} style={tw`flex flex-row items-center py-3 gap-3`}>

@@ -26,7 +26,7 @@ export const ThreadUpvoteAndDownvote = ({
                <Button
                   variant="secondary"
                   size="small"
-                  onPress={() =>onDisagree(id)}
+                  onPress={() => onDisagree(id)}
                   style={tw.style(
                      "bg-transparent",
                   )}

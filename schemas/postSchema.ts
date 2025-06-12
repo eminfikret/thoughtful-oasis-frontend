@@ -29,6 +29,15 @@ export const PostResponseSchema = z3.object({
 });
 export type Post = z3.infer<typeof PostResponseSchema>;
 
+export const ProfilePostsSchema = z3.object({
+   count: z3.number(),
+   next: z3.string().nullable().optional(),
+   previous: z3.string().nullable().optional(),
+   results: z3.array(PostResponseSchema),
+});
+
+export type ProfilePosts = z3.infer<typeof ProfilePostsSchema>;
+
 export const CreatePostSchema = PostResponseSchema
    .pick({ title: true, content: true })
    .extend({

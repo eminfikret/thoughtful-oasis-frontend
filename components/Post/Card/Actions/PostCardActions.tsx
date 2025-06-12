@@ -1,24 +1,27 @@
 import React from "react";
-import { View } from "react-native";
+import {View} from "react-native";
 
 import tw from "@/utility/tw";
-import { Votes } from "@/schemas/voteSchema";
+import {Votes} from "@/schemas/voteSchema";
 
 import DotsIcon from "@/assets/icons/DotsIcon";
 import ChatIcon from "@/assets/icons/ChatIcon";
 
-import { Button } from "@/components/Button/Button";
-import { VoteToggle } from "@/components/Vote/Toggle/VoteToggle";
+import {Button} from "@/components/Button/Button";
+import {VoteToggle} from "@/components/Vote/Toggle/VoteToggle";
+import {PostId} from "@/schemas/postSchema";
 
 interface PostCardActionsProps {
-    votes: Votes;
-    onUpvote: () => void;
-    onDownvote: () => void;
-    onComment: () => void;
-    onMore: () => void;
+   id: PostId;
+   votes: Votes;
+   onUpvote: (postId: PostId) => void;
+   onDownvote: (postId: PostId) => void;
+   onComment: () => void;
+   onMore: () => void;
 }
 
 export const PostCardActions = ({
+   id,
    votes,
    onUpvote,
    onDownvote,
@@ -29,11 +32,13 @@ export const PostCardActions = ({
       <View style={tw`flex-row items-center justify-between`}>
          <View style={tw`flex-row items-center justify-between gap-2`}>
             <VoteToggle
+               id={id}
+               voted ={votes.voted}
                upvotes={votes.upvotes}
                downvotes={votes.downvotes}
                isUpvote={votes.isUpvote}
-               onUpvote={onUpvote}
-               onDownvote={onDownvote}
+               onUpvote={() => onUpvote(id)}
+               onDownvote={() => onDownvote(id)}
             />
 
             <Button
@@ -44,7 +49,7 @@ export const PostCardActions = ({
             >
                <ChatIcon
                   style={tw`w-5.5 h-5.5`}
-                  fill={tw.color("bg-secondary-200")} />
+                  fill={tw.color("bg-secondary-200")}/>
             </Button>
          </View>
 
@@ -56,7 +61,7 @@ export const PostCardActions = ({
          >
             <DotsIcon
                style={tw`w-9 h-9`}
-               fill={tw.color("bg-secondary-200")} />
+               fill={tw.color("bg-secondary-200")}/>
          </Button>
       </View>
    );

@@ -1,21 +1,52 @@
-import {router} from "expo-router";
 import React, {useState} from "react";
 import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
+
+import {router, useLocalSearchParams} from "expo-router";
+
 import tw from "@/utility/tw";
+
+import {PostId} from "@/schemas/postSchema";
+import {UserId} from "@/schemas/userSchema";
+
+import {useGetUserQuery} from "@/redux/api/usersApi";
+import {useAuthUser} from "@/hooks/auth/useAuthUser";
+
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
-import {useUser} from "@/hooks/user/useUser";
 import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
 import {Button} from "@/components/Button/Button";
-import {typedMockPosts} from "@/mocks/mockPosts";
-import Thread from "@/components/Thread/ThreadCommentSection";
-import {PostId} from "@/schemas/postSchema";
+import Thread from "@/components/Thread/ThreadCommentProfileSection";
+import {UserNotFound} from "@/components/NotFound/UserNotFound";
 
 export default function Index() {
-   const user = useUser();
-   const [posts, _setPosts] = useState(typedMockPosts);
+   const {id} = useLocalSearchParams();
+   const userId: UserId = Number(id);
+
+   const {
+      data: user,
+      isLoading,
+      isError,
+   } = useGetUserQuery(userId, {
+      skip: isNaN(userId),
+   });
+
+   const authUser = useAuthUser();
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
+
+   if (typeof id !== "string" || isNaN(userId)) {
+      return <UserNotFound id={id}/>;
+   }
+
+   if (isError && !isLoading) {
+      return <UserNotFound id={id}/>;
+   }
+
+   if (isLoading || !user) {
+      return <Text style={tw`text-center mt-20`}>Loading...</Text>;
+   }
+
+   const isAuthUserProfile = authUser.id === userId;
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
@@ -39,6 +70,7 @@ export default function Index() {
                      username={"@" + user.username}
                      bio={user.profile.bio}
                      avatarUri={user.profile.profilePicture}
+                     showEditButton={isAuthUserProfile}
                   />
                </View>
             </View>
@@ -72,48 +104,45 @@ export default function Index() {
                      <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
                   </Button>
                </View>
-
-               <Button
-                  variant={"secondary"}
-                  size={"small"}
-               >
-                  <Text style={tw`font-vegur-medium text-lg text-primary-100`}>New Post</Text>
-               </Button>
             </View>
 
             <View style={tw`flex-1 px-2`}>
                {selectedTab === "posts" ?
                   (
                      <PostCardList
-                        posts={posts}
-                        user={user}
+                        user={authUser}
                         onView={(id: PostId) => {
                            router.push({
                               pathname: "/post/[id]",
-                              params: { id }
+                              params: {id}
                            });
                         }}
-                        onUpvote={(_postId) => {}}
-                        onDownvote={(_postId) => {}}
-                        onComment={(_postId) => {}}
-                        onShare={(_postId) => {}}
+                        onComment={(_postId) => {
+                           router.push({
+                              pathname: "/post/[id]",
+                              params: {id}
+                           });
+                        }}
+                        onShare={(_postId) => {
+                        }}
                         onEdit={(id: PostId) => {
                            router.replace({
                               pathname: "/post/edit/[id]",
-                              params: { id }
+                              params: {id}
                            });
                         }}
-                        onBookmark={(_postId) => {}}
-                        onDelete={(_postId) => {}}
+                        onBookmark={(_postId) => {
+                        }}
                      />
                   ) :
                   <Thread
-                     id={1}
-                     isProfileScreen={false}
-                     onAuthorClick={() => {
-                        console.warn("Should lead to the profile of the user who posted the comment");
+                     userId={userId}
+                     onAuthorClick={(authorId: UserId) => {
+                        router.push(`/user/${authorId}`);
                      }}
-                     onAdditionalButton={() => console.warn("Should lead to the post where comment is from")}
+                     onCommentClick={(postId: PostId) => {
+                        router.push(`/post/${postId}`);
+                     }}
                   />
                }
             </View>
