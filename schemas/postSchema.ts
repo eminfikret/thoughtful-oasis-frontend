@@ -19,6 +19,7 @@ export const PostResponseSchema = z3.object({
    })
       .min(1, { message: "Content cannot be empty." })
       .max(2000, { message: "Content cannot exceed 2000 characters." }),
+   xml: z3.string(),
    channel: ChannelSchema.pick({id: true, name: true}),
    author: UserSchema.pick({id: true, username: true}),
    votes: VotesSchema,
