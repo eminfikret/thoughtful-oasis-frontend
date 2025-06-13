@@ -9,20 +9,25 @@ import { Channel } from "@/schemas/channelSchema";
 
 interface ChannelSearchProps extends SearchBlockProps {
    onSelect?: (arg: Channel) => void;
+   showAllOnEmptyQuery?: boolean;
+   showTitle?: boolean;
+   limit: number;
 }
 
 export const ChannelSearchBlock = ({
    query,
+   limit,
    onLoadingChange,
    onSelect = () => { },
+   showAllOnEmptyQuery = false,
+   showTitle = true,
 }: ChannelSearchProps) => {
    const [channels, setChannels] = useState<Channel[]>([]);
    const [offset, setOffset] = useState(0);
    const [hasMore, setHasMore] = useState(true);
    const [prevQuery, setPrevQuery] = useState("");
 
-   const limit = 7;
-   const shouldSkip = query.trim() === "";
+   const shouldSkip = query.trim() === "" && !showAllOnEmptyQuery;
 
    const { data, isFetching, isError } = useGetChannelsQuery(
       { search: query, limit, offset },
@@ -57,11 +62,11 @@ export const ChannelSearchBlock = ({
       onLoadingChange(isFetching);
    }, [isFetching, onLoadingChange]);
 
-   if (channels.length === 0 || query === "") return null;
+   if (channels.length === 0 || (!showAllOnEmptyQuery && query === "")) return null;
 
    return (
       <View style={tw`mb-6`}>
-         <Text style={tw`text-lg font-bold mb-2`}>Channels</Text>
+         {showTitle && <Text style={tw`text-lg font-bold mb-2`}>Channels</Text>}
 
          {shouldSkip && <Text>Nothing found</Text>}
 
