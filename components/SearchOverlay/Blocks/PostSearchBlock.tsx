@@ -35,6 +35,7 @@ export const PostSearchBlock = ({
    useEffect(() => {
       if (!data?.results) return;
 
+
       setPosts((prev) => {
          if (query !== prevQuery || offset === 0) {
             return data.results;
@@ -65,7 +66,15 @@ export const PostSearchBlock = ({
                style={tw`p-3 border-b border-primary-300`}
                onPress={() => onSelect(post)}
             >
-               <Text>{post.title}</Text>
+               <Text style={tw`text-secondary-300`}>
+                  <Text>@{post.author.username}{"\t"}</Text>
+                  <Text style={tw`font-vegur-light`}>{new Date(post.createdAt).toDateString()}</Text>
+               </Text>
+               <Text style={tw`text-secondary-300 text-lg`}>{post.title}</Text>
+               <Text
+                  numberOfLines={1}
+                  style={tw`font-vegur-medium`}
+               >{post.content}</Text>
             </TouchableOpacity>
          ))}
 

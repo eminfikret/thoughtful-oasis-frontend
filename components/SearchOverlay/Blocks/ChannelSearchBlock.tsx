@@ -76,7 +76,11 @@ export const ChannelSearchBlock = ({
                style={tw`p-3 border-b border-primary-300`}
                onPress={() => onSelect(channel)}
             >
-               <Text>{channel.name}</Text>
+               <Text>
+                  <Text style={tw`text-secondary-300 text-lg`}>!</Text>
+                  <Text style={tw`text-secondary-200 text-xl`}>{channel.name}</Text>
+               </Text>
+               <Text style={tw`font-vegur-light`}>{channel.description}</Text>
             </TouchableOpacity>
          ))}
 
