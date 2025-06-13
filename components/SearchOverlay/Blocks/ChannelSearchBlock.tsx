@@ -5,6 +5,8 @@ import { useGetChannelsQuery } from "@/redux/api/channelsApi";
 import tw from "@/utility/tw";
 import { Channel } from "@/schemas/channelSchema";
 
+// TODO: With the most recent adjustments, I recon all different Blocks can be made a single component with nice set of props, but I won't be spending time on it now. 
+
 interface ChannelSearchProps extends SearchBlockProps {
    onSelect?: (arg: Channel) => void;
 }
@@ -12,13 +14,14 @@ interface ChannelSearchProps extends SearchBlockProps {
 export const ChannelSearchBlock = ({
    query,
    onLoadingChange,
-   onSelect = () => {},
+   onSelect = () => { },
 }: ChannelSearchProps) => {
    const [channels, setChannels] = useState<Channel[]>([]);
    const [offset, setOffset] = useState(0);
    const [hasMore, setHasMore] = useState(true);
+   const [prevQuery, setPrevQuery] = useState("");
 
-   const limit = 3;
+   const limit = 7;
    const shouldSkip = query.trim() === "";
 
    const { data, isFetching, isError } = useGetChannelsQuery(
@@ -31,24 +34,30 @@ export const ChannelSearchBlock = ({
       setOffset(0);
       setHasMore(true);
    }, [query]);
-   
+
    // append new results to existing
    useEffect(() => {
       if (!data?.results) return;
 
       setChannels((prev) => {
-         // if it's a new query or first page, replace
-         return offset === 0 ? data.results : [...prev, ...data.results];
+         // if the query has changed, or we're on the first page, replace
+         if (query !== prevQuery || offset === 0) {
+            return data.results;
+         }
+         // otherwise append
+         return [...prev, ...data.results];
       });
 
-      // determine if there's more to fetch
       setHasMore(data.results.length === limit);
-   }, [data, offset]);
-   
+      setPrevQuery(query); // update the tracked query AFTER processing
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [data]);
 
    useEffect(() => {
       onLoadingChange(isFetching);
    }, [isFetching, onLoadingChange]);
+
+   if (channels.length === 0 || query === "") return null;
 
    return (
       <View style={tw`mb-6`}>
@@ -75,7 +84,7 @@ export const ChannelSearchBlock = ({
             </TouchableOpacity>
          )}
 
-         {isFetching && offset > 0 && <Text>Loading more...</Text>}
+         {(isFetching && offset > 0) && <Text>Loading more...</Text>}
 
          {isError && <Text style={tw`text-red-500`}>Error loading channels</Text>}
       </View>

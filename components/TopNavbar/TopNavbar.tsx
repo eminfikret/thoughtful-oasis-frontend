@@ -13,7 +13,7 @@ import { ChannelSearchBlock } from "../SearchOverlay/Blocks/ChannelSearchBlock";
 import { UserSearchBlock } from "../SearchOverlay/Blocks/UserSearchBlock";
 import { PostSearchBlock } from "../SearchOverlay/Blocks/PostSearchBlock";
 import DotsIcon from "@/assets/icons/DotsIcon";
-import {useAuthUser} from "@/hooks/auth/useAuthUser";
+import { useAuthUser } from "@/hooks/auth/useAuthUser";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
@@ -129,6 +129,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <UserSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
+                           onSelect={(user) => router.push(`/user/${user.id}`)}
                         />)
                   }, {
                      key: "channels",
@@ -136,6 +137,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <ChannelSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
+                           onSelect={(channel) => router.push(`/channel/${channel.id}`)}
                         />)
                   }, {
                      key: "posts",
@@ -143,6 +145,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <PostSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
+                           onSelect={(post) => router.push(`/post/${post.id}`)}
                         />)
                   }
                ]}
