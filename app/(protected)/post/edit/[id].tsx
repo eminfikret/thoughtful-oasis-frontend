@@ -1,4 +1,4 @@
-import React, {useMemo} from "react";
+import React, { useMemo } from "react";
 import {
    View,
    ScrollView,
@@ -8,31 +8,30 @@ import {
    SafeAreaView,
    TextInput, TouchableWithoutFeedback, Keyboard,
 } from "react-native";
-import {Controller, useForm} from "react-hook-form";
-import {useLocalSearchParams, useRouter} from "expo-router";
-import {zodResolver} from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { router, useLocalSearchParams } from "expo-router";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import tw from "@/utility/tw";
 
-import {useGetPostQuery, useUpdatePostMutation} from "@/redux/api/postsApi";
-import {useAnalyseClaim} from "@/hooks/claim/useAnalyseClaim";
+import { useGetPostQuery, useUpdatePostMutation } from "@/redux/api/postsApi";
+import { useAnalyseClaim } from "@/hooks/claim/useAnalyseClaim";
 
-import {UpdatePost, UpdatePostSchema} from "@/schemas/postSchema";
+import { UpdatePost, UpdatePostSchema } from "@/schemas/postSchema";
 
-import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
-import {Button} from "@/components/Button/Button";
-import {PanelGroup} from "@/components/Panel/Group/PanelGroup";
-import {Panel} from "@/components/Panel/Panel";
-import {PanelDivider} from "@/components/Panel/Divider/PanelDivider";
-import {ChannelDropdown} from "@/components/Channel/Dropdown/ChannelDropdown";
-import {DetectedClaim} from "@/components/DetectedClaim/DetectedClaim";
-import {PostNotFound} from "@/components/NotFound/PostNotFound";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
+import { Button } from "@/components/Button/Button";
+import { PanelGroup } from "@/components/Panel/Group/PanelGroup";
+import { Panel } from "@/components/Panel/Panel";
+import { PanelDivider } from "@/components/Panel/Divider/PanelDivider";
+import { ChannelDropdown } from "@/components/Channel/Dropdown/ChannelDropdown";
+import { DetectedClaim } from "@/components/DetectedClaim/DetectedClaim";
+import { PostNotFound } from "@/components/NotFound/PostNotFound";
+import { AppRoute } from "@/constants/routes";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
    const postId = typeof id === "string" ? parseInt(id, 10) : NaN;
-
-   const router = useRouter();
 
    const { data: post, refetch, isError, isLoading } = useGetPostQuery(postId, {
       skip: isNaN(postId),
@@ -54,11 +53,8 @@ export default function Index() {
    const onSubmit = async (formData: UpdatePost) => {
       await updatePost({ id: postId, data: formData }).unwrap().then(async () => {
          await refetch();
-         router.replace({
-            pathname: "/post/[id]",
-            params: { id: postId },
-         });
-      }).catch((_err: any) => {});
+         router.replace(AppRoute.Post(postId));
+      }).catch((_err: any) => { });
    };
 
    const isContentChanged = content !== post?.content;
@@ -137,7 +133,7 @@ export default function Index() {
                      </View>
 
                      <View style={tw`px-5 py-3 flex-row justify-between items-start bg-primary-100`}>
-                        <ChannelDropdown placeholder={post?.channel.name} disabled/>
+                        <ChannelDropdown placeholder={post?.channel.name} disabled />
 
                         <Button
                            variant="secondary"
@@ -162,7 +158,7 @@ export default function Index() {
                   <Text style={tw`text-xl font-vegur-bold text-secondary-300 mb-2`}>
                      Detected claims:
                   </Text>
-                  { hasNoContent ? (
+                  {hasNoContent ? (
                      <Text style={tw`font-vegur text-secondary-300`}>Enter a claim to analyze.</Text>
                   ) : isAnalysing ? (
                      <Text style={tw`font-vegur text-primary-300 mb-2`}>Analyzing content...</Text>

@@ -5,7 +5,7 @@ import CrossIcon from "@/assets/icons/CrossIcon";
 import SearchIcon from "@/assets/icons/SearchIcon";
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import PlusIcon from "@/assets/icons/PlusIcon";
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
 import tw from "@/utility/tw";
 import { Avatar } from "../User/Avatar/Avatar";
 import SearchOverlay from "../SearchOverlay/SearchOverlay";
@@ -13,6 +13,10 @@ import { ChannelSearchBlock } from "../SearchOverlay/Blocks/ChannelSearchBlock";
 import { UserSearchBlock } from "../SearchOverlay/Blocks/UserSearchBlock";
 import { PostSearchBlock } from "../SearchOverlay/Blocks/PostSearchBlock";
 import DotsIcon from "@/assets/icons/DotsIcon";
+import LeaveIcon from "@/assets/icons/LeaveIcon";
+import { useAppDispatch } from "@/redux/hooks";
+import { clearSession } from "@/redux/slices/authSlice";
+import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
 
 type TopNavbarProps = {
@@ -34,10 +38,10 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    showMoreIcon = false,
    onPressMore,
 }) => {
-   const { id } = useAuthUser();
+   const user = useAuthUser();
 
    const [overlayVisible, setOverlayVisible] = useState(false);
-   const router = useRouter();
+   const dispatch = useAppDispatch();
 
    let TopLeftComponent = (<Text>Something went wrong</Text>);
    switch (topLeftItem) {
@@ -58,7 +62,10 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             style={tw`p-0 bg-transparent shadow-none`}
             onPress={() => router.back()}
          >
-            <ArrowLeftIcon width={38} height={38} fill={tw.color("bg-secondary-300")} />
+            <ArrowLeftIcon
+               width={38}
+               height={38}
+               fill={tw.color("bg-secondary-300")} />
          </Button>
       );
       break;
@@ -68,11 +75,21 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             style={tw`p-0 bg-transparent shadow-none`}
             onPress={() => router.back()}
          >
-            <CrossIcon width={38} height={38} fill={tw.color("bg-secondary-300")} />
+            <CrossIcon
+               width={38}
+               height={38}
+               fill={tw.color("bg-secondary-300")} />
          </Button>
       );
       break;
    }
+
+   const handleLogOut = () => {
+      dispatch(clearSession());
+      router.replace(AppRoute.Login);
+   };
+
+   if (!user) return null;
 
    return (
       <>
@@ -81,7 +98,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
             <View style={tw`flex flex-row items-center gap-3`}>
                {showCreatePostIcon &&
                   <Button
-                     onPress={() => router.push("/post/create")}
+                     onPress={() => router.push(AppRoute.CreatePost)}
                      style={tw`p-3`}
                   >
                      <PlusIcon fill={tw.color("bg-primary-100")} />
@@ -112,10 +129,16 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                }
 
                <Avatar
-                  onPress={() => router.push(`/user/${id}`)}
+                  onPress={() => router.push(AppRoute.User(user.id))}
                   uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
                   size="md"
                />
+               <Button
+                  onPress={handleLogOut}
+                  style={tw`p-3`}
+               >
+                  <LeaveIcon stroke={tw.color("bg-primary-100")} />
+               </Button>
             </View>
          </View >
          {showSearchOverlay &&
@@ -129,15 +152,16 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <UserSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(user) => router.push(`/user/${user.id}`)}
+                           onSelect={(user) => router.push(AppRoute.User(user.id))}
                         />)
                   }, {
                      key: "channels",
                      render: (query, onLoadingChange) => (
                         <ChannelSearchBlock
+                           limit={7}
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(channel) => router.push(`/channel/${channel.id}`)}
+                           onSelect={(channel) => router.push(AppRoute.Channel(channel.id))}
                         />)
                   }, {
                      key: "posts",
@@ -145,7 +169,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <PostSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(post) => router.push(`/post/${post.id}`)}
+                           onSelect={(post) => router.push(AppRoute.Post(post.id))}
                         />)
                   }
                ]}

@@ -1,25 +1,26 @@
-import React, {useState} from "react";
-import {View, SafeAreaView, Text, KeyboardAvoidingView, Platform} from "react-native";
+import React, { useState } from "react";
+import { View, SafeAreaView, Text, KeyboardAvoidingView, Platform } from "react-native";
 
-import {router, useLocalSearchParams} from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import tw from "@/utility/tw";
 
-import {PostId} from "@/schemas/postSchema";
-import {UserId} from "@/schemas/userSchema";
+import { PostId } from "@/schemas/postSchema";
+import { UserId } from "@/schemas/userSchema";
 
-import {useGetUserQuery} from "@/redux/api/usersApi";
-import {useAuthUser} from "@/hooks/auth/useAuthUser";
+import { useGetUserQuery } from "@/redux/api/usersApi";
 
 import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
-import {PostCardList} from "@/components/Post/Card/List/PostCardList";
-import {ProfileHeader} from "@/components/User/Profile/ProfileHeader";
-import {Button} from "@/components/Button/Button";
+import { PostCardList } from "@/components/Post/Card/List/PostCardList";
+import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
+import { Button } from "@/components/Button/Button";
 import Thread from "@/components/Thread/ThreadCommentProfileSection";
-import {UserNotFound} from "@/components/NotFound/UserNotFound";
+import { UserNotFound } from "@/components/NotFound/UserNotFound";
+import { AppRoute } from "@/constants/routes";
+import { useAuthUser } from "@/hooks/auth/useAuthUser";
 
 export default function Index() {
-   const {id} = useLocalSearchParams();
+   const { id } = useLocalSearchParams();
    const userId: UserId = Number(id);
 
    const {
@@ -35,17 +36,18 @@ export default function Index() {
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    if (typeof id !== "string" || isNaN(userId)) {
-      return <UserNotFound id={id}/>;
+      return <UserNotFound id={id} />;
    }
 
    if (isError && !isLoading) {
-      return <UserNotFound id={id}/>;
+      return <UserNotFound id={id} />;
    }
 
    if (isLoading || !user) {
       return <Text style={tw`text-center mt-20`}>Loading...</Text>;
    }
 
+   if (!authUser) return null;
    const isAuthUserProfile = authUser.id === userId;
 
    return (
@@ -61,7 +63,7 @@ export default function Index() {
                         <ArrowLeftIcon
                            width={43}
                            height={34}
-                           fill={tw.color("bg-secondary-300")}/>
+                           fill={tw.color("bg-secondary-300")} />
                      </Button>
                   </View>
 
@@ -76,7 +78,7 @@ export default function Index() {
             </View>
 
             <View style={tw`items-center`}>
-               <View style={tw`w-36 h-1 bg-secondary-200`}/>
+               <View style={tw`w-36 h-1 bg-secondary-200`} />
             </View>
 
             <View style={tw`flex-row items-center justify-between p-4`}>
@@ -112,24 +114,15 @@ export default function Index() {
                      <PostCardList
                         user={authUser}
                         onView={(id: PostId) => {
-                           router.push({
-                              pathname: "/post/[id]",
-                              params: {id}
-                           });
+                           router.push(AppRoute.Post(id));
                         }}
-                        onComment={(_postId) => {
-                           router.push({
-                              pathname: "/post/[id]",
-                              params: {id}
-                           });
+                        onComment={(id: PostId) => {
+                           router.push(AppRoute.Post(id));
                         }}
                         onShare={(_postId) => {
                         }}
                         onEdit={(id: PostId) => {
-                           router.replace({
-                              pathname: "/post/edit/[id]",
-                              params: {id}
-                           });
+                           router.push(AppRoute.EditPost(id));
                         }}
                         onBookmark={(_postId) => {
                         }}
@@ -138,10 +131,10 @@ export default function Index() {
                   <Thread
                      userId={userId}
                      onAuthorClick={(authorId: UserId) => {
-                        router.push(`/user/${authorId}`);
+                        router.push(AppRoute.User(authorId));
                      }}
                      onCommentClick={(postId: PostId) => {
-                        router.push(`/post/${postId}`);
+                        router.push(AppRoute.Post(postId));
                      }}
                   />
                }

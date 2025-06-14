@@ -1,7 +1,8 @@
 import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
 import { camelize } from "@/utility/camelize";
-import {User, UserId, UserSchema} from "@/schemas/userSchema";
+import { User, UserId, UserSchema } from "@/schemas/userSchema";
+import { ListPayload } from "@/utility/listPlayload";
 
 type UsersQueryParams = {
    limit?: number,
@@ -24,7 +25,7 @@ export const usersApi = api.injectEndpoints({
                method: HttpMethod.GET
             };
          },
-         transformResponse: (res) => camelize<User[]>(res),
+         transformResponse: (res) => camelize<ListPayload<User>>(res),
       }),
       getUser: builder.query<User, UserId>({
          query: (postId) => ({
