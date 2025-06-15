@@ -1,7 +1,7 @@
 import { HttpMethod } from "@/constants/http";
 import { api } from "./api";
 import { camelize } from "@/utility/camelize";
-import {Channel, ChannelId, ChannelSchema} from "@/schemas/channelSchema";
+import {Channel, ChannelId, ChannelSchema, CreateChannel, UpdateChannel} from "@/schemas/channelSchema";
 import { ListPayload } from "@/utility/listPlayload";
 import {Post, PostResponseSchema} from "@/schemas/postSchema";
 import {PaginatedResponse, PaginatedResponseSchema} from "@/schemas/paginationSchema";
@@ -39,6 +39,34 @@ export const channelsApi = api.injectEndpoints({
             const camelized = camelize<Channel>(res);
             return ChannelSchema.parse(camelized);
          },
+      }),
+      createChannel: builder.mutation<Channel, CreateChannel>({
+         query: (data) => ({
+            url: "/channels/",
+            method: HttpMethod.POST,
+            body: data,
+         }),
+         transformResponse: (res) => {
+            const camelized = camelize<Channel>(res);
+            return ChannelSchema.parse(camelized);
+         },
+      }),
+      updateChannel: builder.mutation<Channel, { id: ChannelId; data: UpdateChannel }>({
+         query: ({ id, data }) => ({
+            url: `/channels/${id}/`,
+            method: HttpMethod.PATCH,
+            body: data,
+         }),
+         transformResponse: (res) => {
+            const camelized = camelize<Channel>(res);
+            return ChannelSchema.parse(camelized);
+         },
+      }),
+      deleteChannel: builder.mutation<void, ChannelId>({
+         query: (channelId) => ({
+            url: `/channels/${channelId}/`,
+            method: HttpMethod.DELETE,
+         }),
       }),
       getChannelPosts: builder.query<PaginatedResponse<Post>, ChannelId>({
          query: (channelId) => ({
@@ -78,6 +106,9 @@ export const channelsApi = api.injectEndpoints({
 export const {
    useGetChannelQuery,
    useGetChannelsQuery,
+   useCreateChannelMutation,
+   useUpdateChannelMutation,
+   useDeleteChannelMutation,
    useGetChannelPostsQuery,
    useGetChannelSubscriptionsQuery,
    useSubscribeToChannelMutation,
