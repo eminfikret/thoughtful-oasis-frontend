@@ -6,12 +6,7 @@ import "@/global.css";
 export default function Layout() {
    return (
       <Provider store={store}>
-         <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="login" />
-            <Stack.Screen name="post/[id]" />
-            <Stack.Screen name="user/[id]" />
-         </Stack>
+         <Stack screenOptions={{ headerShown: false }} />
       </Provider>
    );
 }

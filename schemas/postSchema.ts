@@ -51,12 +51,3 @@ export const UpdatePostSchema = PostResponseSchema
    .pick({ title: true, content: true })
    .partial();
 export type UpdatePost = z3.infer<typeof UpdatePostSchema>;
-
-export const PostShortSchema = PostResponseSchema.pick({
-   id: true,
-   title: true,
-   author: true,
-   channel: true
-});
-
-export type PostShort = z3.infer<typeof PostShortSchema>;

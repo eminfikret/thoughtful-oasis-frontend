@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
    Text,
    SafeAreaView,
@@ -10,25 +10,26 @@ import {
    RefreshControl,
    ActivityIndicator
 } from "react-native";
-import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
-import {useGetPostQuery} from "@/redux/api/postsApi";
-import {DetectedClaim, DetectedClaimRef, toVerdict} from "@/components/DetectedClaim/DetectedClaim";
-import {useLocalSearchParams, useRouter} from "expo-router";
-import {normalize} from "@/utility/normalize";
-import {Post} from "@/schemas/postSchema";
-import {PostNotFound} from "@/components/NotFound/PostNotFound";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
+import { useGetPostQuery } from "@/redux/api/postsApi";
+import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
+import { router, useLocalSearchParams } from "expo-router";
+import { normalize } from "@/utility/normalize";
+import { Post } from "@/schemas/postSchema";
+import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import tw from "@/utility/tw";
-import {FactStatus} from "@/schemas/factCheckSchema";
-import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
-import {useAuthUser} from "@/hooks/auth/useAuthUser";
+import { FactStatus } from "@/schemas/factCheckSchema";
+import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
 import CommentSection from "@/components/Thread/ThreadCommentSection";
 import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import DotsIcon from "@/assets/icons/DotsIcon";
-import {PostCardStatus} from "@/components/Post/Card/Status/PostCardStatus";
-import {useCreateCommentMutation, useGetCommentsQuery, useReplyToCommentMutation} from "@/redux/api/commentsApi";
-import {Comment} from "@/schemas/commentSchema";
-import {CommentInputBar} from "@/components/CommentInput/CommentInputBar/CommentInputBar";
-import {CommentInputOverlay} from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
+import { PostCardStatus } from "@/components/Post/Card/Status/PostCardStatus";
+import { useCreateCommentMutation, useGetCommentsQuery, useReplyToCommentMutation } from "@/redux/api/commentsApi";
+import { Comment } from "@/schemas/commentSchema";
+import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
+import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
+import { AppRoute } from "@/constants/routes";
+import { useAuthUser } from "@/hooks/auth/useAuthUser";
 
 type ParsedContent =
    | { text: string }
@@ -39,7 +40,7 @@ const findMatchInContent = (content: string, normalizedClaim: string): { start: 
       for (let len = 1; len <= content.length - i; len++) {
          const slice = content.slice(i, i + len);
          if (normalize(slice) === normalizedClaim) {
-            return {start: i + 1, end: i + len}; // start + 1, because usually the extracted claims are full sentences, and those start with a space
+            return { start: i + 1, end: i + len }; // start + 1, because usually the extracted claims are full sentences, and those start with a space
          }
       }
    }
@@ -58,7 +59,7 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 
    // where does each claim appear (first time)
    for (const current of post.claims) {
-      const {id, extractedClaim} = current.claim;
+      const { id, extractedClaim } = current.claim;
       const verdict = current.factCheck.verdict;
       const normalizedClaim = normalize(extractedClaim);
 
@@ -85,15 +86,15 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 
    for (const match of matches) {
       if (cursor < match.start) {
-         segments.push({text: content.slice(cursor, match.start)});
+         segments.push({ text: content.slice(cursor, match.start) });
       }
-      segments.push({link: {id: match.id, text: match.text, verdict: match.verdict}});
+      segments.push({ link: { id: match.id, text: match.text, verdict: match.verdict } });
       cursor = match.end;
    }
 
    // push remaining text, taking into account position
    if (cursor < content.length) {
-      segments.push({text: content.slice(cursor)});
+      segments.push({ text: content.slice(cursor) });
    }
 
    return segments;
@@ -102,10 +103,11 @@ const buildRenderableContent = (post: Post): ParsedContent[] => {
 export default function Index() {
 
 
-   const {id} = useLocalSearchParams();
+   const { id } = useLocalSearchParams();
    const postId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    const authUser = useAuthUser();
+
    const [menuVisible, setMenuVisible] = useState(false);
 
    const [isOverlayVisible, setOverlayVisible] = useState(false);
@@ -118,8 +120,6 @@ export default function Index() {
    // Refs to control scroll position
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null>>({}); // another for the claims blocks
-
-   const router = useRouter();
 
    const [refreshing, setRefreshing] = useState(false);
    const { data: postData, isError, isLoading, refetch: refetchPost } = useGetPostQuery(postId, {
@@ -184,11 +184,11 @@ export default function Index() {
    };
 
    if (typeof id !== "string" || isNaN(postId)) {
-      return <PostNotFound id={id}/>;
+      return <PostNotFound id={id} />;
    }
 
    if (isError && !isLoading) {
-      return <PostNotFound id={id}/>;
+      return <PostNotFound id={id} />;
    }
 
    if (isLoading || !postData) {
@@ -201,7 +201,7 @@ export default function Index() {
       const target = blockRefs.current[id];
       if (target && scrollRef.current) {
          target.measure((_x, _y, _w, _h, _px, pageY) => {
-            scrollRef.current?.scrollTo({y: pageY - 150, animated: true});
+            scrollRef.current?.scrollTo({ y: pageY - 150, animated: true });
             target.animateHighlight();
          });
       }
@@ -231,6 +231,7 @@ export default function Index() {
       return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
    };
 
+   if (!authUser) return null;
 
    return (
       <SafeAreaView style={tw`flex-1 bg-primary-100`}>
@@ -252,10 +253,7 @@ export default function Index() {
                onClose={() => setMenuVisible(false)}
                onEdit={() => {
                   setMenuVisible(false);
-                  router.replace({
-                     pathname: "/post/edit/[id]",
-                     params: {id: post.id}
-                  });
+                  router.replace(AppRoute.EditPost(post.id));
                }}
                onDelete={() => {
                }}
@@ -289,7 +287,7 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           router.push(`/channel/${post.channel.id}`);
+                           router.push(AppRoute.Channel(post.channel.id));
                         }}
                      > !{post.channel.name}</Text>
                      <Text
@@ -299,7 +297,7 @@ export default function Index() {
                      <Text
                         style={tw`font-vegur-bold text-secondary-200`}
                         onPress={() => {
-                           router.push(`/user/${post.author.id}`);
+                           router.push(AppRoute.User(post.author.id));
                         }}
                      > @{post.author.username}</Text>
                   </Text>
@@ -362,7 +360,7 @@ export default function Index() {
                )}
 
                {showClaimsTab && post.claims.map((item, index) => {
-                  const {factCheck} = item;
+                  const { factCheck } = item;
                   return (
                      <DetectedClaim
                         key={index}
@@ -383,8 +381,8 @@ export default function Index() {
                         activeOpacity={0.7}
                      >
                         <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Comments </Text>
-                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/> :
-                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")}/>}
+                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} /> :
+                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />}
                      </TouchableOpacity>
                   </View>
                </View>
@@ -396,7 +394,7 @@ export default function Index() {
                      setReplyingToId={setReplyingToId}
                      comments={comments}
                      onAuthorClick={(authorId: number) => {
-                        router.push(`/user/${authorId}`);
+                        router.push(AppRoute.User(authorId));
                      }}
                   />
                )}

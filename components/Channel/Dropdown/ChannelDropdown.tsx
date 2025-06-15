@@ -6,14 +6,14 @@ import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import SearchOverlay from "@/components/SearchOverlay/SearchOverlay";
 import { ChannelSearchBlock } from "@/components/SearchOverlay/Blocks/ChannelSearchBlock";
 import { Button } from "@/components/Button/Button";
-import {Channel} from "@/schemas/channelSchema";
+import { Channel } from "@/schemas/channelSchema";
 
 type ChannelDropdownProps = {
-    channel?: Channel;
-    placeholder?: string;
-    onChange?: (channel: Channel) => void;
-    disabled?: boolean;
-    error?: string;
+   channel?: Channel;
+   placeholder?: string;
+   onChange?: (channel: Channel) => void;
+   disabled?: boolean;
+   error?: string;
 };
 
 export const ChannelDropdown: React.FC<ChannelDropdownProps> = ({ channel, placeholder, onChange, disabled, error }) => {
@@ -65,7 +65,10 @@ export const ChannelDropdown: React.FC<ChannelDropdownProps> = ({ channel, place
                      render: (query, onLoadingChange) => (
                         <ChannelSearchBlock
                            query={query}
+                           limit={20}
                            onLoadingChange={onLoadingChange}
+                           showAllOnEmptyQuery={true}
+                           showTitle={false}
                            onSelect={(selectedChannel) => {
                               setSelectedChannel(selectedChannel);
                               onChange && onChange(selectedChannel);
