@@ -9,7 +9,7 @@ export const ChannelSchema = z3.object({
    name: z3.string(),
    description: z3.string(),
    slug: z3.string(),
-   owner: UserSchema.pick({ id: true, username: true }),
+   owner: UserSchema.pick({ id: true, username: true, email: true }),
    numbOfSubscribers: z3.number().optional().default(0),
    createdAt: z3.coerce.date(),
    updatedAt: z3.coerce.date(),
