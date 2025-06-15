@@ -26,6 +26,7 @@ import PopUpNotification from "@/components/PopUpNotification";
 interface PostCardListProps {
    user: User;
    onView: (postId: PostId) => void;
+   onEdit: (postId: PostId) => void;
    onComment: (postId: PostId) => void;
    onShare: (postId: PostId) => void;
    onBookmark: (postId: PostId) => void;
@@ -34,6 +35,7 @@ interface PostCardListProps {
 export const HomefeedPostList = ({
    user,
    onView,
+   onEdit,
    onComment,
    onShare,
    onBookmark
@@ -119,6 +121,7 @@ export const HomefeedPostList = ({
                      post={post}
                      user={user}
                      onView={() => onView(post.id)}
+                     onEdit={() => onEdit(post.id)}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}
                      onShare={() => onShare(post.id)}
