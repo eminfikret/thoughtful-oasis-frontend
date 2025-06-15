@@ -18,10 +18,13 @@ import {
    useGetChannelSubscriptionsQuery,
    useSubscribeToChannelMutation,
    useUnsubscribeFromChannelMutation,
+   useDeleteChannelMutation
 } from "@/redux/api/channelsApi";
 import {SubscriberList} from "@/components/Subscriptions/List/SubscriberList";
 import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 import {useDeletePostMutation} from "@/redux/api/postsApi";
+import {ChannelMenuModal} from "@/components/Channel/Menu/ChannelMenuModal";
+import {AppRoute} from "@/constants/routes";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
@@ -44,14 +47,17 @@ export default function Index() {
 
    const {
       data: subscriptionsData,
+      isLoading: subscriptionsLoading,
       refetch: refetchSubscriptions,
    } = useGetChannelSubscriptionsQuery(channelId);
+
+   const [deleteChannel] = useDeleteChannelMutation();
+   const [deletePost] = useDeletePostMutation();
 
    const [subscribe] = useSubscribeToChannelMutation();
    const [unsubscribe] = useUnsubscribeFromChannelMutation();
 
-   const [handleDelete] = useDeletePostMutation();
-
+   const [menuVisible, setMenuVisible] = useState(false);
    const [selectedTab, setSelectedTab] = useState<"posts" | "subscribers">("posts");
 
    const [isSubscribed, setIsSubscribed] = useState(
@@ -78,10 +84,19 @@ export default function Index() {
    };
 
    const handleDeletePost = async (postId: PostId) => {
-      if (!channel) return;
-
-      await handleDelete(postId).then(async () => {
+      await deletePost(postId).then(async () => {
          await refetchPosts();
+      }).catch((error) => {
+         console.error("Delete of post failed:", error);
+      });
+   };
+
+   const handleDeleteChannel = async (channelId: ChannelId) => {
+      await deleteChannel(channelId).then(() => {
+         setMenuVisible(false);
+         router.back();
+      }).catch((error) => {
+         console.error("Delete of channel failed:", error);
       });
    };
 
@@ -105,11 +120,28 @@ export default function Index() {
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
-         <TopNavbar
-            topLeftItem={router.canGoBack() ? "back" : "logo"}
-            showCreatePostIcon={true}
-            showSearchIcon={true}
-         />
+         <View>
+            <TopNavbar
+               topLeftItem={router.canGoBack() ? "back" : "logo"}
+               showMoreIcon={true}
+               showSearchIcon={true}
+               onPressMore={() => setMenuVisible(true)}
+            />
+            <ChannelMenuModal
+               isVisible={menuVisible}
+               channel={channel}
+               authUser={authUser}
+               onClose={() => setMenuVisible(false)}
+               onEdit={() => {
+                  setMenuVisible(false);
+                  router.replace(AppRoute.EditChannel(channel.id));
+               }}
+               onDelete={() => handleDeleteChannel(channelId)}
+               onBookmark={() => {}}
+               onShare={() => {}}
+            />
+         </View>
+
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
             style={tw`flex-1 bg-transparent`}>
@@ -118,7 +150,6 @@ export default function Index() {
                <View style={tw`flex flex-col gap-4 p-4`}>
                   <ChannelHeader
                      channel={channel}
-                     isOwner={isOwner}
                      isSubscribed={isSubscribed}
                      onToggleSubscription={handleToggleSubscription}
                   />
@@ -178,9 +209,11 @@ export default function Index() {
 
                   ) : (
                      isOwner && (
-                        <View style={tw`p-2 gap-6`}>
-                           <SubscriberList subscriptions={subscriptionsData?.results ?? []}/>
-                        </View>
+                        <SubscriberList
+                           subscriptions={subscriptionsData?.results ?? []}
+                           subscriptionsLoading={subscriptionsLoading}
+                           onRefresh={refetchSubscriptions}
+                        />
                      )
                   )
                }
