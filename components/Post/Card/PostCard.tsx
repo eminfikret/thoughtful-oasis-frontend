@@ -158,7 +158,10 @@ export const PostCard = ({
             post={post}
             user={user}
             onClose={() => setMenuVisible(false)}
-            onEdit={onEdit}
+            onEdit={() => {
+               setMenuVisible(false);
+               setTimeout(() => onEdit?.(), 300);
+            }}
             onDelete={onDelete}
             onBookmark={onBookmark}
             onShare={onShare}
