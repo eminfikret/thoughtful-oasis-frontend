@@ -3,18 +3,15 @@ import { View, Text } from "react-native";
 import { Button } from "@/components/Button/Button";
 import tw from "@/utility/tw";
 import { Channel } from "@/schemas/channelSchema";
-import EditIcon from "@/assets/icons/EditIcon";
 
 interface ChannelHeaderProps {
     channel: Channel;
-    isOwner: boolean;
     isSubscribed: boolean;
     onToggleSubscription: () => void;
 }
 
 export const ChannelHeader = ({
    channel,
-   isOwner,
    isSubscribed,
    onToggleSubscription,
 }: ChannelHeaderProps) => (
@@ -41,14 +38,7 @@ export const ChannelHeader = ({
                   {isSubscribed ? "Unsubscribe" : "Subscribe"}
                </Text>
             </Button>
-            {isOwner && (
-               <Button variant={"secondary"} size={"small"} style={tw`w-20 h-9`} onPress={() => {}}>
-                  <Text style={tw`font-vegur text-lg text-primary-100`}>Edit</Text>
-                  <EditIcon width={14} height={14} fill={tw.color("text-primary-100")} />
-               </Button>
-            )}
          </View>
-
       </View>
    </View>
 );
