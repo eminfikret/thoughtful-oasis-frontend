@@ -8,29 +8,28 @@ import {
    SafeAreaView,
    TextInput, TouchableWithoutFeedback, Keyboard,
 } from "react-native";
-import {Controller, useForm} from "react-hook-form";
-import {useRouter} from "expo-router";
-import {zodResolver} from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { router } from "expo-router";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import tw from "@/utility/tw";
 
-import {useCreatePostMutation} from "@/redux/api/postsApi";
-import {useAnalyseClaim} from "@/hooks/claim/useAnalyseClaim";
+import { useCreatePostMutation } from "@/redux/api/postsApi";
+import { useAnalyseClaim } from "@/hooks/claim/useAnalyseClaim";
 
-import {Channel} from "@/schemas/channelSchema";
-import {CreatePost, CreatePostSchema} from "@/schemas/postSchema";
+import { Channel } from "@/schemas/channelSchema";
+import { CreatePost, CreatePostSchema } from "@/schemas/postSchema";
 
-import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
-import {Button} from "@/components/Button/Button";
-import {PanelGroup} from "@/components/Panel/Group/PanelGroup";
-import {Panel} from "@/components/Panel/Panel";
-import {PanelDivider} from "@/components/Panel/Divider/PanelDivider";
-import {ChannelDropdown} from "@/components/Channel/Dropdown/ChannelDropdown";
-import {DetectedClaim} from "@/components/DetectedClaim/DetectedClaim";
+import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
+import { Button } from "@/components/Button/Button";
+import { PanelGroup } from "@/components/Panel/Group/PanelGroup";
+import { Panel } from "@/components/Panel/Panel";
+import { PanelDivider } from "@/components/Panel/Divider/PanelDivider";
+import { ChannelDropdown } from "@/components/Channel/Dropdown/ChannelDropdown";
+import { DetectedClaim } from "@/components/DetectedClaim/DetectedClaim";
+import { AppRoute } from "@/constants/routes";
 
 export default function Index() {
-   const router = useRouter();
-
    const { control, watch, formState: { errors, isSubmitting }, handleSubmit } = useForm<CreatePost>({
       resolver: zodResolver(CreatePostSchema),
       mode: "onChange",
@@ -42,15 +41,12 @@ export default function Index() {
    });
    const { content } = watch();
 
-   const [ createPost ] = useCreatePostMutation();
+   const [createPost] = useCreatePostMutation();
 
    const onSubmit = async (formData: CreatePost) => {
       await createPost(formData).unwrap().then((post) => {
-         router.replace({
-            pathname: "/post/[id]",
-            params: { id: post.id }
-         });
-      }).catch((_err: any) => {});
+         router.replace(AppRoute.Post(post.id));
+      }).catch((_err: any) => { });
    };
 
    const { analysedClaims, isAnalysing } = useAnalyseClaim(content, 1000);
@@ -151,7 +147,7 @@ export default function Index() {
                   <Text style={tw`text-xl font-vegur-bold text-secondary-300 mb-2`}>
                      Detected claims:
                   </Text>
-                  { hasNoContent ? (
+                  {hasNoContent ? (
                      <Text style={tw`font-vegur text-secondary-300`}>Enter a claim to analyze.</Text>
                   ) : isAnalysing ? (
                      <Text style={tw`font-vegur text-primary-300 mb-2`}>Analyzing content...</Text>

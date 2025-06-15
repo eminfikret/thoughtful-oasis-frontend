@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
 import { useFonts } from "expo-font";
 import LogoSplashScreen from "@/components/LogoSplashScreen";
+import { AppRoute } from "@/constants/routes";
 
 export default function Index() {
    const [_fontsLoaded] = useFonts({
@@ -12,5 +13,5 @@ export default function Index() {
    if (!_fontsLoaded) {
       return <LogoSplashScreen />;
    }
-   return <Redirect href="/login" />;
+   return <Redirect href={AppRoute.Login} />;
 }
