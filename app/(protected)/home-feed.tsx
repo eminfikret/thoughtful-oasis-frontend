@@ -18,7 +18,7 @@ export default function Index() {
       <SafeAreaView style={tw`flex flex-1 bg-primary-100`}>
          <TopNavbar
             topLeftItem="logo"
-            showCreatePostIcon={true}
+            showCreateIcon={true}
             showSearchIcon={true}
          />
          <View style={tw`flex-1 px-2`}>
@@ -27,6 +27,9 @@ export default function Index() {
                onShare={() => { console.warn("Share not implemented yet"); }}
                onView={(id: PostId) => {
                   router.push(AppRoute.Post(id));
+               }}
+               onEdit={(id: PostId) => {
+                  router.push(AppRoute.EditPost(id));
                }}
                onComment={(id: PostId) => {
                   router.push(AppRoute.Post(id));

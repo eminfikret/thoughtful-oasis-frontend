@@ -10,7 +10,7 @@ export const PostNotFound: FC<PostNotFoundProps> = ({ id }) => {
       <SafeAreaView style={tw`flex flex-1 bg-primary-100`}>
          <TopNavbar
             topLeftItem="back"
-            showCreatePostIcon={true}
+            showCreateIcon={true}
             showSearchIcon={true}
          />
          <View style={tw`flex-1 items-center justify-center`}>
