@@ -1,9 +1,9 @@
 import z3 from "zod";
 
-import {VotesSchema} from "@/schemas/voteSchema";
-import {UserSchema} from "@/schemas/userSchema";
-import {ChannelSchema} from "@/schemas/channelSchema";
-import {ClaimWithFactCheckSchema} from "@/schemas/claimSchema";
+import { VotesSchema } from "@/schemas/voteSchema";
+import { UserSchema } from "@/schemas/userSchema";
+import { ChannelSchema } from "@/schemas/channelSchema";
+import { ClaimWithFactCheckSchema } from "@/schemas/claimSchema";
 
 export type PostId = number;
 
@@ -19,9 +19,11 @@ export const PostResponseSchema = z3.object({
    })
       .min(1, { message: "Content cannot be empty." })
       .max(2000, { message: "Content cannot exceed 2000 characters." }),
-   xml: z3.string(),
-   channel: ChannelSchema.pick({id: true, name: true}),
-   author: UserSchema.pick({id: true, username: true}),
+   claimsXml: z3.string({
+      required_error: "Missing XML payload",
+   }),
+   channel: ChannelSchema.pick({ id: true, name: true }),
+   author: UserSchema.pick({ id: true, username: true }),
    votes: VotesSchema,
    commentCount: z3.number().default(0),
    claims: z3.array(ClaimWithFactCheckSchema).optional().default([]),
@@ -29,6 +31,9 @@ export const PostResponseSchema = z3.object({
    updatedAt: z3.coerce.date(),
 });
 export type Post = z3.infer<typeof PostResponseSchema>;
+
+export const CreatePostResponseSchema = PostResponseSchema.omit({ claimsXml: true });
+export type NoXmlPostResponse = z3.infer<typeof CreatePostResponseSchema>;
 
 export const ProfilePostsSchema = z3.object({
    count: z3.number(),
