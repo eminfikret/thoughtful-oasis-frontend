@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import Modal from "react-native-modal";
-import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import tw from "@/utility/tw";
 import { DetectedClaim } from "../DetectedClaim/DetectedClaim";
@@ -9,7 +9,7 @@ type ClaimsModalProps = {
    visible: boolean;
    onClose: () => void;
    title: string;
-   data: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
+   data: ArrayOfClaimWithAnalyzedFactCheck | undefined;
 };
 
 export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps) => {
@@ -36,7 +36,7 @@ export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps)
                contentContainerStyle={{ paddingBottom: 16 }}
                showsVerticalScrollIndicator={false}
             >
-               {data ? data.map((item, index) => {
+               {data && data.length !== 0 ? data.map((item, index) => {
                   return (
                      <DetectedClaim
                         key={index}
