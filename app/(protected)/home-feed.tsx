@@ -9,10 +9,21 @@ import { PostId } from "@/schemas/postSchema";
 import { router } from "expo-router";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import {useState} from "react";
+import {ClaimsModal} from "@/components/ClaimsModal/ClaimsModal";
 
 export default function Index() {
    const authUser = useAuthUser();
+   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
+   const [currentClaims, setCurrentClaims] = useState<any[] | undefined>(undefined);
    if (!authUser) return null;
+
+   const handleBlurbClick = (claims: any) => {
+      setCurrentClaims(claims);
+      setClaimsModalVisible(true);
+   };
+
+
 
 
 
@@ -23,6 +34,15 @@ export default function Index() {
             showCreateIcon={true}
             showSearchIcon={true}
          />
+         <ClaimsModal
+            title="Claims:"
+            visible={claimsModalVisible}
+            onClose={() => {
+               setClaimsModalVisible(false);
+               setCurrentClaims(undefined);
+            }}
+            data={currentClaims}
+         />
          <View style={tw`flex-1 px-2`}>
             <HomefeedPostList
                onBookmark={() => { console.warn("Bookmark not implemented yet"); }}
@@ -31,7 +51,7 @@ export default function Index() {
                   router.push(AppRoute.Post(id));
                }}
                onBlurb={
-                  () => {}//TODO: Implement blurb functionality
+                  handleBlurbClick
                }
                onEdit={(id: PostId) => {
                   router.push(AppRoute.EditPost(id));

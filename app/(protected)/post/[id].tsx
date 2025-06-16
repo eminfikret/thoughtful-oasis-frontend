@@ -34,6 +34,7 @@ import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import DotsIcon from "@/assets/icons/DotsIcon";
 import tw from "@/utility/tw";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {ClaimsModal} from "@/components/ClaimsModal/ClaimsModal";
 
 // vvv Claim parsing stuff (amen)
 type ParsedContent =
@@ -96,6 +97,9 @@ export default function Index() {
    const [refreshing, setRefreshing] = useState(false);
    const [comments, setComments] = useState<Comment[]>([]);
    const [contentLoading, setContentLoading] = useState(false);
+   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
+   const [currentClaims, setCurrentClaims] = useState<any[] | undefined>(undefined);
+
 
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null>>({}); // another for the claims blocks
@@ -162,6 +166,11 @@ export default function Index() {
             target.animateHighlight();
          });
       }
+   };
+
+   const handleBlurbClick = (claims: any) => {
+      setCurrentClaims(claims);
+      setClaimsModalVisible(true);
    };
 
    if (contentLoading || postLoading) {
@@ -286,11 +295,11 @@ export default function Index() {
                   : <ActivityIndicator size="large" color="#000" />
                }
                {/* ----------- Fact Check Blurb */}
-               <View style={tw`items-center scale-115`}>`
+               <View style={tw`items-center scale-115`}>
                   <FactCheckBlurb
                      isLoading={false}
                      depth={0}
-                     onPress={() => {}}
+                     onPress={() => handleBlurbClick(postData.claims)}
                      claims={postData.claims}
                   />
                </View>
@@ -314,6 +323,16 @@ export default function Index() {
                      </View>
                   </View>
                )}
+
+               <ClaimsModal
+                  title="Claims:"
+                  visible={claimsModalVisible}
+                  onClose={() => {
+                     setClaimsModalVisible(false);
+                     setCurrentClaims(undefined);
+                  }}
+                  data={currentClaims}
+               />
 
                {showClaimsTab && postData.claims.map((item, index) => {
                   const { factCheck } = item;

@@ -26,7 +26,7 @@ import PopUpNotification from "@/components/PopUpNotification";
 interface PostCardListProps {
    user: User;
    onView: (postId: PostId) => void;
-   onBlurb: () => void; //TODO: Implement blurb functionality
+   onBlurb: (claims: any) => void;
    onEdit: (postId: PostId) => void;
    onComment: (postId: PostId) => void;
    onShare: (postId: PostId) => void;
@@ -36,7 +36,7 @@ interface PostCardListProps {
 export const HomefeedPostList = ({
    user,
    onView,
-   onBlurb, //TODO: Implement blurb functionality
+   onBlurb,
    onEdit,
    onComment,
    onShare,
@@ -122,7 +122,7 @@ export const HomefeedPostList = ({
                   <PostCard
                      post={post}
                      user={user}
-                     onBlurb={onBlurb}//TODO: Implement blurb functionality
+                     onBlurb={onBlurb}
                      onEdit={() => onEdit(post.id)}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}

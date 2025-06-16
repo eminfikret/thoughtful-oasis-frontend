@@ -25,7 +25,7 @@ interface PostCardProps {
     onComment: () => void;
     onEdit?: () => void;
     onShare: () => void;
-    onBlurb: () => void;
+    onBlurb: (claims: any) => void;
     onBookmark: () => void;
     onDelete?: (postId: PostId) => void;
 }
