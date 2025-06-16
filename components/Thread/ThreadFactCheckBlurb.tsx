@@ -13,7 +13,7 @@ interface FactCheckBlurbProps {
       | ArrayOfClaimWithAnalyzedFactCheck
       | undefined;
    style?: StyleProp<ViewStyle>;
-   onPress?: () => void
+   onPress?: (claims: any) => void
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
@@ -66,7 +66,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
 
    return (
       <TouchableOpacity
-         onPress={onPress}
+         onPress={() => onPress(claims)}
          activeOpacity={0.7}
          disabled={isLoading}
          style={style}
