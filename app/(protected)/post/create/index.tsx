@@ -75,7 +75,7 @@ export default function Index() {
                            render={({ field }) => (
                               <>
                                  <TextInput
-                                    placeholder="Title"
+                                    placeholder="e.g. Vitamin D Is Mostly Useless"
                                     placeholderTextColor={tw.color("text-primary-300")}
                                     value={field.value}
                                     onChangeText={field.onChange}
@@ -94,7 +94,7 @@ export default function Index() {
                            render={({ field }) => (
                               <>
                                  <TextInput
-                                    placeholder="Share your claim . . ."
+                                    placeholder="e.g. Vitamin D has little to no benefit for healthy adults."
                                     placeholderTextColor={tw.color("text-primary-300")}
                                     value={field.value}
                                     textAlignVertical="top"

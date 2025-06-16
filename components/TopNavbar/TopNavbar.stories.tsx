@@ -28,7 +28,7 @@ export const HomeFeedScreen: Story = {
    args: {
       topLeftItem: "logo",
       showSearchIcon: true,
-      showCreatePostIcon: true,
+      showCreateIcon: true,
       profilePictureUrl: "https://i.pravatar.cc/300"
 
    },
@@ -39,7 +39,7 @@ export const CreatePostScreen: Story = {
    args: {
       topLeftItem: "cross",
       showSearchIcon: true,
-      showCreatePostIcon: false,
+      showCreateIcon: false,
       profilePictureUrl: "https://i.pravatar.cc/300"
 
    },
@@ -50,7 +50,7 @@ export const PostOverviewScreen: Story = {
    args: {
       topLeftItem: "back",
       showSearchIcon: true,
-      showCreatePostIcon: false,
+      showCreateIcon: false,
       profilePictureUrl: "https://i.pravatar.cc/300"
    },
 };
@@ -60,6 +60,6 @@ export const NoAvatar: Story = {
    args: {
       topLeftItem: "back",
       showSearchIcon: true,
-      showCreatePostIcon: false,
+      showCreateIcon: false,
    },
 };

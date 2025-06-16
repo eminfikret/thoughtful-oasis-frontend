@@ -67,7 +67,7 @@ export const UserSearchBlock = ({
                   style={tw`p-3 border-b border-primary-300 flex-row items-center`}
                   onPress={() => onSelect(user)}
                >
-                  <Avatar uri={{ uri: user.profile?.profilePicture }} />
+                  <Avatar uri={user.profile?.profilePicture ? { uri: user.profile?.profilePicture } : undefined} />
                   <View style={tw`ml-3`}>
                      <Text style={tw`font-vegur-bold text-lg`}>
                         {user.firstName} {user.lastName}

@@ -18,11 +18,12 @@ import { useAppDispatch } from "@/redux/hooks";
 import { clearSession } from "@/redux/slices/authSlice";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import { CreateMenuModal } from "../Menu/CreateMenu/CreateMenuModal";
 
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
    profilePictureUrl?: string,
-   showCreatePostIcon?: boolean,
+   showCreateIcon?: boolean,
    showSearchIcon?: boolean,
    showSearchOverlay?: boolean
    showMoreIcon?: boolean,
@@ -32,13 +33,15 @@ type TopNavbarProps = {
 export const TopNavbar: FC<TopNavbarProps> = ({
    topLeftItem,
    profilePictureUrl,
-   showCreatePostIcon = false,
+   showCreateIcon = false,
    showSearchIcon = false,
    showSearchOverlay = true,
    showMoreIcon = false,
    onPressMore,
 }) => {
    const user = useAuthUser();
+
+   const [isCreateMenuVisible, setIsCreateMenuVisible] = useState(false);
 
    const [overlayVisible, setOverlayVisible] = useState(false);
    const dispatch = useAppDispatch();
@@ -96,13 +99,33 @@ export const TopNavbar: FC<TopNavbarProps> = ({
          <View style={tw`flex flex-row w-full justify-between items-center py-2 px-3`}>
             {TopLeftComponent}
             <View style={tw`flex flex-row items-center gap-3`}>
-               {showCreatePostIcon &&
-                  <Button
-                     onPress={() => router.push(AppRoute.CreatePost)}
-                     style={tw`p-3`}
-                  >
-                     <PlusIcon fill={tw.color("bg-primary-100")} />
-                  </Button>}
+               {showCreateIcon && (
+                  <>
+                     <Button
+                        onPress={() => setIsCreateMenuVisible(true)}
+                        style={tw`p-3`}
+                     >
+                        <PlusIcon fill={tw.color("bg-primary-100")} />
+                     </Button>
+
+                     <CreateMenuModal
+                        isVisible={isCreateMenuVisible}
+                        onCreateChannel={() => {
+                           setIsCreateMenuVisible(false);
+                           setTimeout(() => {
+                              router.push(AppRoute.CreateChannel);
+                           }, 300);
+                        }}
+                        onCreatePost={() => {
+                           setIsCreateMenuVisible(false);
+                           setTimeout(() => {
+                              router.push(AppRoute.CreatePost);
+                           }, 300);
+                        }}
+                        onClose={() => setIsCreateMenuVisible(false)}
+                     />
+                  </>
+               )}
 
                {showMoreIcon && onPressMore && (
                   <Button
@@ -153,8 +176,8 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                            query={query}
                            onLoadingChange={onLoadingChange}
                            onSelect={(user) => {
-                              router.push(AppRoute.User(user.id));
                               setOverlayVisible(false);
+                              router.push(AppRoute.User(user.id));
                            }}
                         />)
                   }, {
@@ -165,8 +188,8 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                            query={query}
                            onLoadingChange={onLoadingChange}
                            onSelect={(channel) => {
-                              router.push(AppRoute.Channel(channel.id));
                               setOverlayVisible(false);
+                              router.push(AppRoute.Channel(channel.id));
                            }}
                         />)
                   }, {
@@ -176,8 +199,8 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                            query={query}
                            onLoadingChange={onLoadingChange}
                            onSelect={(post) => {
-                              router.push(AppRoute.Post(post.id));
                               setOverlayVisible(false);
+                              router.push(AppRoute.Post(post.id));
                            }}
                         />)
                   }
