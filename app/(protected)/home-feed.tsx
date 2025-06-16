@@ -14,6 +14,8 @@ export default function Index() {
    const authUser = useAuthUser();
    if (!authUser) return null;
 
+
+
    return (
       <SafeAreaView style={tw`flex flex-1 bg-primary-100`}>
          <TopNavbar
@@ -28,6 +30,9 @@ export default function Index() {
                onView={(id: PostId) => {
                   router.push(AppRoute.Post(id));
                }}
+               onBlurb={
+                  () => {}//TODO: Implement blurb functionality
+               }
                onEdit={(id: PostId) => {
                   router.push(AppRoute.EditPost(id));
                }}

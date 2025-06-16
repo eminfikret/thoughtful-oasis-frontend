@@ -9,7 +9,9 @@ import {
 interface FactCheckBlurbProps {
    isLoading: boolean;
    depth?: number;
-   claims?: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
+   claims?: ArrayOfClaimWithFactCheck
+      | ArrayOfClaimWithAnalyzedFactCheck
+      | undefined;
    style?: StyleProp<ViewStyle>;
    onPress?: () => void
 }
