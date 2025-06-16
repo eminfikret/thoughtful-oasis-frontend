@@ -152,7 +152,10 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <UserSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(user) => router.push(AppRoute.User(user.id))}
+                           onSelect={(user) => {
+                              router.push(AppRoute.User(user.id));
+                              setOverlayVisible(false);
+                           }}
                         />)
                   }, {
                      key: "channels",
@@ -161,7 +164,10 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                            limit={7}
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(channel) => router.push(AppRoute.Channel(channel.id))}
+                           onSelect={(channel) => {
+                              router.push(AppRoute.Channel(channel.id));
+                              setOverlayVisible(false);
+                           }}
                         />)
                   }, {
                      key: "posts",
@@ -169,7 +175,10 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                         <PostSearchBlock
                            query={query}
                            onLoadingChange={onLoadingChange}
-                           onSelect={(post) => router.push(AppRoute.Post(post.id))}
+                           onSelect={(post) => {
+                              router.push(AppRoute.Post(post.id));
+                              setOverlayVisible(false);
+                           }}
                         />)
                   }
                ]}

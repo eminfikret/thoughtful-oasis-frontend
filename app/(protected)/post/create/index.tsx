@@ -158,6 +158,7 @@ export default function Index() {
                         <View key={item.claim.id} style={tw`mb-4`}>
                            <DetectedClaim
                               enumeration={index + 1}
+                              originalClaim={item.claim.extractedClaim}
                               verdict={item.factCheck.verdict}
                               summary={item.factCheck.summary}
                               sources={item.factCheck.sources}

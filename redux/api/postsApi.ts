@@ -6,8 +6,9 @@ import {
    Post,
    ProfilePosts,
    PostId,
-   PostResponseSchema,
-   UpdatePost} from "@/schemas/postSchema";
+   UpdatePost,
+   NoXmlPostResponse
+} from "@/schemas/postSchema";
 import { ListPayload } from "@/utility/listPlayload";
 import { decamelize } from "@/utility/decamelize";
 
@@ -46,7 +47,7 @@ export const postsApi = api.injectEndpoints({
          query: (userId) => ({
             url: "/posts/user/",
             method: HttpMethod.GET,
-            params: decamelize({userId}),
+            params: decamelize({ userId }),
          }),
          transformResponse: (res) => camelize<ProfilePosts>(res),
 
@@ -60,27 +61,21 @@ export const postsApi = api.injectEndpoints({
          transformResponse: (res) => camelize<ProfilePosts>(res),
       }),
 
-      createPost: builder.mutation<Post, CreatePost>({
+      createPost: builder.mutation<NoXmlPostResponse, CreatePost>({
          query: (body) => ({
             url: "/posts/create/",
             method: HttpMethod.POST,
             body: decamelize<CreatePost>(body),
          }),
-         transformResponse: (res) => {
-            const camelized = camelize<Post>(res);
-            return PostResponseSchema.parse(camelized);
-         },
+         transformResponse: (res) => camelize<NoXmlPostResponse>(res),
       }),
-      updatePost: builder.mutation<Post, { id: PostId; data: UpdatePost }>({
+      updatePost: builder.mutation<NoXmlPostResponse, { id: PostId; data: UpdatePost }>({
          query: ({ id, data }) => ({
             url: `/posts/${id}/update/`,
             method: HttpMethod.PUT,
             body: decamelize(data),
          }),
-         transformResponse: (res) => {
-            const camelized = camelize<Post>(res);
-            return PostResponseSchema.parse(camelized);
-         },
+         transformResponse: (res) => camelize<NoXmlPostResponse>(res),
       }),
       deletePost: builder.mutation<void, PostId>({
          query: (id) => ({

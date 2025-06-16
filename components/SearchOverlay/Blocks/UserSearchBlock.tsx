@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { SearchBlockProps } from "../SearchOverlay";
 import { useGetUsersQuery } from "@/redux/api/usersApi";
-import tw from "@/utility/tw";
 import { User } from "@/schemas/userSchema";
 import { Avatar } from "@/components/User/Avatar/Avatar";
+import tw from "@/utility/tw";
 
 interface UserSearchProps extends SearchBlockProps {
    onSelect?: (arg: User) => void;
