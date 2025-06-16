@@ -6,7 +6,6 @@ import {
    Platform,
    ScrollView,
    View,
-   TouchableOpacity,
    RefreshControl,
    ActivityIndicator,
 } from "react-native";
@@ -23,15 +22,13 @@ import { Comment } from "@/schemas/commentSchema";
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
-import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
+import { DetectedClaimRef } from "@/components/DetectedClaim/DetectedClaim";
 import CommentSection from "@/components/Thread/ThreadCommentSection";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
 
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
-import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
-import DotsIcon from "@/assets/icons/DotsIcon";
 import tw from "@/utility/tw";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
 
@@ -90,8 +87,6 @@ export default function Index() {
    const [menuVisible, setMenuVisible] = useState(false);
    const [isOverlayVisible, setOverlayVisible] = useState(false);
    const [commentText, setCommentText] = useState("");
-   const [showClaimsTab, setShowClaimsTab] = useState(true);
-   const [showCommentsTab, setShowCommentsTab] = useState(false);
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
    const [refreshing, setRefreshing] = useState(false);
    const [comments, setComments] = useState<Comment[]>([]);
@@ -154,7 +149,6 @@ export default function Index() {
    };
 
    const scrollToId = (id: number) => {
-      setShowClaimsTab(true);
       const target = blockRefs.current[id];
       if (target && scrollRef.current) {
          target.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -295,92 +289,41 @@ export default function Index() {
                   />
                </View>
 
-               {/* ----------- Expandable Tabs for Claims and Comments */}
-               {postData.claims && postData.claims.length > 0 && (
-                  <View style={tw`w-full mb-1 mt-3`}>
-                     <View style={tw`mb-2`}>
-                        <TouchableOpacity
-                           style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
-                           onPress={() => setShowClaimsTab((prev) => !prev)}
-                           activeOpacity={0.7}
-                        >
-                           <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Claims </Text>
-                           {showClaimsTab ? (
-                              <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />
-                           ) : (
-                              <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />
-                           )}
-                        </TouchableOpacity>
-                     </View>
-                  </View>
-               )}
-
-               {showClaimsTab && postData.claims.map((item, index) => {
-                  const { factCheck } = item;
-                  return (
-                     <DetectedClaim
-                        key={index}
-                        ref={(ref) => void (blockRefs.current[factCheck.id] = ref)}
-                        enumeration={index + 1}
-                        verdict={toVerdict(factCheck.verdict)}
-                        summary={factCheck.summary}
-                        sources={factCheck.sources}
-                     />
-                  );
-               })}
-
-               <View style={tw` w-full mb-4 mt-1`}>
-                  <View style={tw`mb-2`}>
-                     <TouchableOpacity
-                        style={tw`flex-row items-center bg-secondary-300 p-3 rounded-lg`}
-                        onPress={() => setShowCommentsTab((prev) => !prev)}
-                        activeOpacity={0.7}
-                     >
-                        <Text style={tw`text-2xl font-vegur-bold text-primary-200`}>Comments </Text>
-                        {showCommentsTab ? <ArrowDownIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} /> :
-                           <DotsIcon style={tw`ml-2`} fill={tw.color("text-primary-200")} />}
-                     </TouchableOpacity>
-                  </View>
-               </View>
-
+               <View style={tw`mb-5`} />
                {
-                  showCommentsTab && (
-                     commentsLoading ? (
-                        <ActivityIndicator size="large" color="#000" style={tw`mt-4`} />
-                     ) : (
-                        <CommentSection
-                           id={postId}
-                           setOverlayVisible={setOverlayVisible}
-                           setReplyingToId={setReplyingToId}
-                           comments={comments}
-                           onAuthorClick={(authorId: number) => {
-                              router.push(AppRoute.User(authorId));
-                           }}
-                        />
-                     )
+                  commentsLoading ? (
+                     <ActivityIndicator size="large" color="#000" style={tw`mt-4`} />
+                  ) : (
+                     <CommentSection
+                        id={postId}
+                        setOverlayVisible={setOverlayVisible}
+                        setReplyingToId={setReplyingToId}
+                        comments={comments}
+                        onAuthorClick={(authorId: number) => {
+                           router.push(AppRoute.User(authorId));
+                        }}
+                     />
                   )
                }
             </ScrollView>
-            {showCommentsTab && (
-               <>
-                  <CommentInputBar
-                     value={commentText}
-                     onPress={() => setOverlayVisible(true)}
-                     placeholder={replyingToId ? `Replying to comment ${replyingToId}...` : "Join the discussion..."}
-                  />
-                  <CommentInputOverlay
-                     visible={isOverlayVisible}
-                     value={commentText}
-                     onChange={setCommentText}
-                     onDismiss={() => {
-                        setOverlayVisible(false);
-                        setReplyingToId(null);
-                        setCommentText("");
-                     }}
-                     onSubmit={() => postComment(commentText)}
-                  />
-               </>
-            )}
+            <>
+               <CommentInputBar
+                  value={commentText}
+                  onPress={() => setOverlayVisible(true)}
+                  placeholder={replyingToId ? `Replying to comment ${replyingToId}...` : "Join the discussion..."}
+               />
+               <CommentInputOverlay
+                  visible={isOverlayVisible}
+                  value={commentText}
+                  onChange={setCommentText}
+                  onDismiss={() => {
+                     setOverlayVisible(false);
+                     setReplyingToId(null);
+                     setCommentText("");
+                  }}
+                  onSubmit={() => postComment(commentText)}
+               />
+            </>
          </KeyboardAvoidingView>
       </SafeAreaView>
    );
