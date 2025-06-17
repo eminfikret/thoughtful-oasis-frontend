@@ -53,7 +53,7 @@ const buildRenderableContent = (postData: Post): ParsedContent[] => {
       attributeNamePrefix: "",
    });
 
-   const parsed = parser.parse(postData.claimsXml);
+   const parsed = parser.parse(postData?.claimsXml ?? "");
    const contentRoot = parsed?.find((node: any) => "text" in node)?.text;
    if (!Array.isArray(contentRoot)) {
       console.warn("Unexpected XML structure");
