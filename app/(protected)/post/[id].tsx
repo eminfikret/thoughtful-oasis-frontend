@@ -15,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { XMLParser } from "fast-xml-parser";
 
-import { useGetPostQuery } from "@/redux/api/postsApi";
+import {useDeletePostMutation, useGetPostQuery} from "@/redux/api/postsApi";
 import {
    useGetCommentsQuery,
    useCreateCommentMutation,
@@ -106,6 +106,7 @@ export default function Index() {
    const { data: commentsData, isLoading: commentsLoading, refetch: refetchComments } = useGetCommentsQuery(postId);
    const [handleReply] = useReplyToCommentMutation();
    const [handleCreate] = useCreateCommentMutation();
+   const [handleDelete] = useDeletePostMutation();
 
    useEffect(() => {
       if (commentsData) {
@@ -205,7 +206,10 @@ export default function Index() {
                   router.replace(AppRoute.EditPost(postData.id));
                }}
                onDelete={() => { }}
-               onShare={() => { }}
+               onShare={() => {
+                  router.back();
+                  handleDelete(postData);
+               }}
             />
 
             <ScrollView
