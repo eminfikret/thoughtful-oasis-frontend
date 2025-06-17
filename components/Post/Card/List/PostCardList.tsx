@@ -20,16 +20,18 @@ import {
    useDeletePostMutation,
    useGetPostsByUserIdQuery
 } from "@/redux/api/postsApi";
-import {PostCardListEmpty} from "@/components/Post/Card/List/PostCardListEmpty";
+import { PostCardListEmpty } from "@/components/Post/Card/List/PostCardListEmpty";
 import PopUpNotification from "@/components/PopUpNotification";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 
 interface PostCardListProps {
-    user: User;
-    onView: (postId: PostId) => void;
-    onComment: (postId: PostId) => void;
-    onEdit: (postId: PostId) => void;
-    onShare: (postId: PostId) => void;
-    onBookmark: (postId: PostId) => void;
+   user: User;
+   onView: (postId: PostId) => void;
+   onComment: (postId: PostId) => void;
+   onEdit: (postId: PostId) => void;
+   onShare: (postId: PostId) => void;
+   onBookmark: (postId: PostId) => void;
+   onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
 }
 
 export const PostCardList = ({
@@ -38,7 +40,8 @@ export const PostCardList = ({
    onComment,
    onEdit,
    onShare,
-   onBookmark
+   onBookmark,
+   onBlurb
 }: PostCardListProps) => {
 
    const [isLoading, setIsLoading] = useState(false);
@@ -47,13 +50,20 @@ export const PostCardList = ({
    const [error, setError] = useState<string | null>(null);
 
    const [handleDelete] = useDeletePostMutation();
+   
+   useEffect(() => {
+      setIsLoading(true);
+      if (data) {
+         setPosts(data.results);
+         setIsLoading(false);
+      }
+   }, [data]);
 
    const onDelete = async (postId: PostId) => {
       setIsLoading(true);
       if (!postId) return;
       try {
          await handleDelete(postId);
-
       } catch (error) {
          if (error instanceof Error) {
             setError(error.message);
@@ -64,14 +74,6 @@ export const PostCardList = ({
       }
    };
 
-   useEffect(() => {
-      setIsLoading(true);
-      if (data) {
-         setPosts(data.results);
-         setIsLoading(false);
-      }
-   }, [data]);
-
    const handleRefresh = async () => {
       setIsLoading(true);
       try {
@@ -81,6 +83,7 @@ export const PostCardList = ({
       }
    };
 
+   
    if (posts.length === 0) {
       return (
          <ScrollView
@@ -88,7 +91,7 @@ export const PostCardList = ({
                <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
             }>
             <View style={tw`flex-1 justify-center items-center`}>
-               <PostCardListEmpty/>
+               <PostCardListEmpty />
             </View>
          </ScrollView>
       );
@@ -114,17 +117,16 @@ export const PostCardList = ({
                <PopUpNotification text={error} type={"error"} />
             )}
 
-
             {posts.map((post) => (
                <Fragment key={post.id}>
                   <PostCard
                      post={post}
                      user={user}
-                     onView={() => onView(post.id)}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}
                      onEdit={() => onEdit(post.id)}
                      onShare={() => onShare(post.id)}
+                     onBlurb={() => onBlurb(post.claims)}
                      onBookmark={() => onBookmark(post.id)}
                      onDelete={onDelete}
                   />

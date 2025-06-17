@@ -8,13 +8,10 @@ import tw from "@/utility/tw";
 import { CommentComponent } from "@/components/Thread/ThreadComment";
 import { Comment } from "@/schemas/commentSchema";
 import { ClaimsModal } from "../ClaimsModal/ClaimsModal";
-import {UserId} from "@/schemas/userSchema";
-import {
-   ArrayOfClaimWithAnalyzedFactCheck,
-   ArrayOfClaimWithFactCheck
-} from "@/schemas/claimSchema";
-import {PostId} from "@/schemas/postSchema";
-import {ThreadProfileCommentIsEmpty} from "@/components/Thread/ThreadProfileCommentIsEmpty";
+import { UserId } from "@/schemas/userSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
+import { PostId } from "@/schemas/postSchema";
+import { ThreadProfileCommentIsEmpty } from "@/components/Thread/ThreadProfileCommentIsEmpty";
 
 interface CommentSectionProps {
    id: PostId,
@@ -33,13 +30,12 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
 }) => {
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
-   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
+   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
 
-   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
       setCurrentClaims(claims);
       setClaimsModalVisible(true);
    }, []);
-
 
    const handleReplyClick = (parentId: number) => {
       setReplyingToId(parentId);
@@ -50,7 +46,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
       return (
          <View style={tw`flex-1 items-center justify-center`}>
             <View style={tw`bg-transparent`}>
-               <ThreadProfileCommentIsEmpty/>
+               <ThreadProfileCommentIsEmpty />
             </View>
          </View>
       );

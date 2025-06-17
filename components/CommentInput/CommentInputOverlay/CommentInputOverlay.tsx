@@ -16,7 +16,7 @@ import {
 import tw from "@/utility/tw";
 import { Button } from "../../Button/Button";
 import SendIcon from "@/assets/icons/SendIcon";
-import { FactCheckBlurb } from "@/components/Thread/ThreadFactCheckBlurb";
+import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
 import { useAnalyseClaimMutation } from "@/redux/api/claimsApi";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
@@ -138,6 +138,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                      </Button>
                   </View>
                   <FactCheckBlurb
+                     buttonStyled={true}
                      isLoading={!analysedClaims}
                      claims={analysedClaims}
                      onPress={() => setClaimsModalVisible(true)}

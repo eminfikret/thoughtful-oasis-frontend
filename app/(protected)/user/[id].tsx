@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -25,10 +25,20 @@ import Thread from "@/components/Thread/ThreadCommentProfileSection";
 import { UserNotFound } from "@/components/NotFound/UserNotFound";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
+import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
    const userId: UserId = Number(id);
+
+   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
+   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
+
+   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+      setCurrentClaims(claims);
+      setClaimsModalVisible(true);
+   }, []);
 
    const {
       data: user,
@@ -59,6 +69,15 @@ export default function Index() {
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
+         <ClaimsModal
+            title="Claims:"
+            visible={claimsModalVisible}
+            onClose={() => {
+               setClaimsModalVisible(false);
+               setCurrentClaims(undefined);
+            }}
+            data={currentClaims}
+         />
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
             style={tw`flex-1 bg-transparent`}>
@@ -126,13 +145,14 @@ export default function Index() {
                         onComment={(id: PostId) => {
                            router.push(AppRoute.Post(id));
                         }}
-                        onShare={(_postId) => {
-                        }}
+                        onShare={(_postId) => { }}
                         onEdit={(id: PostId) => {
                            router.push(AppRoute.EditPost(id));
                         }}
-                        onBookmark={(_postId) => {
+                        onBlurb={(claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+                           handleBlurbClick(claims);
                         }}
+                        onBookmark={(_postId) => { }}
                      />
                   ) :
                   <Thread

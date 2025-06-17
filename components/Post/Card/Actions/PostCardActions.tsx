@@ -55,11 +55,13 @@ export const PostCardActions = ({
             </Button>
          </View>
 
-         <TouchableOpacity onPress={onView}>
+         { /* !!!!! I feel like this view button doesn't work well with blurb !!!!!!!!! */ }
+         { /* Made sense when it was a single verdict, but not its just out of place    */ }
+         {/* <TouchableOpacity onPress={onView}>
             <Text style={tw`font-vegur-bold text-2xl text-secondary-200 `}>
                View
             </Text>
-         </TouchableOpacity>
+         </TouchableOpacity> */}
 
          <Button
             variant="secondary"
