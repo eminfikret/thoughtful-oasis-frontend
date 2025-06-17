@@ -1,7 +1,5 @@
-import {
-   SafeAreaView,
-   View
-} from "react-native";
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import tw from "@/utility/tw";
 import { HomefeedPostList } from "@/components/Post/Homefeed/HomefeedPostList";

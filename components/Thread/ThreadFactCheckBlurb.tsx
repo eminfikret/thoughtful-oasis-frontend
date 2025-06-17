@@ -73,7 +73,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
       >
          <Animated.View
             style={[
-               tw`flex-row items-start py-1 rounded-xl bg-transparent shadow-sm`,
+               tw`flex-row items-start py-1 rounded-xl bg-transparent`,
                {opacity: isLoading ? animatedOpacity : 1},
             ]}
          >
