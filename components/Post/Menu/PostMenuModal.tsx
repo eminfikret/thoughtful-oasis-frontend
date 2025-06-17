@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import Modal, { ModalProps } from "react-native-modal";
 
 import tw from "@/utility/tw";
-import {Post, PostId} from "@/schemas/postSchema";
+import {Post} from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
 import ShareIcon from "@/assets/icons/ShareIcon";
@@ -18,7 +18,7 @@ type PostMenuModalProps = Partial<ModalProps> & {
     onClose: () => void;
     onShare: () => void;
     onEdit?: () => void;
-    onDelete?: (postId: PostId) => void;
+    onDelete?: (post: Post) => void;
     onBookmark?: () => void;
 };
 
@@ -116,7 +116,7 @@ export const PostMenuModal = ({
                      {onDelete && (
                         <>
                            <TouchableOpacity
-                              onPress={() => onDelete(post.id)}
+                              onPress={() => onDelete(post)}
                               style={tw`flex flex-row items-center py-3 gap-3`}>
                               <TrashIcon width={20} height={20} fill={tw.color("red-500")} />
                               <Text style={tw`text-base font-vegur text-red-500`}>Delete Post</Text>

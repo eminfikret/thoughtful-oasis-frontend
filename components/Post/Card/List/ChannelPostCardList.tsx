@@ -24,7 +24,7 @@ interface ChannelPostCardListProps {
     onEdit: (postId: PostId) => void;
     onShare: (postId: PostId) => void;
     onBookmark: (postId: PostId) => void;
-    onDelete: (postId: PostId) => void;
+    onDelete: (post: Post) => void;
 }
 
 export const ChannelPostCardList = ({
@@ -78,7 +78,7 @@ export const ChannelPostCardList = ({
                      onEdit={() => onEdit(post.id)}
                      onShare={() => onShare(post.id)}
                      onBookmark={() => onBookmark(post.id)}
-                     onDelete={() => onDelete(post.id)}
+                     onDelete={onDelete}
                   />
                   {posts.length > index + 1 && (
                      <View style={tw`items-center`}>

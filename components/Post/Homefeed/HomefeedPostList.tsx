@@ -18,7 +18,7 @@ import { PostCard } from "@/components/Post/Card/PostCard";
 import tw from "@/utility/tw";
 import {
    useDeletePostMutation,
-   useGetHomefeedPostsQuery,
+   useGetHomeFeedPostsQuery,
 } from "@/redux/api/postsApi";
 import { PostCardListEmpty } from "@/components/Post/Card/List/PostCardListEmpty";
 import PopUpNotification from "@/components/PopUpNotification";
@@ -45,17 +45,17 @@ export const HomefeedPostList = ({
 }: PostCardListProps) => {
 
    const [isLoading, setIsLoading] = useState(false);
-   const { data, refetch } = useGetHomefeedPostsQuery();
+   const { data, refetch } = useGetHomeFeedPostsQuery();
    const [posts, setPosts] = useState<Post[]>([]);
    const [error, setError] = useState<string | null>(null);
 
    const [handleDelete] = useDeletePostMutation();
 
-   const onDelete = async (postId: PostId) => {
+   const onDelete = async (post: Post) => {
       setIsLoading(true);
-      if (!postId) return;
+      if (!post) return;
       try {
-         await handleDelete(postId);
+         await handleDelete(post);
 
       } catch (error) {
          if (error instanceof Error) {
@@ -104,7 +104,6 @@ export const HomefeedPostList = ({
          </View>
       );
    }
-
 
    return (
       <ScrollView

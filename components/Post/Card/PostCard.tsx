@@ -5,7 +5,7 @@ import {
    View
 } from "react-native";
 import tw from "@/utility/tw";
-import { Post, PostId } from "@/schemas/postSchema";
+import { Post } from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
 import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
@@ -28,7 +28,7 @@ interface PostCardProps {
    onShare: () => void;
    onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
    onBookmark: () => void;
-   onDelete?: (postId: PostId) => void;
+   onDelete?: (post: Post) => void;
 }
 
 export const PostCard = ({
@@ -151,10 +151,7 @@ export const PostCard = ({
             post={post}
             user={user}
             onClose={() => setMenuVisible(false)}
-            onEdit={() => {
-               setMenuVisible(false);
-               setTimeout(() => onEdit?.(), 300);
-            }}
+            onEdit={onEdit}
             onDelete={onDelete}
             onBookmark={onBookmark}
             onShare={onShare}

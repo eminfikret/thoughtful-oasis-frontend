@@ -3,8 +3,8 @@ import { View, SafeAreaView, Text, KeyboardAvoidingView, Platform } from "react-
 import { useLocalSearchParams, router } from "expo-router";
 
 import tw from "@/utility/tw";
-import { ChannelId } from "@/schemas/channelSchema";
-import { PostId } from "@/schemas/postSchema";
+import {Channel,ChannelId} from "@/schemas/channelSchema";
+import {Post} from "@/schemas/postSchema";
 
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
 import { Button } from "@/components/Button/Button";
@@ -83,16 +83,14 @@ export default function Index() {
       ]);
    };
 
-   const handleDeletePost = async (postId: PostId) => {
-      await deletePost(postId).then(async () => {
-         await refetchPosts();
-      }).catch((error) => {
+   const handleDeletePost = async (post: Post) => {
+      await deletePost(post).catch((error) => {
          console.error("Delete of post failed:", error);
       });
    };
 
-   const handleDeleteChannel = async (channelId: ChannelId) => {
-      await deleteChannel(channelId).then(() => {
+   const handleDeleteChannel = async (channel: Channel) => {
+      await deleteChannel(channel).then(() => {
          setMenuVisible(false);
          router.back();
       }).catch((error) => {
@@ -136,7 +134,7 @@ export default function Index() {
                   setMenuVisible(false);
                   router.replace(AppRoute.EditChannel(channel.id));
                }}
-               onDelete={() => handleDeleteChannel(channelId)}
+               onDelete={() => handleDeleteChannel(channel)}
                onBookmark={() => {}}
                onShare={() => {}}
             />

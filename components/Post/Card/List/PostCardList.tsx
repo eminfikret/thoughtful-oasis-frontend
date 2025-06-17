@@ -50,7 +50,7 @@ export const PostCardList = ({
    const [error, setError] = useState<string | null>(null);
 
    const [handleDelete] = useDeletePostMutation();
-   
+
    useEffect(() => {
       setIsLoading(true);
       if (data) {
@@ -59,11 +59,10 @@ export const PostCardList = ({
       }
    }, [data]);
 
-   const onDelete = async (postId: PostId) => {
+   const onDelete = async (post: Post) => {
       setIsLoading(true);
-      if (!postId) return;
       try {
-         await handleDelete(postId);
+         await handleDelete(post);
       } catch (error) {
          if (error instanceof Error) {
             setError(error.message);
@@ -83,7 +82,6 @@ export const PostCardList = ({
       }
    };
 
-   
    if (posts.length === 0) {
       return (
          <ScrollView
@@ -116,6 +114,7 @@ export const PostCardList = ({
             {error && (
                <PopUpNotification text={error} type={"error"} />
             )}
+
 
             {posts.map((post) => (
                <Fragment key={post.id}>
