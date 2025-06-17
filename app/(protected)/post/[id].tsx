@@ -291,7 +291,7 @@ export default function Index() {
                   : <ActivityIndicator size="large" color="#000" />
                }
                {/* ----------- Fact Check Blurb */}
-               <View style={tw`items-center scale-115`}>`
+               <View style={tw`items-center scale-115`}>
                   <FactCheckBlurb
                      isLoading={false}
                      depth={0}
