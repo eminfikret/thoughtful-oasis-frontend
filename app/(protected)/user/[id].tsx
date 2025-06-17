@@ -5,7 +5,8 @@ import {
    View,
    Text,
    KeyboardAvoidingView,
-   Platform
+   Platform,
+   ActivityIndicator
 } from "react-native";
 
 import { router, useLocalSearchParams } from "expo-router";
@@ -24,9 +25,10 @@ import Thread from "@/components/Thread/ThreadCommentProfileSection";
 import { UserNotFound } from "@/components/NotFound/UserNotFound";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import { useGetPostsByUserIdQuery } from "@/redux/api/postsApi";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
-import {useGetPostsByUserIdQuery} from "@/redux/api/postsApi";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
+import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
@@ -61,19 +63,7 @@ export default function Index() {
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
    if (!authUser) return null;
-
-   if (typeof id !== "string" || isNaN(userId)) {
-      return <UserNotFound id={id} />;
-   }
-
-   if (isUserError && !isUserLoading) {
-      return <UserNotFound id={id} />;
-   }
-
-   if (isUserLoading || !user) {
-      return <Text style={tw`text-center mt-20`}>Loading...</Text>;
-   }
-
+   
    const isAuthUserProfile = authUser.id === userId;
 
    return (
@@ -96,77 +86,86 @@ export default function Index() {
                showCreateIcon={true}
                showSearchIcon={true}
             />
-
-            <View style={tw` relative bg-[#D9D9D9]`}>
-               <View style={tw`flex flex-col gap-4 p-4`}>
-                  <ProfileHeader
-                     name={user.firstName + " " + user.lastName}
-                     username={"@" + user.username}
-                     bio={user.profile.bio}
-                     avatarUri={user.profile.profilePicture}
-                     showEditButton={isAuthUserProfile}
-                  />
+            {isUserLoading ? (
+               <View style={tw`flex-1 justify-center items-center`}>
+                  <ActivityIndicator size="large" color="#000" />
                </View>
-            </View>
+            ) : user && !isUserError ? (
+               <>
+                  <View style={tw` relative bg-[#D9D9D9]`}>
+                     <View style={tw`flex flex-col gap-4 p-4`}>
+                        <ProfileHeader
+                           name={user.firstName + " " + user.lastName}
+                           username={"@" + user.username}
+                           bio={user.profile.bio}
+                           avatarUri={user.profile.profilePicture}
+                           showEditButton={isAuthUserProfile}
+                        />
+                     </View>
+                  </View>
 
-            <View style={tw`items-center`}>
-               <View style={tw`w-36 h-1 bg-secondary-200`} />
-            </View>
+                  <View style={tw`items-center`}>
+                     <View style={tw`w-36 h-1 bg-secondary-200`} />
+                  </View>
 
-            <View style={tw`flex-row items-center justify-between p-4`}>
-               <View style={tw`flex-row items-center justify-center rounded-full`}>
-                  <Button
-                     variant="secondary"
-                     size="small"
-                     onPress={() => setSelectedTab("posts")}
-                     style={tw.style(
-                        "rounded-r-none rounded-l-full",
-                        selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
-                     )}
-                  >
-                     <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
-                  </Button>
-                  <Button
-                     variant="secondary"
-                     size="small"
-                     onPress={() => setSelectedTab("comments")}
-                     style={tw.style(
-                        "rounded-l-none rounded-r-full",
-                        selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
-                     )}
-                  >
-                     <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
-                  </Button>
-               </View>
-            </View>
+                  <View style={tw`flex-row items-center justify-between p-4`}>
+                     <View style={tw`flex-row items-center justify-center rounded-full`}>
+                        <Button
+                           variant="secondary"
+                           size="small"
+                           onPress={() => setSelectedTab("posts")}
+                           style={tw.style(
+                              "rounded-r-none rounded-l-full",
+                              selectedTab === "posts" ? "bg-primary-300" : "bg-primary-200"
+                           )}
+                        >
+                           <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Posts</Text>
+                        </Button>
+                        <Button
+                           variant="secondary"
+                           size="small"
+                           onPress={() => setSelectedTab("comments")}
+                           style={tw.style(
+                              "rounded-l-none rounded-r-full",
+                              selectedTab === "comments" ? "bg-primary-300" : "bg-primary-200"
+                           )}
+                        >
+                           <Text style={tw`font-vegur-medium text-lg text-secondary-300`}>Comments</Text>
+                        </Button>
+                     </View>
+                  </View>
 
-            <View style={tw`flex-1 px-2`}>
-               {selectedTab === "posts" ?
-                  (
-                     <PostCardList
-                        posts={postsData?.results ?? []}
-                        arePostsLoading={arePostsLoading}
-                        authUser={authUser}
-                        refetchPosts={refetchPosts}
-                        onView={(id) => router.push(AppRoute.Post(id))}
-                        onComment={(id) => router.push(AppRoute.Post(id))}
-                        onEdit={(id) => router.push(AppRoute.EditPost(id))}
-                        onBookmark={() => {}}
-                        onShare={() => {}}
-                        onBlurb={(claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
-                           handleBlurbClick(claims);
-                        }}
-                     />
-                  ) :
-                  <Thread
-                     userId={userId}
-                     onAuthorClick={(_authorId: UserId) => {}}
-                     onCommentClick={(postId: PostId) => {
-                        router.push(AppRoute.Post(postId));
-                     }}
-                  />
-               }
-            </View>
+                  <View style={tw`flex-1 px-2`}>
+                     {selectedTab === "posts" ?
+                        (
+                           <PostCardList
+                              posts={postsData?.results ?? []}
+                              arePostsLoading={arePostsLoading}
+                              authUser={authUser}
+                              refetchPosts={refetchPosts}
+                              onView={(id) => router.push(AppRoute.Post(id))}
+                              onComment={(id) => router.push(AppRoute.Post(id))}
+                              onEdit={(id) => router.push(AppRoute.EditPost(id))}
+                              onBookmark={() => {}}
+                              onShare={() => {}}
+                              onBlurb={(claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+                                 handleBlurbClick(claims);
+                              }}
+                           />
+                        ) :
+                        <Thread
+                           userId={userId}
+                           onAuthorClick={(_authorId: UserId) => {}}
+                           onCommentClick={(postId: PostId) => {
+                              router.push(AppRoute.Post(postId));
+                           }}
+                        />
+                     }
+                  </View>
+               </>
+            ) : (
+               <UserNotFound id={id} />
+            )}
          </KeyboardAvoidingView>
       </SafeAreaView>
    );

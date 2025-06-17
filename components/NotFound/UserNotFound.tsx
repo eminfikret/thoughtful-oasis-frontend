@@ -1,22 +1,20 @@
-import { FC } from "react";
-import { Text, SafeAreaView, View } from "react-native";
-
+import React, { FC } from "react";
+import {Image, Text, View} from "react-native";
 import tw from "@/utility/tw";
-import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 
 type UserNotFoundProps = { id: string | string[] }
 
-export const UserNotFound: FC<UserNotFoundProps> = ({ id }) => {
+export const UserNotFound: FC<UserNotFoundProps> = () => {
    return (
-      <SafeAreaView style={tw`flex flex-1 bg-primary-100`}>
-         <TopNavbar
-            topLeftItem="back"
-            showCreateIcon={true}
-            showSearchIcon={true}
+      <View style={tw`flex-1 text-center items-center justify-center bg-transparent px-6`}>
+         <Image
+            source={require("@/assets/images/logo_short.png")}
+            style={tw`w-35 h-35 mb-4`}
+            resizeMode="contain"
          />
-         <View style={tw`flex-1 items-center justify-center`}>
-            <Text>User with id {"\"" + id + "\""} does not exist. . .</Text>
-         </View>
-      </SafeAreaView>
+         <Text style={tw`text-center text-base leading-relaxed`}>
+              Hmm…{"\n"}we couldn’t find the user you were looking for.
+         </Text>
+      </View>
    );
 };
