@@ -1,6 +1,6 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Dimensions } from "react-native";
 import Modal from "react-native-modal";
-import { ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck } from "@/schemas/claimSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import CrossIcon from "@/assets/icons/CrossIcon";
 import tw from "@/utility/tw";
 import { DetectedClaim } from "../DetectedClaim/DetectedClaim";
@@ -9,10 +9,11 @@ type ClaimsModalProps = {
    visible: boolean;
    onClose: () => void;
    title: string;
-   data: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
+   data: ArrayOfClaimWithAnalyzedFactCheck | undefined;
 };
 
 export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps) => {
+   const { width, height } = Dimensions.get("window");
    return (
       <Modal
          isVisible={visible}
@@ -22,7 +23,12 @@ export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps)
          backdropOpacity={0.4}
          style={tw`flex flex-col justify-center items-center`}
       >
-         <View style={tw`w-96 bg-primary-100 rounded-2xl gap-3 p-4 shadow-xl`}>
+         <View style={[
+            {
+               width: width * 0.9,
+               height: height * 0.6,
+            },
+            tw`bg-primary-100 rounded-2xl gap-3 p-4 shadow-xl`]}>
             <View style={tw`flex-row justify-between gap-2`}>
                <Text style={tw`text-lg font-vegur-bold text-secondary-300`}>
                   {title}
@@ -36,7 +42,7 @@ export const ClaimsModal = ({ visible, onClose, title, data }: ClaimsModalProps)
                contentContainerStyle={{ paddingBottom: 16 }}
                showsVerticalScrollIndicator={false}
             >
-               {data ? data.map((item, index) => {
+               {data && data.length !== 0 ? data.map((item, index) => {
                   return (
                      <DetectedClaim
                         key={index}
