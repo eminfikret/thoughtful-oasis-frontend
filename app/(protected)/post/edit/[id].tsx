@@ -5,9 +5,9 @@ import {
    KeyboardAvoidingView,
    Platform,
    Text,
-   SafeAreaView,
    TextInput, TouchableWithoutFeedback, Keyboard,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Controller, useForm } from "react-hook-form";
 import { router, useLocalSearchParams } from "expo-router";
 import { zodResolver } from "@hookform/resolvers/zod";

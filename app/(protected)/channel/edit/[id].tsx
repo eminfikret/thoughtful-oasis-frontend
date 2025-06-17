@@ -1,8 +1,9 @@
 import React, { useMemo } from "react";
 import {
-   Text, TextInput, View, SafeAreaView,
+   Text, TextInput, View,
    TouchableWithoutFeedback, Keyboard, KeyboardAvoidingView, Platform,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useForm, Controller } from "react-hook-form";
 import { useLocalSearchParams, router } from "expo-router";
 import { zodResolver } from "@hookform/resolvers/zod";
