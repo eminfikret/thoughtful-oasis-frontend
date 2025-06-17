@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, SafeAreaView, Text, KeyboardAvoidingView, Platform } from "react-native";
+
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+   View,
+   Text,
+   KeyboardAvoidingView,
+   Platform
+} from "react-native";
 
 import { router, useLocalSearchParams } from "expo-router";
 

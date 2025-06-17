@@ -1,14 +1,22 @@
 import {useState} from "react";
-import {Text, TouchableOpacity, View} from "react-native";
+import {
+   Text,
+   TouchableOpacity,
+   View
+} from "react-native";
 import tw from "@/utility/tw";
 import {Post, PostId} from "@/schemas/postSchema";
 import {User} from "@/schemas/userSchema";
 
 import {PostCardActions} from "@/components/Post/Card/Actions/PostCardActions";
 import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
-import {useDownvotePostMutation, useUpvotePostMutation} from "@/redux/api/votesApi";
+import {
+   useDownvotePostMutation,
+   useUpvotePostMutation
+} from "@/redux/api/votesApi";
 import PopUpNotification from "@/components/PopUpNotification";
-import {PostCardStatus} from "@/components/Post/Card/Status/PostCardStatus";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck} from "@/schemas/claimSchema";
 
 
 interface PostCardProps {
@@ -18,7 +26,9 @@ interface PostCardProps {
     onComment: () => void;
     onEdit?: () => void;
     onShare: () => void;
-    onView: () => void;
+    onBlurb: (claims: ArrayOfClaimWithFactCheck
+       | ArrayOfClaimWithAnalyzedFactCheck
+       | undefined) => void;
     onBookmark: () => void;
     onDelete?: (postId: PostId) => void;
 }
@@ -30,7 +40,7 @@ export const PostCard = ({
    onComment,
    onEdit,
    onShare,
-   onView,
+   onBlurb,
    onBookmark,
    onDelete
 }: PostCardProps) => {
@@ -102,27 +112,6 @@ export const PostCard = ({
       }
    };
 
-   const returnStatus = (): "supported" | "contradicted" | "not_found" | undefined => {
-      if (!post.claims || post.claims.length === 0) {
-         return "not_found";
-      }
-      const statusCount: Record<"supported" | "contradicted" | "not_found", number> = {
-         supported: 0,
-         contradicted: 0,
-         not_found: 0,
-      };
-
-      post.claims.forEach(claim => {
-         const verdict = claim.factCheck.verdict as "supported" | "contradicted" | "not_found";
-         if (statusCount[verdict] !== undefined) {
-            statusCount[verdict]++;
-         }
-      });
-
-      const sorted = Object.entries(statusCount).sort((a, b) => b[1] - a[1]);
-      return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
-   };
-
    return (
       <View style={tw`gap-2`}>
          <TouchableOpacity onPress={onOpenPost}>
@@ -139,18 +128,24 @@ export const PostCard = ({
             <PopUpNotification text={customError} type={"error"} />
          )}
 
+         <View style={tw`items-center scale-115`}>
+            <FactCheckBlurb
+               isLoading={false}
+               depth={0}
+               onPress={onBlurb}
+               claims={post.claims}
+            />
+         </View>
+
+
          <PostCardActions
             id={post.id}
             votes={localVotes}
             onUpvote={() => onUpvote(post.id)}
             onDownvote={() => onDownvote(post.id)}
+            onView={onOpenPost}
             onComment={onComment}
             onMore={() => setMenuVisible(true)}
-         />
-
-         <PostCardStatus
-            onView={onView}
-            status={returnStatus()}
          />
 
          <PostMenuModal

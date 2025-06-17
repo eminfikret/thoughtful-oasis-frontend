@@ -1,5 +1,5 @@
 import React from "react";
-import {View} from "react-native";
+import {Text, TouchableOpacity, View} from "react-native";
 
 import tw from "@/utility/tw";
 import {Votes} from "@/schemas/voteSchema";
@@ -14,6 +14,7 @@ import {PostId} from "@/schemas/postSchema";
 interface PostCardActionsProps {
    id: PostId;
    votes: Votes;
+   onView: () => void;
    onUpvote: (postId: PostId) => void;
    onDownvote: (postId: PostId) => void;
    onComment: () => void;
@@ -23,6 +24,7 @@ interface PostCardActionsProps {
 export const PostCardActions = ({
    id,
    votes,
+   onView,
    onUpvote,
    onDownvote,
    onComment,
@@ -52,6 +54,12 @@ export const PostCardActions = ({
                   fill={tw.color("bg-secondary-200")}/>
             </Button>
          </View>
+
+         <TouchableOpacity onPress={onView}>
+            <Text style={tw`font-vegur-bold text-2xl text-secondary-200 `}>
+               View
+            </Text>
+         </TouchableOpacity>
 
          <Button
             variant="secondary"

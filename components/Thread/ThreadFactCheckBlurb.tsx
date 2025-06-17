@@ -9,9 +9,11 @@ import {
 interface FactCheckBlurbProps {
    isLoading: boolean;
    depth?: number;
-   claims?: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined;
+   claims?: ArrayOfClaimWithFactCheck
+      | ArrayOfClaimWithAnalyzedFactCheck
+      | undefined;
    style?: StyleProp<ViewStyle>;
-   onPress?: () => void
+   onPress?: (claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => void
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
@@ -64,14 +66,14 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
 
    return (
       <TouchableOpacity
-         onPress={onPress}
+         onPress={() => onPress(claims)}
          activeOpacity={0.7}
          disabled={isLoading}
          style={style}
       >
          <Animated.View
             style={[
-               tw`flex-row items-start py-1 rounded-xl bg-transparent shadow-sm`,
+               tw`flex-row items-start py-1 rounded-xl bg-transparent`,
                {opacity: isLoading ? animatedOpacity : 1},
             ]}
          >
