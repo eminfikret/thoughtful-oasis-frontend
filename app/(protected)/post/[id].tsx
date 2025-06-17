@@ -212,7 +212,7 @@ export default function Index() {
             />
 
             <ScrollView
-               contentContainerStyle={tw`p-4`}
+               contentContainerStyle={tw.style("p-4", { flexGrow: 1 })}
                showsVerticalScrollIndicator={false}
                refreshControl={
                   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

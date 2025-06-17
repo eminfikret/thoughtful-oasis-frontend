@@ -1,5 +1,9 @@
-import { FC, useCallback, useState } from "react";
-import { View, ScrollView,  } from "react-native";
+import {
+   FC,
+   useCallback,
+   useState
+} from "react";
+import { View } from "react-native";
 import tw from "@/utility/tw";
 import { CommentComponent } from "@/components/Thread/ThreadComment";
 import { Comment } from "@/schemas/commentSchema";
@@ -45,7 +49,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    if (comments.length === 0) {
       return (
          <View style={tw`flex-1 items-center justify-center`}>
-            <View style={tw`bg-transparent p-4 rounded-lg shadow-md`}>
+            <View style={tw`bg-transparent`}>
                <ThreadProfileCommentIsEmpty/>
             </View>
          </View>
@@ -60,19 +64,17 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
             onClose={() => setClaimsModalVisible(false)}
             data={currentClaims}
          />
-         <View style={tw`flex-1 bg-transparent `}>
-            <ScrollView style={tw`flex-1 mb-10`} showsVerticalScrollIndicator={false}>
-               {comments.map((comment) => (
-                  <CommentComponent
-                     key={comment.id}
-                     comment={comment}
-                     depth={0}
-                     onAuthorClick={onAuthorClick}
-                     onReplyClick={handleReplyClick}
-                     onBlurbClick={handleBlurbClick}
-                  />
-               ))}
-            </ScrollView>
+         <View style={tw`bg-transparent mb-10`}>
+            {comments.map((comment) => (
+               <CommentComponent
+                  key={comment.id}
+                  comment={comment}
+                  depth={0}
+                  onAuthorClick={onAuthorClick}
+                  onReplyClick={handleReplyClick}
+                  onBlurbClick={handleBlurbClick}
+               />
+            ))}
          </View>
       </>
    );
