@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, {useCallback, useState} from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -26,6 +26,7 @@ import { UserNotFound } from "@/components/NotFound/UserNotFound";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
+import {useGetPostsByUserIdQuery} from "@/redux/api/postsApi";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
 
 export default function Index() {
@@ -40,31 +41,40 @@ export default function Index() {
       setClaimsModalVisible(true);
    }, []);
 
+   const authUser = useAuthUser();
+
    const {
       data: user,
-      isLoading,
-      isError,
+      isLoading: isUserLoading,
+      isError: isUserError,
    } = useGetUserQuery(userId, {
       skip: isNaN(userId),
    });
 
-   const authUser = useAuthUser();
+   const {
+      data: postsData,
+      isLoading: arePostsLoading,
+      refetch: refetchPosts
+   } = useGetPostsByUserIdQuery(userId, {
+      skip: isNaN(userId),
+   });
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
+
+   if (!authUser) return null;
 
    if (typeof id !== "string" || isNaN(userId)) {
       return <UserNotFound id={id} />;
    }
 
-   if (isError && !isLoading) {
+   if (isUserError && !isUserLoading) {
       return <UserNotFound id={id} />;
    }
 
-   if (isLoading || !user) {
+   if (isUserLoading || !user) {
       return <Text style={tw`text-center mt-20`}>Loading...</Text>;
    }
 
-   if (!authUser) return null;
    const isAuthUserProfile = authUser.id === userId;
 
    return (
@@ -138,21 +148,18 @@ export default function Index() {
                {selectedTab === "posts" ?
                   (
                      <PostCardList
-                        user={authUser}
-                        onView={(id: PostId) => {
-                           router.push(AppRoute.Post(id));
-                        }}
-                        onComment={(id: PostId) => {
-                           router.push(AppRoute.Post(id));
-                        }}
-                        onShare={(_postId) => { }}
-                        onEdit={(id: PostId) => {
-                           router.push(AppRoute.EditPost(id));
-                        }}
+                        posts={postsData?.results ?? []}
+                        arePostsLoading={arePostsLoading}
+                        authUser={authUser}
+                        refetchPosts={refetchPosts}
+                        onView={(id) => router.push(AppRoute.Post(id))}
+                        onComment={(id) => router.push(AppRoute.Post(id))}
+                        onEdit={(id) => router.push(AppRoute.EditPost(id))}
+                        onBookmark={() => {}}
+                        onShare={() => {}}
                         onBlurb={(claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
                            handleBlurbClick(claims);
                         }}
-                        onBookmark={(_postId) => { }}
                      />
                   ) :
                   <Thread

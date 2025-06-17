@@ -21,7 +21,6 @@ export default function Index() {
       data: channel,
       isLoading: isChannelLoading,
       isError: isChannelError,
-      refetch: refetchChannel
    } = useGetChannelQuery(channelId, {
       skip: isNaN(channelId),
    });
@@ -44,9 +43,7 @@ export default function Index() {
 
    const onSubmit = async (data: UpdateChannel) => {
       await updateChannel({ id: channelId, data }).unwrap().then(async () => {
-         await refetchChannel().then(() => {
-            router.replace(AppRoute.Channel(channelId));
-         });
+         router.replace(AppRoute.Channel(channelId));
       }).catch((error) => {
          setError("name", { message: error.data.error });
       });

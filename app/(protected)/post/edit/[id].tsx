@@ -33,7 +33,7 @@ export default function Index() {
    const { id } = useLocalSearchParams();
    const postId = typeof id === "string" ? parseInt(id, 10) : NaN;
 
-   const { data: post, refetch, isError, isLoading } = useGetPostQuery(postId, {
+   const { data: post, isError, isLoading } = useGetPostQuery(postId, {
       skip: isNaN(postId),
    });
 
@@ -52,7 +52,6 @@ export default function Index() {
 
    const onSubmit = async (formData: UpdatePost) => {
       await updatePost({ id: postId, data: formData }).unwrap().then(async () => {
-         await refetch();
          router.replace(AppRoute.Post(postId));
       }).catch((_err: any) => { });
    };

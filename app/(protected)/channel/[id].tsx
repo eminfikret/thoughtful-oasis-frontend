@@ -4,12 +4,10 @@ import { useLocalSearchParams, router } from "expo-router";
 
 import tw from "@/utility/tw";
 import {Channel,ChannelId} from "@/schemas/channelSchema";
-import {Post} from "@/schemas/postSchema";
 
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
 import { Button } from "@/components/Button/Button";
 
-import { ChannelPostCardList } from "@/components/Post/Card/List/ChannelPostCardList";
 import { ChannelHeader } from "@/components/Channel/Header/ChannelHeader";
 
 import {
@@ -22,9 +20,9 @@ import {
 } from "@/redux/api/channelsApi";
 import {SubscriberList} from "@/components/Subscriptions/List/SubscriberList";
 import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
-import {useDeletePostMutation} from "@/redux/api/postsApi";
 import {ChannelMenuModal} from "@/components/Channel/Menu/ChannelMenuModal";
 import {AppRoute} from "@/constants/routes";
+import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
@@ -34,7 +32,6 @@ export default function Index() {
 
    const {
       data: channel,
-      refetch: refetchChannel,
       isLoading: channelLoading,
       isError: isChannelError,
    } = useGetChannelQuery(channelId);
@@ -52,7 +49,6 @@ export default function Index() {
    } = useGetChannelSubscriptionsQuery(channelId);
 
    const [deleteChannel] = useDeleteChannelMutation();
-   const [deletePost] = useDeletePostMutation();
 
    const [subscribe] = useSubscribeToChannelMutation();
    const [unsubscribe] = useUnsubscribeFromChannelMutation();
@@ -76,17 +72,6 @@ export default function Index() {
       } else {
          await subscribe(channel.id).unwrap().then(() => setIsSubscribed(true));
       }
-
-      await Promise.all([
-         refetchChannel(),
-         refetchSubscriptions(),
-      ]);
-   };
-
-   const handleDeletePost = async (post: Post) => {
-      await deletePost(post).catch((error) => {
-         console.error("Delete of post failed:", error);
-      });
    };
 
    const handleDeleteChannel = async (channel: Channel) => {
@@ -192,19 +177,17 @@ export default function Index() {
             <View style={tw`flex-1 px-2`}>
                {selectedTab === "posts" ?
                   (
-                     <ChannelPostCardList
+                     <PostCardList
                         posts={postData?.results ?? []}
-                        postsLoading={postsLoading}
+                        arePostsLoading={postsLoading}
                         authUser={authUser}
-                        onRefresh={refetchPosts}
-                        onView={(id) => router.push(`/post/${id}`)}
-                        onComment={(id) => router.push(`/post/${id}`)}
-                        onEdit={(id) => router.push(`/post/edit/${id}`)}
+                        refetchPosts={refetchPosts}
+                        onView={(id) => router.push(AppRoute.Post(id))}
+                        onComment={(id) => router.push(AppRoute.Post(id))}
+                        onEdit={(id) => router.push(AppRoute.EditPost(id))}
                         onBookmark={() => {}}
                         onShare={() => {}}
-                        onDelete={handleDeletePost}
                      />
-
                   ) : (
                      isOwner && (
                         <SubscriberList
