@@ -1,7 +1,8 @@
-import { FC } from "react";
-import { Text, SafeAreaView, View } from "react-native";
-import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
+import React, { FC } from "react";
+import {Text, View, Image} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import tw from "@/utility/tw";
+import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 
 type PostNotFoundProps = { id: string | string[] }
 
@@ -9,12 +10,19 @@ export const PostNotFound: FC<PostNotFoundProps> = ({ id }) => {
    return (
       <SafeAreaView style={tw`flex flex-1 bg-primary-100`}>
          <TopNavbar
-            topLeftItem="back"
-            showCreateIcon={true}
+            topLeftItem={"back"}
             showSearchIcon={true}
          />
-         <View style={tw`flex-1 items-center justify-center`}>
-            <Text >Post with id {"\"" + id + "\""} does not exist. . .</Text>
+
+         <View style={tw`flex-1 text-center items-center justify-center bg-transparent px-6`}>
+            <Image
+               source={require("@/assets/images/logo_short.png")}
+               style={tw`w-35 h-35 mb-4`}
+               resizeMode="contain"
+            />
+            <Text >
+               {`Post with id "${Array.isArray(id) ? id.join(", ") : id}" does not exist...`}
+            </Text>
          </View>
       </SafeAreaView>
    );

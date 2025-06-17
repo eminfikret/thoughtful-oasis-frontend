@@ -98,7 +98,7 @@ export default function Index() {
    const [replyingToId, setReplyingToId] = useState<number | null>(null);
    const [refreshing, setRefreshing] = useState(false);
    const [comments, setComments] = useState<Comment[]>([]);
-   const [contentLoading, setContentLoading] = useState(false);
+   const [_contentLoading, setContentLoading] = useState(false);
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<any[] | undefined>(undefined);
 
@@ -168,16 +168,8 @@ export default function Index() {
       handleBlurbClick(claim ? [claim] : undefined);
    };
 
-   if (contentLoading || postLoading) {
-      return (
-         <View style={tw`flex-1 justify-center items-center`}>
-            <ActivityIndicator size="large" color="#000" />
-         </View>
-      );
-   }
-
-   if (typeof id !== "string" || isNaN(postId) || isError || !postData) {
-      return <PostNotFound id={id} />;
+   if ((typeof id !== "string" || isNaN(postId) || isError || !postData) && !postLoading) {
+      return <PostNotFound id={id}/>;
    }
 
    if (!authUser) return null;
@@ -196,22 +188,6 @@ export default function Index() {
                onPressMore={() => setMenuVisible(true)}
             />
 
-            <PostMenuModal
-               isVisible={menuVisible}
-               post={postData}
-               user={authUser}
-               onClose={() => setMenuVisible(false)}
-               onEdit={() => {
-                  setMenuVisible(false);
-                  router.replace(AppRoute.EditPost(postData.id));
-               }}
-               onDelete={() => { }}
-               onShare={() => {
-                  router.back();
-                  handleDelete(postData);
-               }}
-            />
-
             <ScrollView
                contentContainerStyle={tw`p-4`}
                showsVerticalScrollIndicator={false}
@@ -219,7 +195,11 @@ export default function Index() {
                   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
                }
             >
-               {!postLoading ?
+               {postLoading ? (
+                  <View style={tw`flex-1 justify-center items-center`}>
+                     <ActivityIndicator size="large" color="#000" />
+                  </View>
+               ) : (
                   <>
                      {/* ----------- Title */}
                      <Text
@@ -234,7 +214,7 @@ export default function Index() {
                            <Text
                               style={tw`font-vegur-medium`}
                            >
-                              Posted on
+                               Posted on
                            </Text>
                            <Text
                               style={tw`font-vegur-bold text-secondary-200`}
@@ -262,7 +242,7 @@ export default function Index() {
 
                      {/* ----------- Post content */}
                      {parsing &&
-                        <Text style={tw`text-xs italic text-gray-500`}> Highlighting claims...</Text>
+                          <Text style={tw`text-xs italic text-gray-500`}> Highlighting claims...</Text>
                      }
 
                      <Text style={tw`flex-row flex-wrap mb-3`}>
@@ -288,28 +268,46 @@ export default function Index() {
                            : <Text>{postData.content}</Text>
                         }
                      </Text>
-                  </>
-                  : <ActivityIndicator size="large" color="#000" />
-               }
-               {/* ----------- Fact Check Blurb */}
-               <View style={tw`items-center scale-115`}>
-                  <FactCheckBlurb
-                     isLoading={false}
-                     depth={0}
-                     onPress={() => handleBlurbClick(postData.claims)}
-                     claims={postData.claims}
-                  />
-               </View>
 
-               <ClaimsModal
-                  title="Claims:"
-                  visible={claimsModalVisible}
-                  onClose={() => {
-                     setClaimsModalVisible(false);
-                     setCurrentClaims(undefined);
-                  }}
-                  data={currentClaims}
-               />
+                     <PostMenuModal
+                        isVisible={menuVisible}
+                        post={postData}
+                        user={authUser}
+                        onClose={() => setMenuVisible(false)}
+                        onEdit={() => {
+                           setMenuVisible(false);
+                           router.replace(AppRoute.EditPost(postData.id));
+                        }}
+                        onDelete={() => {
+                           router.back();
+                           handleDelete(postData);
+                        }}
+                        onShare={() => {}}
+                     />
+
+                     {/* ----------- Fact Check Blurb */}
+                     <View style={tw`items-center scale-115`}>
+                        <FactCheckBlurb
+                           isLoading={false}
+                           depth={0}
+                           onPress={() => handleBlurbClick(postData.claims)}
+                           claims={postData.claims}
+                        />
+                     </View>
+
+                     <ClaimsModal
+                        title="Claims:"
+                        visible={claimsModalVisible}
+                        onClose={() => {
+                           setClaimsModalVisible(false);
+                           setCurrentClaims(undefined);
+                        }}
+                        data={currentClaims}
+                     />
+                  </>
+               )
+               }
+
 
                <View style={tw`mb-5`} />
                {
@@ -329,6 +327,7 @@ export default function Index() {
                   )
                }
             </ScrollView>
+
             <>
                <CommentInputBar
                   value={commentText}
