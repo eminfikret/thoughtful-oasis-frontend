@@ -19,9 +19,7 @@ export const PostResponseSchema = z3.object({
    })
       .min(1, { message: "Content cannot be empty." })
       .max(2000, { message: "Content cannot exceed 2000 characters." }),
-   claimsXml: z3.string({
-      required_error: "Missing XML payload",
-   }),
+   claimsXml: z3.string().nullable().optional().transform((val) => val ?? undefined),
    channel: ChannelSchema.pick({ id: true, name: true }),
    author: UserSchema.pick({ id: true, username: true }),
    votes: VotesSchema,
@@ -34,15 +32,6 @@ export type Post = z3.infer<typeof PostResponseSchema>;
 
 export const CreatePostResponseSchema = PostResponseSchema.omit({ claimsXml: true });
 export type NoXmlPostResponse = z3.infer<typeof CreatePostResponseSchema>;
-
-export const ProfilePostsSchema = z3.object({
-   count: z3.number(),
-   next: z3.string().nullable().optional(),
-   previous: z3.string().nullable().optional(),
-   results: z3.array(PostResponseSchema),
-});
-
-export type ProfilePosts = z3.infer<typeof ProfilePostsSchema>;
 
 export const CreatePostSchema = PostResponseSchema
    .pick({ title: true, content: true })
