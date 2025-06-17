@@ -164,9 +164,7 @@ export default function Index() {
                   ) :
                   <Thread
                      userId={userId}
-                     onAuthorClick={(authorId: UserId) => {
-                        router.push(AppRoute.User(authorId));
-                     }}
+                     onAuthorClick={(_authorId: UserId) => {}}
                      onCommentClick={(postId: PostId) => {
                         router.push(AppRoute.Post(postId));
                      }}
