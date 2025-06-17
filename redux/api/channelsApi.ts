@@ -120,6 +120,7 @@ export const channelsApi = api.injectEndpoints({
             method: HttpMethod.POST,
          }),
          invalidatesTags: (_res, _err, id) => [
+            { type: Tags.Channel, id },
             { type: Tags.ChannelSubscriptions, id },
          ],
       }),
@@ -129,6 +130,7 @@ export const channelsApi = api.injectEndpoints({
             method: HttpMethod.DELETE,
          }),
          invalidatesTags: (_res, _err, id) => [
+            { type: Tags.Channel, id },
             { type: Tags.ChannelSubscriptions, id },
          ],
       }),
