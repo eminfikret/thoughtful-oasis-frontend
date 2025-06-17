@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import tw from "@/utility/tw";
 import { CommentComponent } from "@/components/Thread/ThreadComment";
@@ -24,10 +24,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    onAuthorClick,
    onCommentClick
 }) => {
-
-   const [isLoading, setIsLoading] = useState(false);
-   const { data, refetch } = useGetCommentsByUserIdQuery(userId);
-   const [comments, setComments] = useState<Comment[]>([]);
+   const { data, isLoading, refetch } = useGetCommentsByUserIdQuery(userId);
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
@@ -37,28 +34,11 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
       setClaimsModalVisible(true);
    }, []);
 
-   const handleRefresh = async () => {
-      setIsLoading(true);
-      try {
-         await refetch();
-      } finally {
-         setIsLoading(false);
-      }
-   };
-
-   useEffect(() => {
-      setIsLoading(true);
-      if (data) {
-         setComments(data.results);
-         setIsLoading(false);
-      }
-   }, [data]);
-
-   if (comments.length === 0) {
+   if (data?.results.length === 0) {
       return (
          <ScrollView
             refreshControl={
-               <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+               <RefreshControl refreshing={isLoading} onRefresh={refetch} />
             }>
             <View style={tw`flex-1 justify-center items-center`}>
                <ThreadProfileCommentIsEmpty />
@@ -88,10 +68,10 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                style={tw`flex-1 mb-10`}
                showsVerticalScrollIndicator={false}
                refreshControl={
-                  <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+                  <RefreshControl refreshing={isLoading} onRefresh={refetch} />
                }
             >
-               {comments.map((comment) => (
+               {data?.results.map((comment: Comment) => (
                   <CommentComponent
                      key={comment.id}
                      comment={comment}
