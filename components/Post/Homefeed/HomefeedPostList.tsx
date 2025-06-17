@@ -22,11 +22,14 @@ import {
 } from "@/redux/api/postsApi";
 import {PostCardListEmpty} from "@/components/Post/Card/List/PostCardListEmpty";
 import PopUpNotification from "@/components/PopUpNotification";
+import {ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck} from "@/schemas/claimSchema";
 
 interface PostCardListProps {
    user: User;
    onView: (postId: PostId) => void;
-   onBlurb: (claims: any) => void;
+   onBlurb: (claims: ArrayOfClaimWithFactCheck
+      | ArrayOfClaimWithAnalyzedFactCheck
+      | undefined) => void;
    onEdit: (postId: PostId) => void;
    onComment: (postId: PostId) => void;
    onShare: (postId: PostId) => void;

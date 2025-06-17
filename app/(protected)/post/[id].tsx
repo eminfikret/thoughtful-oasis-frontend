@@ -48,7 +48,7 @@ const buildRenderableContent = (postData: Post): ParsedContent[] => {
       preserveOrder: true,
       attributeNamePrefix: "",
    });
-   
+
    const parsed = parser.parse(postData.claimsXml);
    const contentRoot = parsed?.find((node: any) => "text" in node)?.text;
    if (!Array.isArray(contentRoot)) {

@@ -13,7 +13,7 @@ interface FactCheckBlurbProps {
       | ArrayOfClaimWithAnalyzedFactCheck
       | undefined;
    style?: StyleProp<ViewStyle>;
-   onPress?: (claims: any) => void
+   onPress?: (claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => void
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
