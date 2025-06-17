@@ -1,8 +1,9 @@
-import { HttpMethod } from "@/constants/http";
-import { api } from "./api";
-import { camelize } from "@/utility/camelize";
-import { User, UserId, UserSchema } from "@/schemas/userSchema";
-import { ListPayload } from "@/utility/listPlayload";
+import {HttpMethod} from "@/constants/http";
+import {api} from "@/redux/api/api";
+import {camelize} from "@/utility/camelize";
+import {User, UserId, UserSchema} from "@/schemas/userSchema";
+import {Tags} from "@/redux/constants/tags";
+import {PaginatedResponse, PaginatedResponseSchema} from "@/schemas/paginationSchema";
 
 type UsersQueryParams = {
    limit?: number,
@@ -13,7 +14,7 @@ type UsersQueryParams = {
 export const usersApi = api.injectEndpoints({
    overrideExisting: true,
    endpoints: (builder) => ({
-      getUsers: builder.query<ListPayload<User>, UsersQueryParams>({
+      getUsers: builder.query<PaginatedResponse<User>, UsersQueryParams>({
          query: (args) => {
             const { limit, offset, search } = args;
             let fullUrl = "/users/?";
@@ -25,7 +26,11 @@ export const usersApi = api.injectEndpoints({
                method: HttpMethod.GET
             };
          },
-         transformResponse: (res) => camelize<ListPayload<User>>(res),
+         transformResponse: (res) => {
+            const camelized = camelize<PaginatedResponse<User>>(res);
+            return PaginatedResponseSchema(UserSchema).parse(camelized);
+         },
+         providesTags: [Tags.Users],
       }),
       getUser: builder.query<User, UserId>({
          query: (postId) => ({
@@ -36,6 +41,7 @@ export const usersApi = api.injectEndpoints({
             const camelized = camelize<User>(res);
             return UserSchema.parse(camelized);
          },
+         providesTags: [Tags.User],
       }),
    }),
 });
