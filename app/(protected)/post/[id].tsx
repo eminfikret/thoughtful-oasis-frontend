@@ -24,7 +24,6 @@ import { TopNavbar } from "@/components/TopNavbar/TopNavbar";
 import { PostNotFound } from "@/components/NotFound/PostNotFound";
 import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
 import { DetectedClaim, DetectedClaimRef, toVerdict } from "@/components/DetectedClaim/DetectedClaim";
-import { PostCardStatus } from "@/components/Post/Card/Status/PostCardStatus";
 import CommentSection from "@/components/Thread/ThreadCommentSection";
 import { CommentInputBar } from "@/components/CommentInput/CommentInputBar/CommentInputBar";
 import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverlay/CommentInputOverlay";
@@ -34,8 +33,10 @@ import { useAuthUser } from "@/hooks/auth/useAuthUser";
 import ArrowDownIcon from "@/assets/icons/ArrowDownIcon";
 import DotsIcon from "@/assets/icons/DotsIcon";
 import tw from "@/utility/tw";
+import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {ClaimsModal} from "@/components/ClaimsModal/ClaimsModal";
 
-// vvv Claim parsing stuff
+// vvv Claim parsing stuff (amen)
 type ParsedContent =
    | { text: string }
    | { link: { id: number; text: string; verdict: FactStatus } };
@@ -47,7 +48,7 @@ const buildRenderableContent = (postData: Post): ParsedContent[] => {
       preserveOrder: true,
       attributeNamePrefix: "",
    });
-   
+
    const parsed = parser.parse(postData.claimsXml);
    const contentRoot = parsed?.find((node: any) => "text" in node)?.text;
    if (!Array.isArray(contentRoot)) {
@@ -96,6 +97,9 @@ export default function Index() {
    const [refreshing, setRefreshing] = useState(false);
    const [comments, setComments] = useState<Comment[]>([]);
    const [contentLoading, setContentLoading] = useState(false);
+   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
+   const [currentClaims, setCurrentClaims] = useState<any[] | undefined>(undefined);
+
 
    const scrollRef = useRef<ScrollView>(null); // one for the scroll block itself
    const blockRefs = useRef<Record<string, DetectedClaimRef | null>>({}); // another for the claims blocks
@@ -153,27 +157,6 @@ export default function Index() {
       }
    };
 
-   const returnStatus = (): "supported" | "contradicted" | "not_found" | undefined => {
-      if (!postData?.claims || postData.claims.length === 0) {
-         return "not_found";
-      }
-      const statusCount: Record<"supported" | "contradicted" | "not_found", number> = {
-         supported: 0,
-         contradicted: 0,
-         not_found: 0,
-      };
-
-      postData.claims.forEach(claim => {
-         const verdict = claim.factCheck.verdict as "supported" | "contradicted" | "not_found";
-         if (statusCount[verdict] !== undefined) {
-            statusCount[verdict]++;
-         }
-      });
-
-      const sorted = Object.entries(statusCount).sort((a, b) => b[1] - a[1]);
-      return sorted[0][1] > 0 ? (sorted[0][0] as "supported" | "contradicted" | "not_found") : "not_found";
-   };
-
    const scrollToId = (id: number) => {
       setShowClaimsTab(true);
       const target = blockRefs.current[id];
@@ -183,6 +166,11 @@ export default function Index() {
             target.animateHighlight();
          });
       }
+   };
+
+   const handleBlurbClick = (claims: any) => {
+      setCurrentClaims(claims);
+      setClaimsModalVisible(true);
    };
 
    if (contentLoading || postLoading) {
@@ -212,6 +200,7 @@ export default function Index() {
                showMoreIcon={true}
                onPressMore={() => setMenuVisible(true)}
             />
+
             <PostMenuModal
                isVisible={menuVisible}
                post={postData}
@@ -305,11 +294,15 @@ export default function Index() {
                   </>
                   : <ActivityIndicator size="large" color="#000" />
                }
-
-               <PostCardStatus
-                  disableView={true}
-                  status={returnStatus()}
-               />
+               {/* ----------- Fact Check Blurb */}
+               <View style={tw`items-center scale-115`}>
+                  <FactCheckBlurb
+                     isLoading={false}
+                     depth={0}
+                     onPress={() => handleBlurbClick(postData.claims)}
+                     claims={postData.claims}
+                  />
+               </View>
 
                {/* ----------- Expandable Tabs for Claims and Comments */}
                {postData.claims && postData.claims.length > 0 && (
@@ -330,6 +323,16 @@ export default function Index() {
                      </View>
                   </View>
                )}
+
+               <ClaimsModal
+                  title="Claims:"
+                  visible={claimsModalVisible}
+                  onClose={() => {
+                     setClaimsModalVisible(false);
+                     setCurrentClaims(undefined);
+                  }}
+                  data={currentClaims}
+               />
 
                {showClaimsTab && postData.claims.map((item, index) => {
                   const { factCheck } = item;
