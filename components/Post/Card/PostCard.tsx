@@ -16,6 +16,7 @@ import {
 } from "@/redux/api/votesApi";
 import PopUpNotification from "@/components/PopUpNotification";
 import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
+import {ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck} from "@/schemas/claimSchema";
 
 
 interface PostCardProps {
@@ -25,7 +26,9 @@ interface PostCardProps {
     onComment: () => void;
     onEdit?: () => void;
     onShare: () => void;
-    onBlurb: (claims: any) => void;
+    onBlurb: (claims: ArrayOfClaimWithFactCheck
+       | ArrayOfClaimWithAnalyzedFactCheck
+       | undefined) => void;
     onBookmark: () => void;
     onDelete?: (postId: PostId) => void;
 }
