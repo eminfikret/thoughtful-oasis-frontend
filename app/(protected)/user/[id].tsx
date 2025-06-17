@@ -32,7 +32,8 @@ import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
-   const userId: UserId = Number(id);
+   const userId = typeof id === "string" && !isNaN(Number(id))
+      ? Number(id) : undefined;
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
@@ -48,16 +49,16 @@ export default function Index() {
       data: user,
       isLoading: isUserLoading,
       isError: isUserError,
-   } = useGetUserQuery(userId, {
-      skip: isNaN(userId),
+   } = useGetUserQuery(userId!, {
+      skip: userId === undefined,
    });
 
    const {
       data: postsData,
       isLoading: arePostsLoading,
       refetch: refetchPosts
-   } = useGetPostsByUserIdQuery(userId, {
-      skip: isNaN(userId),
+   } = useGetPostsByUserIdQuery(userId!, {
+      skip: userId === undefined,
    });
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
