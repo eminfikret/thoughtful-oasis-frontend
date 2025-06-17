@@ -4,7 +4,6 @@ import {
 } from "react";
 import {
    Text,
-   SafeAreaView,
    KeyboardAvoidingView,
    Platform,
    ScrollView,
@@ -12,6 +11,7 @@ import {
    RefreshControl,
    ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import { XMLParser } from "fast-xml-parser";
 
