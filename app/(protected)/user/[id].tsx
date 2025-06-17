@@ -17,7 +17,6 @@ import { UserId } from "@/schemas/userSchema";
 
 import { useGetUserQuery } from "@/redux/api/usersApi";
 
-import ArrowLeftIcon from "@/assets/icons/ArrowLeftIcon";
 import { PostCardList } from "@/components/Post/Card/List/PostCardList";
 import { ProfileHeader } from "@/components/User/Profile/ProfileHeader";
 import { Button } from "@/components/Button/Button";
@@ -91,18 +90,15 @@ export default function Index() {
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : undefined}
             style={tw`flex-1 bg-transparent`}>
+            <TopNavbar
+               topLeftItem={"back"}
+               showProfileIcon={false}
+               showCreateIcon={true}
+               showSearchIcon={true}
+            />
 
             <View style={tw` relative bg-[#D9D9D9]`}>
                <View style={tw`flex flex-col gap-4 p-4`}>
-                  <View style={tw`flex flex-row items-center justify-between`}>
-                     <Button style={tw`bg-transparent p-0`} onPress={() => router.back()}>
-                        <ArrowLeftIcon
-                           width={43}
-                           height={34}
-                           fill={tw.color("bg-secondary-300")} />
-                     </Button>
-                  </View>
-
                   <ProfileHeader
                      name={user.firstName + " " + user.lastName}
                      username={"@" + user.username}

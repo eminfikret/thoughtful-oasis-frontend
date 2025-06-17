@@ -23,6 +23,7 @@ import { CreateMenuModal } from "../Menu/CreateMenu/CreateMenuModal";
 type TopNavbarProps = {
    topLeftItem: "logo" | "back" | "cross",
    profilePictureUrl?: string,
+   showProfileIcon?: boolean,
    showCreateIcon?: boolean,
    showSearchIcon?: boolean,
    showSearchOverlay?: boolean
@@ -33,6 +34,7 @@ type TopNavbarProps = {
 export const TopNavbar: FC<TopNavbarProps> = ({
    topLeftItem,
    profilePictureUrl,
+   showProfileIcon = true,
    showCreateIcon = false,
    showSearchIcon = false,
    showSearchOverlay = true,
@@ -151,11 +153,14 @@ export const TopNavbar: FC<TopNavbarProps> = ({
                   </Button>
                }
 
-               <Avatar
-                  onPress={() => router.push(AppRoute.User(user.id))}
-                  uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
-                  size="md"
-               />
+               {showProfileIcon &&
+                   <Avatar
+                      onPress={() => router.push(AppRoute.User(user.id))}
+                      uri={profilePictureUrl ? { uri: profilePictureUrl } : undefined}
+                      size="md"
+                   />
+               }
+
                <Button
                   onPress={handleLogOut}
                   style={tw`p-3`}
