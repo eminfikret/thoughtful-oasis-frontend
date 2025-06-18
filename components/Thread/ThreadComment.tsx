@@ -29,6 +29,7 @@ interface CommentProps {
    isProfileScreen?: boolean;
    onReplyClick?: (id: number) => void;
    onBlurbClick: (claims: ArrayOfClaimWithAnalyzedFactCheck) => void;
+   refreshing: boolean;
 }
 
 export const CommentComponent: FC<CommentProps> = ({
@@ -38,11 +39,12 @@ export const CommentComponent: FC<CommentProps> = ({
    onCommentClick,
    isProfileScreen = false,
    onReplyClick,
-   onBlurbClick
+   onBlurbClick,
+   refreshing = false
 }) => {
 
    let { id, author, createdAt, content, replyCount, claims, postId } = comment;
-   const { data: repliesData } = useGetRepliesByParentIdQuery(id, { skip: replyCount === 0 || isProfileScreen });
+   const { data, refetch } = useGetRepliesByParentIdQuery(id);
    const [replies, setReplies] = useState<Comment[]>([]);
    const [localVotes, setLocalVotes] = useState({ ...comment.votes });
    const [customError, setCustomError] = useState<string | null>(null);
@@ -52,8 +54,19 @@ export const CommentComponent: FC<CommentProps> = ({
    }, [comment.claims, onBlurbClick]);
 
    useEffect(() => {
-      setReplies(repliesData as Comment[] || []);
-   }, [repliesData]);
+      setReplies(data as Comment[] || []);
+   }, [data]);
+
+   useEffect(() => {
+      if (refreshing && refetch) {
+         refetch().then((result) => {
+            if (result.data) {
+               setReplies(result.data as Comment[]);
+            }
+         });
+      }
+   }, [refreshing, refetch]);
+
 
    const [expandedText, setExpandedText] = useState(false);
    const MIN_LINES_FOR_COLLAPSE = 4;
@@ -198,7 +211,9 @@ export const CommentComponent: FC<CommentProps> = ({
                {isProfileScreen && onCommentClick ? (
                   <ThreadButton onClick={() => onCommentClick(postId)} />
                ) : (
-                  onReplyClick ? <ReplyButton onClick={() => onReplyClick(id)} /> : null
+                  onReplyClick ? <ReplyButton onClick={() => {
+                     onReplyClick(id);
+                  }} /> : null
                )}
             </View>
          </View>
@@ -215,6 +230,7 @@ export const CommentComponent: FC<CommentProps> = ({
                      onAuthorClick={onAuthorClick}
                      onReplyClick={onReplyClick}
                      onBlurbClick={onBlurbClick}
+                     refreshing={refreshing}
                   />
                ))}
             </View>

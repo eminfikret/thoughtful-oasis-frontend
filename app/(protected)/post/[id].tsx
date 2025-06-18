@@ -116,7 +116,7 @@ export default function Index() {
    useEffect(() => {
       if (postData) {
          setParsing(true);
-         setTimeout(() => { // to make a separate thread for it
+         setTimeout(() => {
             setSegments(buildRenderableContent(postData));
             setParsing(false);
          }, 0);
@@ -126,18 +126,20 @@ export default function Index() {
    const onPostCommentOrReply = async (text: string, parentId: number | null) => {
       setContentLoading(true);
       try {
-         if (parentId !== null)
+         if (parentId !== null) {
             await handleReply({ parentCommentId: parentId, content: text });
-         else
+         } else {
             await handleCreate({ postId: postId, content: text });
+         }
          setCommentText("");
          setOverlayVisible(false);
          setReplyingToId(null);
-         onRefresh();
       } finally {
          setContentLoading(false);
+         await onRefresh();
       }
    };
+
 
    const postComment = async (text: string) => {
       await onPostCommentOrReply(text, replyingToId);
@@ -148,10 +150,11 @@ export default function Index() {
       try {
          await Promise.all([
             refetchPost(),
-            refetchComments()
+            refetchComments(),
          ]);
       } finally {
          setRefreshing(false);
+
       }
    };
    const handleBlurbClick = (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined ) => {
@@ -206,7 +209,7 @@ export default function Index() {
             />
 
             <ScrollView
-               contentContainerStyle={tw.style("p-4", { flexGrow: 1 })}
+               contentContainerStyle={tw`p-4`}
                showsVerticalScrollIndicator={false}
                refreshControl={
                   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -317,6 +320,7 @@ export default function Index() {
                         onAuthorClick={(authorId: number) => {
                            router.push(AppRoute.User(authorId));
                         }}
+                        refreshing={refreshing}
                      />
                   )
                }
