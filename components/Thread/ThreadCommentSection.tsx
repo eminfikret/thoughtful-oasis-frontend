@@ -19,6 +19,7 @@ interface CommentSectionProps {
    setReplyingToId: (id: number | null) => void;
    comments: Comment[];
    onAuthorClick: (authorId: UserId) => void;
+   refreshing?: boolean;
 }
 
 
@@ -27,6 +28,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    setReplyingToId,
    comments,
    onAuthorClick,
+   refreshing = false
 }) => {
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
@@ -69,6 +71,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                   onAuthorClick={onAuthorClick}
                   onReplyClick={handleReplyClick}
                   onBlurbClick={handleBlurbClick}
+                  refreshing={refreshing}
                />
             ))}
          </View>
