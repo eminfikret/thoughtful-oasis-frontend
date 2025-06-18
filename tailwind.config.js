@@ -16,6 +16,7 @@ module.exports = {
          },
          colors: {
             primary: {
+               "100-tint": "#C0E6D5",
                "100": "#F4EDE4",
                "200": "#D6CFC4",
                "300": "#B3A999"

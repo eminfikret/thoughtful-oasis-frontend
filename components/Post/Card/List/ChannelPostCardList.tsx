@@ -73,7 +73,6 @@ export const ChannelPostCardList = ({
                   <PostCard
                      post={post}
                      user={authUser}
-                     onView={() => onView(post.id)}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}
                      onEdit={() => onEdit(post.id)}

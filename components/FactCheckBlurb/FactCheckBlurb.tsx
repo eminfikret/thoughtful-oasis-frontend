@@ -1,19 +1,15 @@
-import {FC, useRef, useEffect} from "react";
-import {View, Text, TouchableOpacity, Animated, Easing, StyleProp, ViewStyle} from "react-native";
+import { FC, useRef, useEffect } from "react";
+import { View, Text, TouchableOpacity, Animated, Easing, StyleProp, ViewStyle } from "react-native";
 import tw from "@/utility/tw";
-import {
-   ArrayOfClaimWithFactCheck,
-   ArrayOfClaimWithAnalyzedFactCheck,
-} from "@/schemas/claimSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 
 interface FactCheckBlurbProps {
    isLoading: boolean;
    depth?: number;
-   claims?: ArrayOfClaimWithFactCheck
-      | ArrayOfClaimWithAnalyzedFactCheck
-      | undefined;
+   claims?: ArrayOfClaimWithAnalyzedFactCheck | undefined;
    style?: StyleProp<ViewStyle>;
-   onPress?: (claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => void
+   buttonStyled?: boolean
+   onPress?: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void
 }
 
 export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
@@ -21,7 +17,8 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
    claims,
    isLoading = true,
    style,
-   onPress = () => {}
+   onPress = () => { },
+   buttonStyled = false
 }) => {
 
    const animatedOpacity = useRef(new Animated.Value(1)).current;
@@ -36,7 +33,7 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
       ? claims.filter(r => r.factCheck.verdict === "not_found").length
       : 0;
 
-   const INITIAL_FONT_SIZE = 14;
+   const INITIAL_FONT_SIZE = 13;
    const SCALED_FONT_SIZE = INITIAL_FONT_SIZE - (depth * 0.7);
 
    useEffect(() => {
@@ -69,12 +66,12 @@ export const FactCheckBlurb: FC<FactCheckBlurbProps> = ({
          onPress={() => onPress(claims)}
          activeOpacity={0.7}
          disabled={isLoading}
-         style={style}
+         style={[buttonStyled && tw`bg-primary-100-tint rounded-full px-3 items-center`, style]}
       >
          <Animated.View
             style={[
                tw`flex-row items-start py-1 rounded-xl bg-transparent`,
-               {opacity: isLoading ? animatedOpacity : 1},
+               { opacity: isLoading ? animatedOpacity : 1 },
             ]}
          >
             <View style={tw`flex-row`}>

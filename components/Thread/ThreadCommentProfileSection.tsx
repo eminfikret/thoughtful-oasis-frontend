@@ -7,13 +7,10 @@ import {
    useGetCommentsByUserIdQuery
 } from "@/redux/api/commentsApi";
 import { ClaimsModal } from "../ClaimsModal/ClaimsModal";
-import {
-   ArrayOfClaimWithAnalyzedFactCheck,
-   ArrayOfClaimWithFactCheck
-} from "@/schemas/claimSchema";
-import {UserId} from "@/schemas/userSchema";
-import {PostId} from "@/schemas/postSchema";
-import {ThreadProfileCommentIsEmpty} from "@/components/Thread/ThreadProfileCommentIsEmpty";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
+import { UserId } from "@/schemas/userSchema";
+import { PostId } from "@/schemas/postSchema";
+import { ThreadProfileCommentIsEmpty } from "@/components/Thread/ThreadProfileCommentIsEmpty";
 
 interface CommentSectionProps {
    userId: number;
@@ -33,9 +30,9 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    const [comments, setComments] = useState<Comment[]>([]);
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
-   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
+   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
 
-   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithFactCheck | ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
       setCurrentClaims(claims);
       setClaimsModalVisible(true);
    }, []);
@@ -64,7 +61,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
             }>
             <View style={tw`flex-1 justify-center items-center`}>
-               <ThreadProfileCommentIsEmpty/>
+               <ThreadProfileCommentIsEmpty />
             </View>
          </ScrollView>
       );

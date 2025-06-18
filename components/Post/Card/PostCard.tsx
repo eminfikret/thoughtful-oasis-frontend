@@ -1,36 +1,34 @@
-import {useState} from "react";
+import { useState } from "react";
 import {
    Text,
    TouchableOpacity,
    View
 } from "react-native";
 import tw from "@/utility/tw";
-import {Post, PostId} from "@/schemas/postSchema";
-import {User} from "@/schemas/userSchema";
+import { Post, PostId } from "@/schemas/postSchema";
+import { User } from "@/schemas/userSchema";
 
-import {PostCardActions} from "@/components/Post/Card/Actions/PostCardActions";
-import {PostMenuModal} from "@/components/Post/Menu/PostMenuModal";
+import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
+import { PostMenuModal } from "@/components/Post/Menu/PostMenuModal";
 import {
    useDownvotePostMutation,
    useUpvotePostMutation
 } from "@/redux/api/votesApi";
 import PopUpNotification from "@/components/PopUpNotification";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {ArrayOfClaimWithAnalyzedFactCheck, ArrayOfClaimWithFactCheck} from "@/schemas/claimSchema";
+import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 
 
 interface PostCardProps {
-    post: Post;
-    user: User;
-    onOpenPost: () => void;
-    onComment: () => void;
-    onEdit?: () => void;
-    onShare: () => void;
-    onBlurb: (claims: ArrayOfClaimWithFactCheck
-       | ArrayOfClaimWithAnalyzedFactCheck
-       | undefined) => void;
-    onBookmark: () => void;
-    onDelete?: (postId: PostId) => void;
+   post: Post;
+   user: User;
+   onOpenPost: () => void;
+   onComment: () => void;
+   onEdit?: () => void;
+   onShare: () => void;
+   onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
+   onBookmark: () => void;
+   onDelete?: (postId: PostId) => void;
 }
 
 export const PostCard = ({

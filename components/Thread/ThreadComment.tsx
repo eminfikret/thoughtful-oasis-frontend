@@ -11,18 +11,15 @@ import ReplyButton from "@/components/Thread/ThreadReplyButton";
 import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import { Comment } from "@/schemas/commentSchema";
 import { useGetRepliesByParentIdQuery } from "@/redux/api/commentsApi";
-import { FactCheckBlurb } from "@/components/Thread/ThreadFactCheckBlurb";
+import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    useDownvoteCommentMutation,
    useUpvoteCommentMutation
 } from "@/redux/api/votesApi";
-import {
-   ArrayOfClaimWithAnalyzedFactCheck,
-   ArrayOfClaimWithFactCheck
-} from "@/schemas/claimSchema";
-import {UserId} from "@/schemas/userSchema";
-import {PostId} from "@/schemas/postSchema";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
+import { UserId } from "@/schemas/userSchema";
+import { PostId } from "@/schemas/postSchema";
 
 interface CommentProps {
    comment: Comment;
@@ -31,9 +28,7 @@ interface CommentProps {
    onCommentClick?: (postId: PostId) => void;
    isProfileScreen?: boolean;
    onReplyClick?: (id: number) => void;
-   onBlurbClick: (claims:
-      ArrayOfClaimWithFactCheck |
-      ArrayOfClaimWithAnalyzedFactCheck) => void;
+   onBlurbClick: (claims: ArrayOfClaimWithAnalyzedFactCheck) => void;
 }
 
 export const CommentComponent: FC<CommentProps> = ({
@@ -54,7 +49,7 @@ export const CommentComponent: FC<CommentProps> = ({
 
    const emitShowClaims = useCallback(() => {
       onBlurbClick(comment.claims);
-   }, [comment.claims, onBlurbClick]);    
+   }, [comment.claims, onBlurbClick]);
 
    useEffect(() => {
       setReplies(repliesData as Comment[] || []);
@@ -138,7 +133,7 @@ export const CommentComponent: FC<CommentProps> = ({
          }
       }
    };
-    
+
    const shouldShowTextMoreButton = content && content.length > 200;
 
    return (
@@ -182,6 +177,7 @@ export const CommentComponent: FC<CommentProps> = ({
          )}
 
          <FactCheckBlurb
+            buttonStyled={true}
             onPress={emitShowClaims}
             isLoading={false}
             claims={claims}

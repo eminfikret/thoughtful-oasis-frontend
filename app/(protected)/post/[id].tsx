@@ -36,11 +36,8 @@ import { CommentInputOverlay } from "@/components/CommentInput/CommentInputOverl
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
 import tw from "@/utility/tw";
-import {FactCheckBlurb} from "@/components/Thread/ThreadFactCheckBlurb";
-import {
-   ArrayOfClaimWithAnalyzedFactCheck,
-   ArrayOfClaimWithFactCheck
-} from "@/schemas/claimSchema";
+import {FactCheckBlurb} from "@/components/FactCheckBlurb/FactCheckBlurb";
+import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
 
 // vvv Claim parsing stuff (amen)
@@ -157,13 +154,10 @@ export default function Index() {
          setRefreshing(false);
       }
    };
-   const handleBlurbClick = (claims: ArrayOfClaimWithFactCheck |
-      ArrayOfClaimWithAnalyzedFactCheck | undefined ) => {
+   const handleBlurbClick = (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined ) => {
       setCurrentClaims(claims);
       setClaimsModalVisible(true);
    };
-
-
 
    const openModalForId = (id: number) => {
       const claim = postData?.claims.find(c => c.claim.id === id);
@@ -309,7 +303,6 @@ export default function Index() {
                   }}
                   data={currentClaims}
                />
-
 
                <View style={tw`mb-5`} />
                {
