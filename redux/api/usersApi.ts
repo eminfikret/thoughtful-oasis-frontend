@@ -33,8 +33,8 @@ export const usersApi = api.injectEndpoints({
          providesTags: [Tags.Users],
       }),
       getUser: builder.query<User, UserId>({
-         query: (postId) => ({
-            url: `/users/${postId}/`,
+         query: (id) => ({
+            url: `/users/${id}/`,
             method: HttpMethod.GET,
          }),
          transformResponse: (res) => {
