@@ -17,8 +17,7 @@ import {ChannelNotFound} from "@/components/NotFound/ChannelNotFound";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
-   const channelId = typeof id === "string" && !isNaN(Number(id)) ?
-      Number(id) : undefined;
+   const channelId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    const {
       data: channel,
@@ -55,7 +54,7 @@ export default function Index() {
    const canSubmit = isValid && isDirty && !isSubmitting;
 
    if ((typeof id !== "string" || isNaN(channelId) || isChannelError || !channel) && !isChannelLoading) {
-      return <ChannelNotFound id={postId}/>;
+      return <ChannelNotFound id={id}/>;
    }
 
    return (

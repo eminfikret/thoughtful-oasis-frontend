@@ -32,8 +32,7 @@ import {TopNavbar} from "@/components/TopNavbar/TopNavbar";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
-   const userId = typeof id === "string" && !isNaN(Number(id))
-      ? Number(id) : undefined;
+   const userId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
@@ -49,19 +48,23 @@ export default function Index() {
       data: user,
       isLoading: isUserLoading,
       isError: isUserError,
-   } = useGetUserQuery(userId!, {
-      skip: userId === undefined,
+   } = useGetUserQuery(userId, {
+      skip: isNaN(userId),
    });
 
    const {
       data: postsData,
       isLoading: arePostsLoading,
       refetch: refetchPosts
-   } = useGetPostsByUserIdQuery(userId!, {
-      skip: userId === undefined,
+   } = useGetPostsByUserIdQuery(userId, {
+      skip: isNaN(userId),
    });
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
+
+   if ((typeof id !== "string" || isNaN(userId) || isUserError || !user) && !isUserLoading) {
+      return <UserNotFound id={id}/>;
+   }
 
    if (!authUser) return null;
    
@@ -91,7 +94,7 @@ export default function Index() {
                <View style={tw`flex-1 justify-center items-center`}>
                   <ActivityIndicator size="large" color="#000" />
                </View>
-            ) : user && !isUserError ? (
+            ) : (
                <>
                   <View style={tw` relative bg-[#D9D9D9]`}>
                      <View style={tw`flex flex-col gap-4 p-4`}>
@@ -164,8 +167,6 @@ export default function Index() {
                      }
                   </View>
                </>
-            ) : (
-               <UserNotFound id={id} />
             )}
          </KeyboardAvoidingView>
       </SafeAreaView>

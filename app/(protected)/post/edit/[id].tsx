@@ -66,7 +66,7 @@ export default function Index() {
    const canSubmit = isDirty && !isSubmitting && !isAnalysing && Array.isArray(claims);
 
    if (isError && !isLoading) {
-      return <PostNotFound id={postId} />;
+      return <PostNotFound id={id} />;
    }
 
    return (

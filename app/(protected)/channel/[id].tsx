@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useCallback, useState} from "react";
 import {View, Text, KeyboardAvoidingView, Platform, ActivityIndicator} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
@@ -25,11 +25,20 @@ import {ChannelMenuModal} from "@/components/Channel/Menu/ChannelMenuModal";
 import {AppRoute} from "@/constants/routes";
 import {PostCardList} from "@/components/Post/Card/List/PostCardList";
 import {ChannelNotFound} from "@/components/NotFound/ChannelNotFound";
+import {ArrayOfClaimWithAnalyzedFactCheck} from "@/schemas/claimSchema";
+import {ClaimsModal} from "@/components/ClaimsModal/ClaimsModal";
 
 export default function Index() {
    const { id } = useLocalSearchParams();
-   const channelId = typeof id === "string" && !isNaN(Number(id)) ?
-      Number(id) : undefined;
+   const channelId: number = typeof id === "string" ? parseInt(id, 10) : NaN;
+
+   const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
+   const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
+
+   const handleBlurbClick = useCallback((claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+      setCurrentClaims(claims);
+      setClaimsModalVisible(true);
+   }, []);
 
    const authUser = useAuthUser();
 
@@ -38,23 +47,23 @@ export default function Index() {
       isLoading: isChannelLoading,
       isError: isChannelError,
    } = useGetChannelQuery(channelId, {
-      skip: channelId === undefined
+      skip: isNaN(channelId)
    });
 
    const {
       data: postData,
       isLoading: arePostsLoading,
       refetch: refetchPosts,
-   } = useGetChannelPostsQuery(channelId, {
-      skip: channelId === undefined
+   } = useGetChannelPostsQuery(channelId!, {
+      skip: isNaN(channelId)
    });
 
    const {
       data: subscriptionsData,
       isLoading: areSubscriptionsLoading,
       refetch: refetchSubscriptions,
-   } = useGetChannelSubscriptionsQuery(channelId, {
-      skip: channelId === undefined
+   } = useGetChannelSubscriptionsQuery(channelId!, {
+      skip: isNaN(channelId)
    });
 
    const [deleteChannel] = useDeleteChannelMutation();
@@ -92,14 +101,24 @@ export default function Index() {
       });
    };
 
-   if (!authUser) return null;
-
-   if ((typeof id !== "string" || isNaN(channelId) || isChannelError || !channel) && !isChannelLoading) {
-      return <ChannelNotFound id={postId}/>;
+   if ((typeof id !== "string" || isNaN(channelId!) || isChannelError || !channel) && !isChannelLoading) {
+      return <ChannelNotFound id={id}/>;
    }
+
+   if (!authUser) return null;
 
    return (
       <SafeAreaView style={tw`flex flex-1 bg-[#F2EFE7]`}>
+         <ClaimsModal
+            title="Claims:"
+            visible={claimsModalVisible}
+            onClose={() => {
+               setClaimsModalVisible(false);
+               setCurrentClaims(undefined);
+            }}
+            data={currentClaims}
+         />
+
          <View>
             <TopNavbar
                topLeftItem={router.canGoBack() ? "back" : "logo"}
@@ -192,6 +211,9 @@ export default function Index() {
                            onEdit={(id) => router.push(AppRoute.EditPost(id))}
                            onBookmark={() => {}}
                            onShare={() => {}}
+                           onBlurb={(claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
+                              handleBlurbClick(claims);
+                           }}
                         />
                      ) : (
                         isOwner && (
