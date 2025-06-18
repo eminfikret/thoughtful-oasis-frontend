@@ -1,7 +1,5 @@
 import {
    Fragment,
-   useEffect,
-   useState
 } from "react";
 import {
    ActivityIndicator,
@@ -18,7 +16,6 @@ import { PostCard } from "@/components/Post/Card/PostCard";
 import tw from "@/utility/tw";
 import {
    useDeletePostMutation,
-   useGetPostsByUserIdQuery
 } from "@/redux/api/postsApi";
 import { PostCardListEmpty } from "@/components/Post/Card/List/PostCardListEmpty";
 import PopUpNotification from "@/components/PopUpNotification";
