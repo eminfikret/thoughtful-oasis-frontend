@@ -7,8 +7,6 @@ import {
 import {
    TextInput,
    TouchableWithoutFeedback,
-   KeyboardAvoidingView,
-   Platform,
    Animated,
    ScrollView,
    View
@@ -20,6 +18,7 @@ import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
 import { useAnalyseClaimMutation } from "@/redux/api/claimsApi";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 type CommentInputOverlayProps = {
    visible: boolean;
@@ -102,16 +101,24 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
 
    return (
       <TouchableWithoutFeedback onPress={() => onDismiss()}>
-         <Animated.View style={[tw`absolute inset-0 z-50`, { backgroundColor: "transparent", opacity: fadeAnim }]}>
+         <Animated.View style={[tw`absolute inset-0`, { backgroundColor: "transparent", opacity: fadeAnim }]}>
             <TouchableWithoutFeedback onPress={() => { }} accessible={false}>
-               <KeyboardAvoidingView
-                  behavior={Platform.OS === "ios" ? "padding" : undefined}
-                  style={[
-                     tw`absolute bottom-0 left-0 right-0 bg-primary-100 px-4 pt-3 pb-5`,
-                  ]}
-                  keyboardVerticalOffset={60}
+               <KeyboardAwareScrollView
+                  contentContainerStyle={
+                     tw`absolute bottom-0 left-0 right-0 bg-primary-100 px-4 pt-3 border border-primary-200`}
+                  extraScrollHeight={-15}
+                  enableOnAndroid={true}
+                  keyboardShouldPersistTaps="always"
                >
-                  <View style={tw`flex-row items-end mb-3`}>
+                  <View>
+                     <FactCheckBlurb
+                        buttonStyled={true}
+                        isLoading={!analysedClaims}
+                        claims={analysedClaims}
+                        onPress={() => setClaimsModalVisible(true)}
+                     />
+                  </View>
+                  <View style={tw`flex-row items-end mt-2 mb-2`}>
                      <ScrollView
                         contentContainerStyle={tw`max-h-24`}
                         keyboardShouldPersistTaps="handled"
@@ -137,13 +144,7 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
                         <SendIcon stroke={tw.color("bg-secondary-100")} />
                      </Button>
                   </View>
-                  <FactCheckBlurb
-                     buttonStyled={true}
-                     isLoading={!analysedClaims}
-                     claims={analysedClaims}
-                     onPress={() => setClaimsModalVisible(true)}
-                  />
-               </KeyboardAvoidingView>
+               </KeyboardAwareScrollView>
             </TouchableWithoutFeedback>
             <ClaimsModal
                title="Claim:"
