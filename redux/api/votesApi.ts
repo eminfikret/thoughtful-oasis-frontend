@@ -9,43 +9,53 @@ import {PostId} from "@/schemas/postSchema";
 export const votesApi = api.injectEndpoints({
    endpoints: (builder) => ({
       downvoteComment: builder.mutation<CommentVoteResponse, CommentId>({
-         query: (commentId) => ({
-            url: `/votes/comments/${commentId}/downvote/`,
+         query: (id) => ({
+            url: `/votes/comments/${id}/downvote/`,
             method: HttpMethod.POST,
          }),
          transformResponse: (res) => camelize<CommentVoteResponse>(res),
-         invalidatesTags: (_res, _err, commentId) => [
-            { type: Tags.Comment, id: commentId },
+         invalidatesTags: (_res, _err, id) => [
+            { type: Tags.Comment, id },
+            { type: Tags.CommentReplies, id }
          ],
       }),
       upvoteComment: builder.mutation<CommentVoteResponse, CommentId>({
-         query: (commentId) => ({
-            url: `/votes/comments/${commentId}/upvote/`,
+         query: (id) => ({
+            url: `/votes/comments/${id}/upvote/`,
             method: HttpMethod.POST,
          }),
          transformResponse: (res) => camelize<CommentVoteResponse>(res),
-         invalidatesTags: (_res, _err, commentId) => [
-            { type: Tags.Comment, id: commentId },
+         invalidatesTags: (_res, _err, id) => [
+            { type: Tags.Comment, id },
+            { type: Tags.CommentReplies, id }
          ],
       }),
       downvotePost: builder.mutation<PostVoteResponse, PostId>({
-         query: (postId) => ({
-            url: `/votes/posts/${postId}/downvote/`,
+         query: (id) => ({
+            url: `/votes/posts/${id}/downvote/`,
             method: HttpMethod.POST,
          }),
          transformResponse: (res) => camelize<PostVoteResponse>(res),
-         invalidatesTags: (_res, _err, postId) => [
-            { type: Tags.Post, id: postId },
+         invalidatesTags: (_res, _err, id) => [
+            Tags.Posts,
+            Tags.PostsHome,
+            { type: Tags.Post, id },
+            { type: Tags.UserPosts, id },
+            { type: Tags.ChannelPosts, id }
          ],
       }),
       upvotePost: builder.mutation<PostVoteResponse, PostId>({
-         query: (postId) => ({
-            url: `/votes/posts/${postId}/upvote/`,
+         query: (id) => ({
+            url: `/votes/posts/${id}/upvote/`,
             method: HttpMethod.POST,
          }),
          transformResponse: (res) => camelize<PostVoteResponse>(res),
-         invalidatesTags: (_res, _err, postId) => [
-            { type: Tags.Post, id: postId },
+         invalidatesTags: (_res, _err, id) => [
+            Tags.Posts,
+            Tags.PostsHome,
+            { type: Tags.Post, id },
+            { type: Tags.UserPosts, id },
+            { type: Tags.ChannelPosts, id }
          ],
       }),
    })
