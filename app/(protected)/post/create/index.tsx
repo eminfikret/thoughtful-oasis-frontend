@@ -39,7 +39,7 @@ export default function Index() {
          channelId: undefined,
       },
    });
-   const { content } = watch();
+   const { content, title } = watch();
 
    const [createPost] = useCreatePostMutation();
 
@@ -49,7 +49,8 @@ export default function Index() {
       }).catch((_err: any) => { });
    };
 
-   const { analysedClaims, isAnalysing } = useAnalyseClaim(content, 1000);
+   const formattedText = `POST TITLE: ${title}\nPOST DESCRIPTION: ${content}`;
+   const { analysedClaims, isAnalysing } = useAnalyseClaim(formattedText, 1000);
 
    const hasNoContent = !content?.trim();
    const hasNoClaims = !Array.isArray(analysedClaims?.results) || analysedClaims.results.length === 0;
