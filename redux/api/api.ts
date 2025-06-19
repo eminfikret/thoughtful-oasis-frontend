@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { RootState } from "@/redux/store";
+import { Tags } from "@/redux/constants/tags";
 
 export const api = createApi({
    baseQuery: fetchBaseQuery({
@@ -10,5 +11,6 @@ export const api = createApi({
          return headers;
       },
    }),
+   tagTypes: Object.values(Tags),
    endpoints: () => ({}),
 });

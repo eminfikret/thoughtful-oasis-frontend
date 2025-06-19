@@ -3,6 +3,8 @@ import {VotesSchema} from "@/schemas/voteSchema";
 import {UserSchema} from "@/schemas/userSchema";
 import {ClaimWithFactCheckSchema} from "@/schemas/claimSchema";
 
+export type CommentId = number;
+
 export const CommentSchema = z3.object({
    id: z3.number(),
    postId: z3.number(),

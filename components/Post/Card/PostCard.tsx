@@ -1,11 +1,11 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import {
    Text,
    TouchableOpacity,
    View
 } from "react-native";
 import tw from "@/utility/tw";
-import { Post, PostId } from "@/schemas/postSchema";
+import { Post } from "@/schemas/postSchema";
 import { User } from "@/schemas/userSchema";
 
 import { PostCardActions } from "@/components/Post/Card/Actions/PostCardActions";
@@ -28,7 +28,7 @@ interface PostCardProps {
    onShare: () => void;
    onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
    onBookmark: () => void;
-   onDelete?: (postId: PostId) => void;
+   onDelete?: (post: Post) => void;
 }
 
 export const PostCard = ({
@@ -44,12 +44,18 @@ export const PostCard = ({
 }: PostCardProps) => {
    const [menuVisible, setMenuVisible] = useState(false);
    const [localVotes, setLocalVotes] = useState({ ...post.votes });
+   const [isVoting, setIsVoting] = useState(false);
    const [handleDownvote] = useDownvotePostMutation();
    const [handleUpvote] = useUpvotePostMutation();
    const [customError, setCustomError] = useState<string | null>(null);
 
+   useEffect(() => {
+      setLocalVotes({ ...post.votes });
+   }, [post.votes]);
+
    const onUpvote = async (postId: number) => {
-      if (!postId) return;
+      if (!postId || isVoting) return;
+      setIsVoting(true);
       try {
          const votesRes = await handleUpvote(postId);
          if (votesRes.data) {
@@ -60,11 +66,11 @@ export const PostCard = ({
                   updated.voted = true;
                   updated.isUpvote = true;
                } else if (votesRes.data.action === "removed") {
-                  updated.upvotes -= 1;
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
                   updated.voted = false;
                   updated.isUpvote = undefined;
                } else if (votesRes.data.action === "changed") {
-                  updated.downvotes -= 1;
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
                   updated.upvotes += 1;
                   updated.voted = true;
                   updated.isUpvote = true;
@@ -76,11 +82,14 @@ export const PostCard = ({
          if (error instanceof Error) {
             setCustomError(error.message);
          }
+      } finally {
+         setIsVoting(false);
       }
    };
 
    const onDownvote = async (postId: number) => {
-      if (!postId) return;
+      if (!postId || isVoting) return;
+      setIsVoting(true);
       try {
          const votesRes = await handleDownvote(postId);
          if (votesRes.data) {
@@ -91,12 +100,12 @@ export const PostCard = ({
                   updated.voted = true;
                   updated.isUpvote = false;
                } else if (votesRes.data.action === "removed") {
-                  updated.downvotes -= 1;
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
                   updated.voted = false;
                   updated.isUpvote = undefined;
                } else if (votesRes.data.action === "changed") {
                   updated.downvotes += 1;
-                  updated.upvotes -= 1;
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
                   updated.voted = true;
                   updated.isUpvote = false;
                }
@@ -107,6 +116,8 @@ export const PostCard = ({
          if (error instanceof Error) {
             setCustomError(error.message);
          }
+      } finally {
+         setIsVoting(false);
       }
    };
 
@@ -139,8 +150,9 @@ export const PostCard = ({
          <PostCardActions
             id={post.id}
             votes={localVotes}
-            onUpvote={() => onUpvote(post.id)}
-            onDownvote={() => onDownvote(post.id)}
+            onUpvote={onUpvote}
+            onDownvote={onDownvote}
+            isVoting={isVoting}
             onView={onOpenPost}
             onComment={onComment}
             onMore={() => setMenuVisible(true)}
@@ -151,10 +163,7 @@ export const PostCard = ({
             post={post}
             user={user}
             onClose={() => setMenuVisible(false)}
-            onEdit={() => {
-               setMenuVisible(false);
-               setTimeout(() => onEdit?.(), 300);
-            }}
+            onEdit={onEdit}
             onDelete={onDelete}
             onBookmark={onBookmark}
             onShare={onShare}

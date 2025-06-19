@@ -1,7 +1,5 @@
 import {
    Fragment,
-   useEffect,
-   useState
 } from "react";
 import {
    ActivityIndicator,
@@ -18,24 +16,31 @@ import { PostCard } from "@/components/Post/Card/PostCard";
 import tw from "@/utility/tw";
 import {
    useDeletePostMutation,
-   useGetPostsByUserIdQuery
 } from "@/redux/api/postsApi";
 import { PostCardListEmpty } from "@/components/Post/Card/List/PostCardListEmpty";
 import PopUpNotification from "@/components/PopUpNotification";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 
 interface PostCardListProps {
-   user: User;
-   onView: (postId: PostId) => void;
-   onComment: (postId: PostId) => void;
-   onEdit: (postId: PostId) => void;
-   onShare: (postId: PostId) => void;
-   onBookmark: (postId: PostId) => void;
-   onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
+    posts: Post[];
+    arePostsLoading: boolean;
+    refetchPosts: () => void;
+    postsError?: string;
+    authUser: User;
+    onView: (postId: PostId) => void;
+    onComment: (postId: PostId) => void;
+    onEdit: (postId: PostId) => void;
+    onBlurb: (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => void;
+    onShare: (postId: PostId) => void;
+    onBookmark: (postId: PostId) => void;
 }
 
 export const PostCardList = ({
-   user,
+   posts,
+   arePostsLoading,
+   refetchPosts,
+   postsError,
+   authUser,
    onView,
    onComment,
    onEdit,
@@ -43,52 +48,19 @@ export const PostCardList = ({
    onBookmark,
    onBlurb
 }: PostCardListProps) => {
+   const [deletePost] = useDeletePostMutation();
 
-   const [isLoading, setIsLoading] = useState(false);
-   const { data, refetch } = useGetPostsByUserIdQuery(user.id);
-   const [posts, setPosts] = useState<Post[]>([]);
-   const [error, setError] = useState<string | null>(null);
-
-   const [handleDelete] = useDeletePostMutation();
-   
-   useEffect(() => {
-      setIsLoading(true);
-      if (data) {
-         setPosts(data.results);
-         setIsLoading(false);
-      }
-   }, [data]);
-
-   const onDelete = async (postId: PostId) => {
-      setIsLoading(true);
-      if (!postId) return;
-      try {
-         await handleDelete(postId);
-      } catch (error) {
-         if (error instanceof Error) {
-            setError(error.message);
-         }
-      } finally {
-         await refetch();
-         setIsLoading(false);
-      }
+   const handleDeletePost = async (post: Post) => {
+      await deletePost(post).catch((error) => {
+         console.error("Delete of post failed:", error);
+      });
    };
 
-   const handleRefresh = async () => {
-      setIsLoading(true);
-      try {
-         await refetch();
-      } finally {
-         setIsLoading(false);
-      }
-   };
-
-   
    if (posts.length === 0) {
       return (
          <ScrollView
             refreshControl={
-               <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+               <RefreshControl refreshing={arePostsLoading} onRefresh={refetchPosts} />
             }>
             <View style={tw`flex-1 justify-center items-center`}>
                <PostCardListEmpty />
@@ -97,7 +69,7 @@ export const PostCardList = ({
       );
    }
 
-   if (isLoading) {
+   if (arePostsLoading) {
       return (
          <View style={tw`flex-1 justify-center items-center`}>
             <ActivityIndicator size="large" color="#000" />
@@ -105,30 +77,28 @@ export const PostCardList = ({
       );
    }
 
-
    return (
       <ScrollView
          refreshControl={
-            <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+            <RefreshControl refreshing={arePostsLoading} onRefresh={refetchPosts} />
          }>
          <View style={tw`p-2 gap-6`}>
-
-            {error && (
-               <PopUpNotification text={error} type={"error"} />
+            {postsError && (
+               <PopUpNotification text={postsError} type={"error"} />
             )}
 
             {posts.map((post) => (
                <Fragment key={post.id}>
                   <PostCard
                      post={post}
-                     user={user}
+                     user={authUser}
                      onOpenPost={() => onView(post.id)}
                      onComment={() => onComment(post.id)}
                      onEdit={() => onEdit(post.id)}
                      onShare={() => onShare(post.id)}
                      onBlurb={() => onBlurb(post.claims)}
                      onBookmark={() => onBookmark(post.id)}
-                     onDelete={onDelete}
+                     onDelete={handleDeletePost}
                   />
                   <View style={tw`items-center`}>
                      <View style={tw`w-full h-0.4 bg-primary-300`} />
