@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import {
    Text,
    TouchableOpacity,
@@ -14,7 +14,7 @@ import {
    useDownvotePostMutation,
    useUpvotePostMutation
 } from "@/redux/api/votesApi";
-// import PopUpNotification from "@/components/PopUpNotification";
+import PopUpNotification from "@/components/PopUpNotification";
 import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 
@@ -43,72 +43,83 @@ export const PostCard = ({
    onDelete
 }: PostCardProps) => {
    const [menuVisible, setMenuVisible] = useState(false);
-   // const [localVotes, setLocalVotes] = useState({ ...post.votes });
+   const [localVotes, setLocalVotes] = useState({ ...post.votes });
+   const [isVoting, setIsVoting] = useState(false);
    const [handleDownvote] = useDownvotePostMutation();
    const [handleUpvote] = useUpvotePostMutation();
-   // const [customError, setCustomError] = useState<string | null>(null);
+   const [customError, setCustomError] = useState<string | null>(null);
 
-   // const onUpvote = async (postId: number) => {
-   //    if (!postId) return;
-   //    try {
-   //       const votesRes = await handleUpvote(postId);
-   //       if (votesRes.data) {
-   //          setLocalVotes(prev => {
-   //             const updated = { ...prev };
-   //             if (votesRes.data.action === "added") {
-   //                updated.upvotes += 1;
-   //                updated.voted = true;
-   //                updated.isUpvote = true;
-   //             } else if (votesRes.data.action === "removed") {
-   //                updated.upvotes -= 1;
-   //                updated.voted = false;
-   //                updated.isUpvote = undefined;
-   //             } else if (votesRes.data.action === "changed") {
-   //                updated.downvotes -= 1;
-   //                updated.upvotes += 1;
-   //                updated.voted = true;
-   //                updated.isUpvote = true;
-   //             }
-   //             return updated;
-   //          });
-   //       }
-   //    } catch (error) {
-   //       if (error instanceof Error) {
-   //          setCustomError(error.message);
-   //       }
-   //    }
-   // };
+   useEffect(() => {
+      setLocalVotes({ ...post.votes });
+   }, [post.votes]);
 
-   // const onDownvote = async (postId: number) => {
-   //    if (!postId) return;
-   //    try {
-   //       const votesRes = await handleDownvote(postId);
-   //       if (votesRes.data) {
-   //          setLocalVotes(prev => {
-   //             const updated = { ...prev };
-   //             if (votesRes.data.action === "added") {
-   //                updated.downvotes += 1;
-   //                updated.voted = true;
-   //                updated.isUpvote = false;
-   //             } else if (votesRes.data.action === "removed") {
-   //                updated.downvotes -= 1;
-   //                updated.voted = false;
-   //                updated.isUpvote = undefined;
-   //             } else if (votesRes.data.action === "changed") {
-   //                updated.downvotes += 1;
-   //                updated.upvotes -= 1;
-   //                updated.voted = true;
-   //                updated.isUpvote = false;
-   //             }
-   //             return updated;
-   //          });
-   //       }
-   //    } catch (error) {
-   //       if (error instanceof Error) {
-   //          setCustomError(error.message);
-   //       }
-   //    }
-   // };
+   const onUpvote = async (postId: number) => {
+      if (!postId || isVoting) return;
+      setIsVoting(true);
+      try {
+         const votesRes = await handleUpvote(postId);
+         if (votesRes.data) {
+            setLocalVotes(prev => {
+               const updated = { ...prev };
+               if (votesRes.data.action === "added") {
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               } else if (votesRes.data.action === "removed") {
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.data.action === "changed") {
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
+                  updated.upvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = true;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
+      } finally {
+         setIsVoting(false);
+      }
+   };
+
+   const onDownvote = async (postId: number) => {
+      if (!postId || isVoting) return;
+      setIsVoting(true);
+      try {
+         const votesRes = await handleDownvote(postId);
+         if (votesRes.data) {
+            setLocalVotes(prev => {
+               const updated = { ...prev };
+               if (votesRes.data.action === "added") {
+                  updated.downvotes += 1;
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               } else if (votesRes.data.action === "removed") {
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
+                  updated.voted = false;
+                  updated.isUpvote = undefined;
+               } else if (votesRes.data.action === "changed") {
+                  updated.downvotes += 1;
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
+                  updated.voted = true;
+                  updated.isUpvote = false;
+               }
+               return updated;
+            });
+         }
+      } catch (error) {
+         if (error instanceof Error) {
+            setCustomError(error.message);
+         }
+      } finally {
+         setIsVoting(false);
+      }
+   };
 
    return (
       <View style={tw`gap-2`}>
@@ -122,9 +133,9 @@ export const PostCard = ({
             <Text numberOfLines={4} style={tw`font-vegur text-sm text-black`}>{post.content}</Text>
          </TouchableOpacity>
 
-         {/*{customError && (*/}
-         {/*   <PopUpNotification text={customError} type={"error"} />*/}
-         {/*)}*/}
+         {customError && (
+            <PopUpNotification text={customError} type={"error"} />
+         )}
 
          <View style={tw`items-center scale-115`}>
             <FactCheckBlurb
@@ -138,9 +149,10 @@ export const PostCard = ({
 
          <PostCardActions
             id={post.id}
-            votes={post.votes}
-            onUpvote={handleUpvote}
-            onDownvote={handleDownvote}
+            votes={localVotes}
+            onUpvote={onUpvote}
+            onDownvote={onDownvote}
+            isVoting={isVoting}
             onView={onOpenPost}
             onComment={onComment}
             onMore={() => setMenuVisible(true)}
