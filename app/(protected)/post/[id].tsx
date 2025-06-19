@@ -159,6 +159,14 @@ export default function Index() {
       }
    };
 
+   if (_contentLoading || postLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
+
 
    const postComment = async (text: string) => {
       await onPostCommentOrReply(text, replyingToId);
