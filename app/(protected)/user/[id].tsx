@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -65,6 +65,13 @@ export default function Index() {
          refetchPosts();
       }, [refetchPosts])
    );
+
+   useEffect(() => {
+      const interval = setInterval(() => {
+         refetchPosts();
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetchPosts]);
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 

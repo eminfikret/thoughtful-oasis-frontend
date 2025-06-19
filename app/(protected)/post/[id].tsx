@@ -103,8 +103,9 @@ export default function Index() {
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<any[] | undefined>(undefined);
 
-   const { data: postData, isError, isLoading: postLoading, refetch: refetchPost } = useGetPostQuery(postId, { skip: isNaN(postId) });
+   const { data: postData, isError, isLoading: postLoading, refetch: refetchPost } = useGetPostQuery(postId);
    const { data: commentsData, isLoading: commentsLoading, refetch: refetchComments } = useGetCommentsQuery(postId);
+
    const [handleReply] = useReplyToCommentMutation();
    const [handleCreate] = useCreateCommentMutation();
    const [handleDelete] = useDeletePostMutation();
@@ -114,6 +115,16 @@ export default function Index() {
          refetchPost();
       }, [refetchPost])
    );
+
+   useEffect(() => {
+      const interval = setInterval(async () => {
+         await Promise.all([
+            refetchPost(),
+            refetchComments(),
+         ]);
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetchPost, refetchComments]);
 
    useEffect(() => {
       if (commentsData) {
