@@ -63,19 +63,18 @@ export const CommentInputOverlay: FC<CommentInputOverlayProps> = ({
          const handler = setTimeout(async () => {
             setIsAnalysing(true);
             try {
-               const formattedText = 
-  `CONTEXT INFORMATION (NOT FOR CHECKING):\n` +
-  `---------------------------------------------\n` +
-  `POST TITLE: ${postTitle}\n` + 
-  `POST DESCRIPTION: ${postDescription}\n` +
-  `${previousComments.length > 0 
-      ? `PREVIOUS COMMENTS IN THREAD:\n${previousComments.map((c, i) => `#${i + 1}: ${c}`).join('\n')}\n`
-      : ""
-   }` +
-  `${parentComment ? `PARENT COMMENT (DIRECT REPLY TO):\n${parentComment}\n` : ""}` +
-  `---------------------------------------------\n\n` +
-  `TARGET COMMENT TO FACT CHECK:\n${value}`;
-               
+               const formattedText =
+                  "CONTEXT INFORMATION (NOT FOR CHECKING):\n" +
+                  "---------------------------------------------\n" +
+                  `POST TITLE: ${postTitle}\n` +
+                  `POST DESCRIPTION: ${postDescription}\n` +
+                  (previousComments.length > 0
+                     ? `PREVIOUS COMMENTS IN THREAD:\n${previousComments.map((c, i) => `#${i + 1}: ${c}`).join("\n")}\n`
+                     : "") +
+                  (parentComment ? `PARENT COMMENT (DIRECT REPLY TO):\n${parentComment}\n` : "") +
+                  "---------------------------------------------\n\n" +
+                  `FACT CHECK THIS COMMENT:\n${value}`;
+
                const safeText = JSON.stringify(formattedText).slice(1, -1);
                const analysed = await handleAnalyse({ text: safeText });
                setAnalysedClaim(analysed.data?.results);
