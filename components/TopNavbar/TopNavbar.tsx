@@ -92,6 +92,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
    const handleLogOut = () => {
       dispatch(clearSession());
       router.replace(AppRoute.Login);
+      dispatch({ type: "RESET_STORE" });
    };
 
    if (!user) return null;
