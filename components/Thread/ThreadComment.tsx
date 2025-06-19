@@ -54,6 +54,13 @@ export const CommentComponent: FC<CommentProps> = ({
    }, [comment.claims, onBlurbClick]);
 
    useEffect(() => {
+      const interval = setInterval(() => {
+         refetch();
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetch]);
+
+   useEffect(() => {
       setReplies(data as Comment[] || []);
    }, [data]);
 

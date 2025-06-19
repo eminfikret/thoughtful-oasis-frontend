@@ -1,4 +1,4 @@
-import { FC, useCallback, useState } from "react";
+import {FC, useCallback, useEffect, useState} from "react";
 import { View, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import tw from "@/utility/tw";
 import { CommentComponent } from "@/components/Thread/ThreadComment";
@@ -11,6 +11,7 @@ import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import { UserId } from "@/schemas/userSchema";
 import { PostId } from "@/schemas/postSchema";
 import { ThreadProfileCommentIsEmpty } from "@/components/Thread/ThreadProfileCommentIsEmpty";
+import {useFocusEffect} from "expo-router";
 
 interface CommentSectionProps {
    userId: number;
@@ -25,6 +26,19 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
    onCommentClick
 }) => {
    const { data, isLoading, refetch } = useGetCommentsByUserIdQuery(userId);
+
+   useFocusEffect(
+      useCallback(() => {
+         refetch();
+      }, [refetch])
+   );
+
+   useEffect(() => {
+      const interval = setInterval(() => {
+         refetch();
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetch]);
 
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
@@ -80,6 +94,7 @@ export const ThreadCommentSection: FC<CommentSectionProps> = ({
                      onCommentClick={onCommentClick}
                      onAuthorClick={onAuthorClick}
                      onBlurbClick={handleBlurbClick}
+                     refreshing={isLoading}
                   />
                ))}
             </ScrollView>
