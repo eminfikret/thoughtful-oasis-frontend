@@ -12,7 +12,7 @@ import ThreadButton from "@/components/Thread/ThreadMoreButton";
 import { Comment } from "@/schemas/commentSchema";
 import { useGetRepliesByParentIdQuery } from "@/redux/api/commentsApi";
 import { FactCheckBlurb } from "@/components/FactCheckBlurb/FactCheckBlurb";
-import PopUpNotification from "@/components/PopUpNotification";
+// import PopUpNotification from "@/components/PopUpNotification";
 import {
    useDownvoteCommentMutation,
    useUpvoteCommentMutation
@@ -46,8 +46,8 @@ export const CommentComponent: FC<CommentProps> = ({
    let { id, author, createdAt, content, replyCount, claims, postId } = comment;
    const { data, refetch } = useGetRepliesByParentIdQuery(id);
    const [replies, setReplies] = useState<Comment[]>([]);
-   const [localVotes, setLocalVotes] = useState({ ...comment.votes });
-   const [customError, setCustomError] = useState<string | null>(null);
+   // const [localVotes, setLocalVotes] = useState({ ...comment.votes });
+   // const [customError, setCustomError] = useState<string | null>(null);
 
    const emitShowClaims = useCallback(() => {
       onBlurbClick(comment.claims);
@@ -92,67 +92,67 @@ export const CommentComponent: FC<CommentProps> = ({
       return tw`pl-${(currentDepth) + 1}`;
    };
 
-   const onUpvote = async (commentId: number) => {
-      if (!commentId) return;
-      try {
-         const votesRes = await handleUpvote(commentId);
-         if (votesRes.data) {
-            setLocalVotes(prev => {
-               const updated = { ...prev };
-               if (votesRes.data.action === "added") {
-                  updated.upvotes += 1;
-                  updated.voted = true;
-                  updated.isUpvote = true;
-               } else if (votesRes.data.action === "removed") {
-                  updated.upvotes -= 1;
-                  updated.voted = false;
-                  updated.isUpvote = undefined;
-               } else if (votesRes.data.action === "changed") {
-                  updated.downvotes -= 1;
-                  updated.upvotes += 1;
-                  updated.voted = true;
-                  updated.isUpvote = true;
-               }
-               return updated;
-            });
-         }
-      } catch (error) {
-         if (error instanceof Error) {
-            setCustomError(error.message);
-         }
-      }
-   };
+   // const onUpvote = async (commentId: number) => {
+   //    if (!commentId) return;
+   //    try {
+   //       const votesRes = await handleUpvote(commentId);
+   //       if (votesRes.data) {
+   //          setLocalVotes(prev => {
+   //             const updated = { ...prev };
+   //             if (votesRes.data.action === "added") {
+   //                updated.upvotes += 1;
+   //                updated.voted = true;
+   //                updated.isUpvote = true;
+   //             } else if (votesRes.data.action === "removed") {
+   //                updated.upvotes -= 1;
+   //                updated.voted = false;
+   //                updated.isUpvote = undefined;
+   //             } else if (votesRes.data.action === "changed") {
+   //                updated.downvotes -= 1;
+   //                updated.upvotes += 1;
+   //                updated.voted = true;
+   //                updated.isUpvote = true;
+   //             }
+   //             return updated;
+   //          });
+   //       }
+   //    } catch (error) {
+   //       if (error instanceof Error) {
+   //          setCustomError(error.message);
+   //       }
+   //    }
+   // };
 
-   const onDownvote = async (commentId: number) => {
-      if (!commentId) return;
-      try {
-         const votesRes = await handleDownvote(commentId);
-         if (votesRes.data) {
-            setLocalVotes(prev => {
-               const updated = { ...prev };
-               if (votesRes.data.action === "added") {
-                  updated.downvotes += 1;
-                  updated.voted = true;
-                  updated.isUpvote = false;
-               } else if (votesRes.data.action === "removed") {
-                  updated.downvotes -= 1;
-                  updated.voted = false;
-                  updated.isUpvote = undefined;
-               } else if (votesRes.data.action === "changed") {
-                  updated.downvotes += 1;
-                  updated.upvotes -= 1;
-                  updated.voted = true;
-                  updated.isUpvote = false;
-               }
-               return updated;
-            });
-         }
-      } catch (error) {
-         if (error instanceof Error) {
-            setCustomError(error.message);
-         }
-      }
-   };
+   // const onDownvote = async (commentId: number) => {
+   //    if (!commentId) return;
+   //    try {
+   //       const votesRes = await handleDownvote(commentId);
+   //       if (votesRes.data) {
+   //          setLocalVotes(prev => {
+   //             const updated = { ...prev };
+   //             if (votesRes.data.action === "added") {
+   //                updated.downvotes += 1;
+   //                updated.voted = true;
+   //                updated.isUpvote = false;
+   //             } else if (votesRes.data.action === "removed") {
+   //                updated.downvotes -= 1;
+   //                updated.voted = false;
+   //                updated.isUpvote = undefined;
+   //             } else if (votesRes.data.action === "changed") {
+   //                updated.downvotes += 1;
+   //                updated.upvotes -= 1;
+   //                updated.voted = true;
+   //                updated.isUpvote = false;
+   //             }
+   //             return updated;
+   //          });
+   //       }
+   //    } catch (error) {
+   //       if (error instanceof Error) {
+   //          setCustomError(error.message);
+   //       }
+   //    }
+   // };
 
    const shouldShowTextMoreButton = content && content.length > 200;
 
@@ -204,16 +204,16 @@ export const CommentComponent: FC<CommentProps> = ({
             depth={depth}
          />
 
-         {customError && (
-            <PopUpNotification text={customError} type={"error"} />
-         )}
+         {/*{customError && (*/}
+         {/*   <PopUpNotification text={customError} type={"error"} />*/}
+         {/*)}*/}
 
          <View style={tw`flex-row items-center justify-between mt-2`}>
             <ThreadUpvoteAndDownvote
                id={id}
-               votes={localVotes}
-               onAgree={() => onUpvote(id)}
-               onDisagree={() => onDownvote(id)} />
+               votes={comment.votes}
+               onAgree={handleUpvote}
+               onDisagree={handleDownvote} />
             <View style={tw`mt-0`}>
                {isProfileScreen && onCommentClick ? (
                   <ThreadButton onClick={() => onCommentClick(postId)} />
