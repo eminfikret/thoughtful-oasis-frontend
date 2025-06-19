@@ -71,7 +71,10 @@ export const channelsApi = api.injectEndpoints({
          },
          invalidatesTags: (_res, _err, { id }) => [
             Tags.Channels,
+            Tags.Posts,
+            Tags.PostsHome,
             { type: Tags.Channel, id },
+            { type: Tags.ChannelPosts, id },
          ].filter(Boolean),
       }),
       deleteChannel: builder.mutation<void, Channel>({
