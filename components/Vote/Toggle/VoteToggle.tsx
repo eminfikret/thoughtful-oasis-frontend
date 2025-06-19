@@ -14,6 +14,7 @@ interface VoteToggleProps {
    upvotes: number;
    downvotes: number;
    isUpvote: boolean | undefined;
+   isVoting: boolean;
    onUpvote: (postId: PostId) => void;
    onDownvote: (postId: PostId) => void;
 }
@@ -24,6 +25,7 @@ export const VoteToggle = ({
    downvotes = 0,
    voted = false,
    isUpvote = undefined,
+   isVoting = false,
    onUpvote,
    onDownvote,
 }: VoteToggleProps) => {
@@ -33,8 +35,9 @@ export const VoteToggle = ({
             variant="secondary"
             size="small"
             onPress={() => onDownvote(id)}
+            disabled={isVoting}
             style={tw.style(
-               "rounded-r-none rounded-l-full h-9",
+               "rounded-r-none rounded-l-full h-9 opacity-100",
                voted && !isUpvote ? "bg-secondary-200" : "bg-primary-200"
             )}
          >
@@ -51,8 +54,9 @@ export const VoteToggle = ({
             variant="secondary"
             size="small"
             onPress={() => onUpvote(id)}
+            disabled={isVoting}
             style={tw.style(
-               "rounded-l-none rounded-r-full h-9",
+               "rounded-l-none rounded-r-full h-9 opacity-100",
                voted && isUpvote ? "bg-secondary-200" : "bg-primary-200"
             )}
          >

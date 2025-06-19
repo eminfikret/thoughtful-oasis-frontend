@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import {View, Text, KeyboardAvoidingView, Platform, ActivityIndicator} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
@@ -46,8 +46,9 @@ export default function Index() {
       data: channel,
       isLoading: isChannelLoading,
       isError: isChannelError,
+      refetch: refetchChannel,
    } = useGetChannelQuery(channelId, {
-      skip: isNaN(channelId)
+      skip: isNaN(channelId),
    });
 
    const {
@@ -55,7 +56,7 @@ export default function Index() {
       isLoading: arePostsLoading,
       refetch: refetchPosts,
    } = useGetChannelPostsQuery(channelId!, {
-      skip: isNaN(channelId)
+      skip: isNaN(channelId),
    });
 
    const {
@@ -63,8 +64,19 @@ export default function Index() {
       isLoading: areSubscriptionsLoading,
       refetch: refetchSubscriptions,
    } = useGetChannelSubscriptionsQuery(channelId!, {
-      skip: isNaN(channelId)
+      skip: isNaN(channelId),
    });
+
+   useEffect(() => {
+      const interval = setInterval(async () => {
+         await Promise.all([
+            refetchChannel(),
+            refetchPosts(),
+            refetchSubscriptions(),
+         ]);
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetchChannel, refetchPosts, refetchSubscriptions]);
 
    const [deleteChannel] = useDeleteChannelMutation();
 

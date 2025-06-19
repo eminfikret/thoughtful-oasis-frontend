@@ -47,11 +47,23 @@ export const CommentComponent: FC<CommentProps> = ({
    const { data, refetch } = useGetRepliesByParentIdQuery(id);
    const [replies, setReplies] = useState<Comment[]>([]);
    const [localVotes, setLocalVotes] = useState({ ...comment.votes });
+   const [isVoting, setIsVoting] = useState(false);
    const [customError, setCustomError] = useState<string | null>(null);
 
    const emitShowClaims = useCallback(() => {
       onBlurbClick(comment.claims);
    }, [comment.claims, onBlurbClick]);
+
+   useEffect(() => {
+      setLocalVotes({ ...comment.votes });
+   }, [comment.votes]);
+
+   useEffect(() => {
+      const interval = setInterval(() => {
+         refetch();
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetch]);
 
    useEffect(() => {
       setReplies(data as Comment[] || []);
@@ -66,7 +78,6 @@ export const CommentComponent: FC<CommentProps> = ({
          });
       }
    }, [refreshing, refetch]);
-
 
    const [expandedText, setExpandedText] = useState(false);
    const MIN_LINES_FOR_COLLAPSE = 4;
@@ -86,7 +97,8 @@ export const CommentComponent: FC<CommentProps> = ({
    };
 
    const onUpvote = async (commentId: number) => {
-      if (!commentId) return;
+      if (!commentId || isVoting) return;
+      setIsVoting(true);
       try {
          const votesRes = await handleUpvote(commentId);
          if (votesRes.data) {
@@ -97,11 +109,11 @@ export const CommentComponent: FC<CommentProps> = ({
                   updated.voted = true;
                   updated.isUpvote = true;
                } else if (votesRes.data.action === "removed") {
-                  updated.upvotes -= 1;
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
                   updated.voted = false;
                   updated.isUpvote = undefined;
                } else if (votesRes.data.action === "changed") {
-                  updated.downvotes -= 1;
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
                   updated.upvotes += 1;
                   updated.voted = true;
                   updated.isUpvote = true;
@@ -113,12 +125,15 @@ export const CommentComponent: FC<CommentProps> = ({
          if (error instanceof Error) {
             setCustomError(error.message);
          }
+      } finally {
+         setIsVoting(false);
       }
    };
 
    const onDownvote = async (commentId: number) => {
-      if (!commentId) return;
+      if (!commentId || isVoting) return;
       try {
+         setIsVoting(true);
          const votesRes = await handleDownvote(commentId);
          if (votesRes.data) {
             setLocalVotes(prev => {
@@ -128,12 +143,12 @@ export const CommentComponent: FC<CommentProps> = ({
                   updated.voted = true;
                   updated.isUpvote = false;
                } else if (votesRes.data.action === "removed") {
-                  updated.downvotes -= 1;
+                  updated.downvotes = Math.max(0, updated.downvotes - 1);
                   updated.voted = false;
                   updated.isUpvote = undefined;
                } else if (votesRes.data.action === "changed") {
                   updated.downvotes += 1;
-                  updated.upvotes -= 1;
+                  updated.upvotes = Math.max(0, updated.upvotes - 1);
                   updated.voted = true;
                   updated.isUpvote = false;
                }
@@ -144,6 +159,8 @@ export const CommentComponent: FC<CommentProps> = ({
          if (error instanceof Error) {
             setCustomError(error.message);
          }
+      } finally {
+         setIsVoting(false);
       }
    };
 
@@ -205,8 +222,11 @@ export const CommentComponent: FC<CommentProps> = ({
             <ThreadUpvoteAndDownvote
                id={id}
                votes={localVotes}
-               onAgree={() => onUpvote(id)}
-               onDisagree={() => onDownvote(id)} />
+               onAgree={onUpvote}
+               onDisagree={onDownvote}
+               isVoting={isVoting}
+            />
+
             <View style={tw`mt-0`}>
                {isProfileScreen && onCommentClick ? (
                   <ThreadButton onClick={() => onCommentClick(postId)} />

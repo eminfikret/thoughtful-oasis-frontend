@@ -5,7 +5,7 @@ import tw from "@/utility/tw";
 import { router } from "expo-router";
 import { AppRoute } from "@/constants/routes";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { ClaimsModal } from "@/components/ClaimsModal/ClaimsModal";
 import { ArrayOfClaimWithAnalyzedFactCheck } from "@/schemas/claimSchema";
 import { useGetHomeFeedPostsQuery } from "@/redux/api/postsApi";
@@ -17,12 +17,18 @@ export default function Index() {
    const [claimsModalVisible, setClaimsModalVisible] = useState<boolean>(false);
    const [currentClaims, setCurrentClaims] = useState<ArrayOfClaimWithAnalyzedFactCheck | undefined>(undefined);
 
-
    const {
       data: postsData,
       isLoading: arePostsLoading,
       refetch: refetchPosts
    } = useGetHomeFeedPostsQuery();
+
+   useEffect(() => {
+      const interval = setInterval(() => {
+         refetchPosts();
+      }, 10000);
+      return () => clearInterval(interval);
+   }, [refetchPosts]);
 
    const handleBlurbClick = (claims: ArrayOfClaimWithAnalyzedFactCheck | undefined) => {
       setCurrentClaims(claims);

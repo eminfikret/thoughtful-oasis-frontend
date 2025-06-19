@@ -17,6 +17,7 @@ interface PostCardActionsProps {
    onView: () => void;
    onUpvote: (postId: PostId) => void;
    onDownvote: (postId: PostId) => void;
+   isVoting: boolean;
    onComment: () => void;
    onMore: () => void;
 }
@@ -27,6 +28,7 @@ export const PostCardActions = ({
    onView,
    onUpvote,
    onDownvote,
+   isVoting = false,
    onComment,
    onMore,
 }: PostCardActionsProps) => {
@@ -39,6 +41,7 @@ export const PostCardActions = ({
                upvotes={votes.upvotes}
                downvotes={votes.downvotes}
                isUpvote={votes.isUpvote}
+               isVoting={isVoting}
                onUpvote={() => onUpvote(id)}
                onDownvote={() => onDownvote(id)}
             />

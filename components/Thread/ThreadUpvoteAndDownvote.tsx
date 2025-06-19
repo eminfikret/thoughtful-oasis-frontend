@@ -11,6 +11,7 @@ interface PostCardActionsProps {
    votes: Votes;
    onAgree: (id: number) => void;
    onDisagree: (id: number) => void;
+   isVoting: boolean;
 }
 
 export const ThreadUpvoteAndDownvote = ({
@@ -18,6 +19,7 @@ export const ThreadUpvoteAndDownvote = ({
    votes,
    onAgree,
    onDisagree,
+   isVoting = false,
 }: PostCardActionsProps) => {
    return (
       <View style={tw`flex-row items-center justify-between`}>
@@ -28,8 +30,9 @@ export const ThreadUpvoteAndDownvote = ({
                   size="small"
                   onPress={() => onDisagree(id)}
                   style={tw.style(
-                     "bg-transparent",
+                     "bg-transparent opacity-100",
                   )}
+                  disabled={isVoting}
                >
                   <CrossIcon
                      width={20}
@@ -48,8 +51,9 @@ export const ThreadUpvoteAndDownvote = ({
                   size="small"
                   onPress={() => {onAgree(id);}}
                   style={tw.style(
-                     "bg-transparent",
+                     "bg-transparent opacity-100",
                   )}
+                  disabled={isVoting}
                >
                   <CheckIcon
                      width={24}
