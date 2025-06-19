@@ -1,4 +1,5 @@
 import {
+   useCallback,
    useEffect,
    useState
 } from "react";
@@ -12,7 +13,7 @@ import {
    ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, router } from "expo-router";
+import {useLocalSearchParams, router, useFocusEffect} from "expo-router";
 import { XMLParser } from "fast-xml-parser";
 
 import {useDeletePostMutation, useGetPostQuery} from "@/redux/api/postsApi";
@@ -107,6 +108,12 @@ export default function Index() {
    const [handleReply] = useReplyToCommentMutation();
    const [handleCreate] = useCreateCommentMutation();
    const [handleDelete] = useDeletePostMutation();
+
+   useFocusEffect(
+      useCallback(() => {
+         refetchPost();
+      }, [refetchPost])
+   );
 
    useEffect(() => {
       if (commentsData) {

@@ -9,7 +9,7 @@ import {
    ActivityIndicator
 } from "react-native";
 
-import { router, useLocalSearchParams } from "expo-router";
+import {router, useFocusEffect, useLocalSearchParams} from "expo-router";
 
 import tw from "@/utility/tw";
 
@@ -59,6 +59,12 @@ export default function Index() {
    } = useGetPostsByUserIdQuery(userId, {
       skip: isNaN(userId),
    });
+
+   useFocusEffect(
+      useCallback(() => {
+         refetchPosts();
+      }, [refetchPosts])
+   );
 
    const [selectedTab, setSelectedTab] = useState<"posts" | "comments">("posts");
 
