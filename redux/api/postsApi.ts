@@ -115,6 +115,7 @@ export const postsApi = api.injectEndpoints({
             Tags.PostsHome,
             { type: Tags.Post, id },
             { type: Tags.UserPosts, id: author.id },
+            { type: Tags.UserComments, id: author.id },
             { type: Tags.ChannelPosts, id: channel.id },
          ],
       }),
