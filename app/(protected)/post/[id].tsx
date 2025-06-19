@@ -344,6 +344,10 @@ export default function Index() {
                      setCommentText("");
                   }}
                   onSubmit={() => postComment(commentText)}
+                  postTitle={postData?.title || ""}
+                  postDescription={postData?.content || ""}
+                  previousComments={comments?.filter(c => c.id !== replyingToId).map(c => c.content) || []}
+                  parentComment={comments?.find(c => c.id === replyingToId)?.content || ""}
                />
             </>
          </KeyboardAvoidingView>
