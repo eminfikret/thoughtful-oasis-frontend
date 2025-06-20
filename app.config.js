@@ -1,17 +1,32 @@
 import "dotenv/config";
 
+const isPreview = process.env.EAS_BUILD_PROFILE === "preview";
+
 export default ({ config }) => ({
    ...config,
-   name: "thoughtful-oasis-frontend",
-   slug: "oasisfe",
+   name: isPreview ? "Thoughtful Oasis (Preview)" : "Thoughtful Oasis",
+   slug: "thoughtful-oasis",
    version: "1.0.0",
    orientation: "portrait",
    icon: "./assets/images/logo_short.png",
    scheme: "myapp",
    userInterfaceStyle: "automatic",
    newArchEnabled: true,
+   owner: "aad-thoughtful-oasis",
    ios: {
       supportsTablet: true,
+      bundleIdentifier: isPreview
+         ? "com.saxion.thoughtfuloasis.preview"
+         : "com.saxion.thoughtfuloasis",
+      // Our backend does not run on HTTPS,
+      // so we need to allow insecure HTTP connections for iOS
+      infoPlist: isPreview
+         ? {
+            NSAppTransportSecurity: {
+               NSAllowsArbitraryLoads: true,
+            },
+         }
+         : undefined,
    },
    android: {
       adaptiveIcon: {
@@ -19,7 +34,9 @@ export default ({ config }) => ({
          backgroundColor: "#ffffff",
       },
       softwareKeyboardLayoutMode: "pan",
-      package: "com.saxion.thoughtfuloasis"
+      package: isPreview
+         ? "com.saxion.thoughtfuloasis.preview"
+         : "com.saxion.thoughtfuloasis",
    },
    web: {
       bundler: "metro",
@@ -52,7 +69,9 @@ export default ({ config }) => ({
       typedRoutes: true
    },
    extra: {
-      // TODO: Set up env variables for remote resources 
-      // like API_URL: process.env.API_URL
+      API_URL: process.env.API_URL || "http://localhost:8000",
+      eas: {
+         projectId: "b4210a6b-d381-4985-a5cb-340f9505c0b9"
+      }
    }
 });

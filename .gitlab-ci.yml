@@ -19,16 +19,19 @@ test:
     - npm ci -f
     - npm run test
 
-# TODO build artifact with EAS or locally?
-build:
+# Expo Build for Android (preview only)
+build-android:
   stage: build
   image: node:20
+  before_script:
+    - npm install -g expo-cli eas-cli
   script:
-    - echo "Build logic here"
+    - npm ci -f
+    - eas whoami || eas login --token $EXPO_TOKEN
+    - export EAS_BUILD_PROFILE=preview
+    - export API_URL=$API_URL_PREVIEW
+    - echo "API_URL=$API_URL" > .env
+    - eas build --platform android --non-interactive --profile $EAS_BUILD_PROFILE
+    - echo "Build URL:" && eas build:list --limit 1 --json | jq -r '.[0].artifacts.buildUrl'
   only:
-    - main
-  # artifacts:
-  #   paths:
-  #     - ./build/output.apk
-  #   expire_in: 1 week
-  #   when: always
+    - preview
