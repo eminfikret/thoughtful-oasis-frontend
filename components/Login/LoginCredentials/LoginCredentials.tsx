@@ -1,11 +1,12 @@
-import React, {useState} from "react";
-import {View, Text} from "react-native";
+import React, { useState } from "react";
+import { View, Text } from "react-native";
 import AppTextInput from "@/components/Login/LoginTextInput/LoginTextInput";
-import {Button} from "@/components/Button/Button";
-import {useLogin} from "@/hooks/auth/useLogin";
+import { Button } from "@/components/Button/Button";
+import { useLogin } from "@/hooks/auth/useLogin";
 import PopUpNotification from "@/components/PopUpNotification";
 import {
    loginCredentialsCheckErrorHandler,
+   loginCredentialsStatusErrorHandler,
 } from "@/utility/loginCredentialsErrorHandler";
 import tw from "@/utility/tw";
 
@@ -13,7 +14,7 @@ const LoginCredentials = () => {
    const [username, setUsername] = useState("");
    const [password, setPassword] = useState("");
 
-   const {handleLogin} = useLogin();
+   const { handleLogin } = useLogin();
    const [customError, setCustomError] = useState<string | null>(null);
 
    const handleSubmit = async () => {
@@ -24,7 +25,8 @@ const LoginCredentials = () => {
          setCustomError(credentialsCheck);
       } else {
          await handleLogin({ username, password }).catch(err => {
-            setCustomError(err.data.error);
+            const status: number = err.status;
+            setCustomError(loginCredentialsStatusErrorHandler(status));
          });
       }
    };
@@ -51,11 +53,11 @@ const LoginCredentials = () => {
                   autoCorrect={false}
                />
                {customError && (
-                  <PopUpNotification text={customError} type={"error"}/>
+                  <PopUpNotification text={customError} type={"error"} />
                )}
                <View style={tw`items-center`}>
                   <Button variant={"primary"} size={"large"} style={tw`w-82 h-14`} onPress={
-                     async () => {await handleSubmit();}}>
+                     async () => { await handleSubmit(); }}>
                      <Text style={tw`text-xl text-primary-100 font-vegur-bold`}>Log In</Text>
                   </Button>
                </View>

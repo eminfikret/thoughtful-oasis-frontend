@@ -1,12 +1,12 @@
-export const loginCredentialsStatusErrorHandler = (err: Error): string => {
+export const loginCredentialsStatusErrorHandler = (status: number): string => {
 
-   switch(parseInt((err as Error).message.replace(/\D/g, ""), 10)) {
+   switch(status) {
    case 500:
       return "Server error!";
    case 400:
       return "Please enter credentials!";
    case 401:
-      return "Invalid credentials!";
+      return "Wrong username or password!";
    case 403:
       return "You do not have permission!";
    default:
