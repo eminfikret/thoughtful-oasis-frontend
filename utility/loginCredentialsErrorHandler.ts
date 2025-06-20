@@ -6,7 +6,7 @@ export const loginCredentialsStatusErrorHandler = (err: Error): string => {
    case 400:
       return "Please enter credentials!";
    case 401:
-      return "Wrong email or password!";
+      return "Invalid credentials!";
    case 403:
       return "You do not have permission!";
    default:
