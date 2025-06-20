@@ -159,6 +159,14 @@ export default function Index() {
       }
    };
 
+   if (_contentLoading || postLoading) {
+      return (
+         <View style={tw`flex-1 justify-center items-center`}>
+            <ActivityIndicator size="large" color="#000" />
+         </View>
+      );
+   }
+
 
    const postComment = async (text: string) => {
       await onPostCommentOrReply(text, replyingToId);
@@ -362,6 +370,10 @@ export default function Index() {
                      setCommentText("");
                   }}
                   onSubmit={() => postComment(commentText)}
+                  postTitle={postData?.title || ""}
+                  postDescription={postData?.content || ""}
+                  previousComments={comments?.filter(c => c.id !== replyingToId).map(c => c.content) || []}
+                  parentComment={comments?.find(c => c.id === replyingToId)?.content || ""}
                />
             </>
          </KeyboardAvoidingView>

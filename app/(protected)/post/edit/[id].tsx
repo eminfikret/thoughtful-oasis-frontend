@@ -48,7 +48,7 @@ export default function Index() {
       }), [post]),
    });
 
-   const { content } = watch();
+   const { content, title } = watch();
 
    const onSubmit = async (formData: UpdatePost) => {
       await updatePost({ id: postId, data: formData }).unwrap().then(async () => {
@@ -57,7 +57,8 @@ export default function Index() {
    };
 
    const isContentChanged = content !== post?.content;
-   const { analysedClaims, isAnalysing } = useAnalyseClaim(content, 1000, !isContentChanged);
+   const formattedText = `POST TITLE: ${title}\nPOST DESCRIPTION: ${content}`;
+   const { analysedClaims, isAnalysing } = useAnalyseClaim(formattedText, 1000, !isContentChanged);
    const claims = isContentChanged ? analysedClaims?.results : post?.claims;
 
    const hasNoContent = !content?.trim();
