@@ -28,10 +28,7 @@ build-android:
   script:
     - npm ci -f
     - eas whoami || eas login --token $EXPO_TOKEN
-    - export EAS_BUILD_PROFILE=preview
-    - export API_URL=$API_URL_PREVIEW
-    - echo "API_URL=$API_URL" > .env
-    - eas build --platform android --non-interactive --profile $EAS_BUILD_PROFILE
+    - eas build --platform android --non-interactive --profile preview
     - echo "Build URL:" && eas build:list --limit 1 --json | jq -r '.[0].artifacts.buildUrl'
   only:
     - preview
